@@ -1,0 +1,130 @@
+{
+  "generated_at_utc": "2026-12-04T21:24:05.644949+00:00",
+  "passed": true,
+  "hardware": "NOT MEASURED",
+  "print_part_count": 4,
+  "acrylic_count": 2,
+  "paper_count": 1,
+  "plates": [
+    {
+      "file": "plates/plate-1-tray.3mf",
+      "sha256": "6ae41e625263e698f4f952be85500caee0175d9b02c7705b9ecabd7ac3af140b",
+      "passed": true,
+      "parts": [
+        {
+          "name": "tray",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.038543804403162e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              211.0,
+              136.600003,
+              21.200001
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    },
+    {
+      "file": "plates/plate-2-carrier.3mf",
+      "sha256": "c1ad9e0e8b9c3872a68f46b2914ee58704bed8a0c267a750d04d8e3be23be8df",
+      "passed": true,
+      "parts": [
+        {
+          "name": "carrier",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.038543804403162e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              211.0,
+              136.600003,
+              23.4
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    },
+    {
+      "file": "plates/plate-3-rear-and-service.3mf",
+      "sha256": "e185a8a8bbe16846d4caca5ff3aee5dc9146ff08b4bf7d42380013164fad1fb3",
+      "passed": true,
+      "parts": [
+        {
+          "name": "rear-panel",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.000003966415534e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              162.399994,
+              26.400002,
+              2.035
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        },
+        {
+          "name": "seed-service-cover",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.011969506085734e-09,
+          "bounds_mm": [
+            [
+              170.399994,
+              8.0,
+              0.0
+            ],
+            [
+              194.899994,
+              31.5,
+              1.800001
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    }
+  ],
+  "parameters_sha256": "78ef5ce0c01116910977a2f19e2f602a741899387d47f03b046ea2ce56c2f0b4",
+  "package_generator_sha256": "7eb142f0ae5cf190137b35e43b783245ea3b0669a5f49afc43a86544ea5b5110",
+  "contents": {
+    "print/tray.stl": "2038bc0ffa2cdea1d6fe8bb2bcf700e19a24edab834c07be006ca110b03ff293",
+    "print/carrier.stl": "e3bed78ab41b2a0c98d3e02cb5f9dc5ec87d30b53ba17571f597d4bd2d4c628a",
+    "print/rear-panel.stl": "7d52d8280c1b11b555372095a07672abf114017056ffd7cb2bcb8f3ee8b9c5f6",
+    "print/seed-service-cover.stl": "ed06eb327d1382a72e14810e861d69771ee18b8de975626e7b3378bb27622d5d",
+    "sheets/lower-acrylic.svg": "d943fe6fdf876f32a99b78c3752b707c653904a31b1b41bb4aa0b6b034fb534e",
+    "sheets/paper.svg": "099e6f803502ba25ecbef0ec63608aa3f4a6dbee6f8aefd8bdaddd590f261f4c",
+    "sheets/upper-acrylic.svg": "070ce43f38aa918d8636684d0e81602504db0da1d88cffd3884900b46d7d3a25",
+    "plates/plate-1-tray.3mf": "6ae41e625263e698f4f952be85500caee0175d9b02c7705b9ecabd7ac3af140b",
+    "plates/plate-2-carrier.3mf": "c1ad9e0e8b9c3872a68f46b2914ee58704bed8a0c267a750d04d8e3be23be8df",
+    "plates/plate-3-rear-and-service.3mf": "e185a8a8bbe16846d4caca5ff3aee5dc9146ff08b4bf7d42380013164fad1fb3",
+    "V4.1.md": "024a87a92b58c9914502e1f6e055ba919c958b7b5e2470d006a4000128ac9434",
+    "manifest.json": "6c1c0c8bca669072b887c944ad9adf6ce775ea23f0df693900cabc93364ce581",
+    "validation.json": "29338480533d9274a980411445c7700405f82cf9e2e64bbefd6e2d80be0d19d4",
+    "access-regression.json": "092bfcfbfcacec314bfa65d6ceb8a806b0078d6ff60e6b6081f045a2a236eb2e",
+    "images/v4.1-installed.png": "96544e77dac95df1e7b1077900e89837110446ad2a391e340c46e423be8241b6"
+  }
+}

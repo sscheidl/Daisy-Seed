@@ -1,22 +1,16 @@
 # Desktop case / Paper on Daisy
 
-**Continuation after the test print:** [Handover and goals of the next case version](v4/POST_PRINT_HANDOVER.md)
-with [starter text for a new chat](v4/START_NEXT_CHAT.md).
+**Current status, 2026-12-04** — [V4.1 assembly and validation](v4/full-v4.1/V4.1.md)
+incorporates the first print's rear-panel fit feedback. The inward return is
+removed and the right edge is trimmed 5.6 mm to match the audio hood.
+The [V4.1 print package](v4/full-v4.1/V4.1-KOMPLETTDRUCK.zip) includes four STLs,
+three positioned 3MF plates, sheet SVGs and the installed panel views.
+V4.1 physical fit on the Bambu Lab X2D is **NOT MEASURED**.
 
-**Current status, 2026-10-27:** [V4 as a complete first case print](v4/full/V4.md),
-at the user's explicit request without a preceding coupon order.
-**Four printed parts**, two 1 mm acrylic sheets and paper; original caps fitted directly
-and guided laterally. [Print package](v4/full/V4-KOMPLETTDRUCK.zip)
-with four STLs, three pre-positioned 3MF plates, SVGs and assembly/purchasing.
-Checked digitally; hardware **NOT MEASURED**.
-Rear panel fastenings now in the free middle area, including
-head/tool/nut access checked. The thin webs between the
-paired jack pockets have been removed. The ZIP from state b904a7e is superseded.
-
-**For the originally planned pure fit test:** [Economy profile and separate print order](v4/fit-print/README.md)
-with a [separate ZIP](v4/fit-print/V4-PASSPROBE-SPARPROFIL.zip): the same four checked
-STLs, request for PLA / 0.20 mm / 20 % infill, without cosmetic post-processing.
-Price advantage not yet calculated; put the final acrylic on hold for now.
+The [post-print handover](v4/POST_PRINT_HANDOVER.md) records the V4 observations.
+The [V4 complete print](v4/full/V4-KOMPLETTDRUCK.zip) and its
+[economy print package](v4/fit-print/V4-PASSPROBE-SPARPROFIL.zip) are kept as
+the original first-print archives.
 
 ## Manufacturing suppliers
 
@@ -28,8 +22,8 @@ assigned on 2026-10-26 from the existing order documents:
 | [Lazycut](https://lazycut.de/) | Laser cutting of the acrylic sheets | Order AU-202609-10258 of 2026-09-08 lists "Plexiglas 1 mm klar" (Plexiglas 1 mm clear). |
 | [3ddruck-express.de](https://3ddruck-express.de/) | FDM printing of the case parts | Order 4431 of 2026-08-15: PETG-CF black, 0.12 mm layers; tray 40 %, rear panel 60 % infill. |
 
-For the new V4 order the [current print and acrylic specifications](v4/full/V4.md#fertigungsauftrag) apply.
-The earlier settings serve as order history. The private invoices
+See the [V4.1 print and acrylic specifications](v4/full-v4.1/V4.1.md#printing)
+for the current model. The earlier settings serve as order history. The private invoices
 and order e-mails stay outside the repository.
 
 ## Earlier designs and reviews
