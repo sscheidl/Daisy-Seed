@@ -17,6 +17,23 @@ the negative control. See the [V4.2 notes](full-v4.2/V4.2.md) and the
 [complete package](full-v4.2/V4.2-KOMPLETTDRUCK.zip). V4 and V4.1 are kept
 byte-identical. The real fit check is **NOT MEASURED**.
 
+### Planned next: thin pre-existing details (owner decision 2026-12-04)
+
+The owner scheduled these four details for the next session. They are
+identical in V4.1 and V4.2 and were deliberately left out of the MIDI
+correction. Coordinates are source PCB X/Y and installed Z (PCB top = 0).
+
+| Detail | Location | Evidence |
+| --- | --- | --- |
+| Inner lip at the bottom of the wheel niche, 0.45 mm wide, 1 mm high | Tray, X 196.6–197.05, Y 80–101, Z −3 to −2 | Bambu Studio X2D 0.20 mm: Classic omits it; Arachne prints one 0.40 mm line on five layers |
+| Rim slivers at the screw-dome clearances | Tray, front and rear outer edges at the four domes (X ≈ 3–7 and 190–194), Z +5.5 to +6.6 | Ad-hoc 0.4 mm width screening of the STL |
+| Strip 0.15 mm × 8.7 mm | Carrier, about X 1–10, Y 63.3, Z +6.7 to +8.1, front of the Seed hood | Ad-hoc 0.4 mm width screening of the STL |
+| Top strips above microSD (nominal 0.1 mm) and J7 (nominal 0.6 mm) | Left tray rim | Original handover, item 3 below |
+
+Start from V4.2, version the result separately and keep V4, V4.1 and V4.2
+byte-identical. Extend the region of the minimum-width check in
+`validate_v4.py` and `slicer_check_v42.py` to cover these spots.
+
 ## V4.1 fit correction, 2026-12-04
 
 **MEASURED / observed on V4, owner report 2026-12-04.** The complete print
