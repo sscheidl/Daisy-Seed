@@ -2111,14 +2111,14 @@
       "status": "NOMINAL",
       "source": "V4 complete first-print design 2026-10-26; user accepts nominal whole-case trial without coupons; hardware NICHT GEMESSEN"
     },
-    "rear_plate_x": {
+    "rear_slot_x": {
       "value": [
         20,
         180
       ],
       "unit": "mm",
       "status": "NOMINAL",
-      "source": "V4 complete first-print design 2026-10-26; user accepts nominal whole-case trial without coupons; hardware NICHT GEMESSEN"
+      "source": "Retain the V4 carrier and sheet relief limits in V4.1. The rear-panel ends follow the outside edges of the two audio hoods."
     },
     "rear_plate_bottom": {
       "value": 0.8,
@@ -2602,17 +2602,11 @@
       "status": "NOMINAL",
       "source": "Complete V4 nominal first-print design 2026-10-26; hardware NICHT GEMESSEN"
     },
-    "rear_plate_flange_depth": {
-      "value": 5,
+    "audio_top_pad_offset_y": {
+      "value": 7.4,
       "unit": "mm",
       "status": "NOMINAL",
-      "source": "Complete V4 nominal first-print design 2026-10-26; hardware NICHT GEMESSEN"
-    },
-    "rear_plate_flange_thickness": {
-      "value": 2,
-      "unit": "mm",
-      "status": "NOMINAL",
-      "source": "Complete V4 nominal first-print design 2026-10-26; hardware NICHT GEMESSEN"
+      "source": "V4 audio top restraint setback from the connector panel seat (5 mm return depth plus 2.4 mm wall). Keep the carrier geometry in V4.1."
     },
     "service_boss_bottom": {
       "value": 13,
@@ -2673,18 +2667,6 @@
       "unit": "mm",
       "status": "NOMINAL",
       "source": "Complete V4 nominal first-print design 2026-10-26; hardware NICHT GEMESSEN"
-    },
-    "rear_plate_flange_top": {
-      "value": 18.0,
-      "unit": "mm",
-      "status": "NOMINAL",
-      "source": "L-return below audio hood inner roof18.5; clears jack body15.67"
-    },
-    "rear_plate_flange_end_inset": {
-      "value": 8.4,
-      "unit": "mm",
-      "status": "NOMINAL",
-      "source": "Flange avoids two rear-panel mounting bosses; .5 nominal end clearance"
     },
     "usb_j7_keepout_width": {
       "value": 11.3,

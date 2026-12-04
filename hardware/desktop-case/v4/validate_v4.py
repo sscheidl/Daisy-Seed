@@ -18,7 +18,8 @@ import numpy as np
 import trimesh
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full'
+OUT=ROOT/'full-v4.1'
+V4_ARCHIVE=ROOT/'full'
 sys.path.insert(0,str(ROOT.parent))
 from check_stl_orientation import winding
 from validate_v4_coupons import source_box, source_cylinder, to_solid
@@ -29,7 +30,7 @@ class Validation:
         self.p=json.loads((ROOT/'v4-parameters.json').read_text(encoding='utf8'))
         self.manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf8'))
         self.meshes={}; self.solids={}; self.parts={}; self.probes={}; self.checks=[]; self.orientation={}
-        self.probe_dir=ROOT.parents[2]/'build/v4-full/probes'
+        self.probe_dir=ROOT.parents[2]/'build/v4.1/probes'
         self.probe_dir.mkdir(parents=True,exist_ok=True)
         self.tol=self.v('general','collision_tolerance')
         for name,meta in self.manifest['parts'].items():
@@ -89,6 +90,9 @@ class Validation:
             ('Seed roof vent',(33,-74,18),(35,-74,18))]
         panel_y=-(3.5-self.q('rear_plate_thickness')/2)
         markers['rear-panel'] += [('J4 axis',(39.915,panel_y,8.14),(53,panel_y,8.14))]
+        # With the return removed, the 0.035 mm depth step still fixes the
+        # panel's Y orientation. Sample just inside the left exterior face.
+        markers['rear-panel'] += [('J4 side of depth step',(30,-1.48,12),(30,-1.52,12))]
         markers['rear-panel'] += [('central fastener left',(80.5,-2.535,16),(85,-2.535,16)),
             ('central fastener right',(124.5,-2.535,16),(120,-2.535,16))]
         markers['carrier'] += [('joined CV pocket rear',(117.35,-15.8,8),(117.35,-23.6,8)),
@@ -165,6 +169,87 @@ class Validation:
             self.test('paired_jacks','shared pocket Y'+str(y),self.box('paired-jack-pocket-'+str(y),
                 x1-width/2+e,y+q('jack_body_offset_y')+e,l['deck_bottom']+e,
                 x2-x1+width-2*e,depth-2*e,q('skin')-2*e))
+
+    def rear_panel_revision_checks(self):
+        q=self.q
+        panel=self.solids['rear-panel']
+        carrier=self.solids['carrier']
+        archive=json.loads((V4_ARCHIVE/'manifest.json').read_text(encoding='utf8'))
+        old_meta=archive['parts']['rear-panel']
+        old_path=V4_ARCHIVE/old_meta['file']
+        assert hashlib.sha256(old_path.read_bytes()).hexdigest()==old_meta['sha256']
+        old_mesh=trimesh.load(old_path,force='mesh')
+        old_mesh.apply_translation((0,0,old_meta['installed_z_offset']))
+        old=to_solid(old_mesh)
+
+        # Measure the two rear roof edges from the installed carrier mesh.
+        xy_tol=self.v('general','mesh_simplify_tolerance')
+        roof=(q('rear_plate_top')+q('audio_inner_roof')+q('wall'))/2
+        sections=[np.asarray(poly) for poly in carrier.slice(roof).to_polygons()]
+        rear_hoods=[xy for xy in sections if abs(xy[:,1].max()+q('outer')[1])<xy_tol]
+        assert len(rear_hoods)==2
+        left=min(xy[:,0].min() for xy in rear_hoods)
+        right=max(xy[:,0].max() for xy in rear_hoods)
+        x0,x1=self.meshes['rear-panel'].bounds[:,0]
+        old_x0,old_x1=old_mesh.bounds[:,0]
+        t=q('rear_plate_thickness')
+        bottom,top=q('rear_plate_bottom'),q('rear_plate_top')
+        step=q('rear_plate_step_x')
+        spans=list(zip((left,step),(step,right),q('audio_planes_y')[:2]))
+        clipping=m.Manifold()
+        for i,(lo,hi,seat) in enumerate(spans,1):
+            clipping+=to_solid(source_box(lo,seat-t,bottom,hi-lo,t,top-bottom))
+            # Sweep the unperforated panel envelope. This includes every
+            # intermediate Z of the panel/PCB drop and the carrier drop.
+            low=self.meshes['carrier'].bounds[0,2]
+            # Carrier-relative panel motion is downward. Tray-relative panel
+            # motion starts above the tray, whose rim is below panel top.
+            sweep_low=min(low,bottom)
+            sweep_top=max(top,self.meshes['tray'].bounds[1,2])
+            down=self.box(f'carrier-drop-panel-envelope-{i}',lo,seat-t,sweep_low,hi-lo,t,top-sweep_low)
+            up=self.box(f'tray-drop-panel-envelope-{i}',lo,seat-t,bottom,hi-lo,t,sweep_top-bottom)
+            self.test('panel_installation',f'lower carrier over panel span {i}',down,['carrier'])
+            self.test('panel_installation',f'lower PCB with panel into tray, span {i}',up,['tray'])
+
+        # The axial path of each ferrule through its opening on the bare PCB
+        # is the full occupied length from the tip back to the seating face.
+        for i,(x,seat) in enumerate(zip(q('audio_axis_x'),q('audio_planes_y')),1):
+            length=self.v('c1','nose_length')
+            probe=self.cylinder(f'audio-ferrule-{i}',x,seat-length,self.v('c1','axis_z'),
+                                q('audio_ferrule_diameter'),length,'y')
+            self.test('panel_installation',f'axial slide over audio ferrule {i}',probe,['rear-panel'])
+
+        # Compare actual STLs. Clipping the archived panel down to the two
+        # flat spans must preserve the holes, seats, left edge and witness.
+        expected=old^clipping
+        missing=max(0.,float((expected-panel).volume()))
+        added=max(0.,float((panel-expected).volume()))
+        old_drop_collision=max(0.,float((old^carrier.translate((0,0,10))).volume()))
+        new_drop_collision=max(0.,float((panel^carrier.translate((0,0,10))).volume()))
+        bore_ligament=x1-max(q('audio_axis_x'))-self.v('c1','hole')/2
+        preserved=[name for name,meta in self.parts.items()
+                   if meta['sha256']==archive['parts'][name]['sha256']]
+        passed=(abs(x0-left)<xy_tol and abs(x1-right)<xy_tol
+                and abs(old_x0-left)<xy_tol and old_x1-right>xy_tol
+                and bore_ligament>xy_tol
+                and missing+added<self.tol and old_drop_collision>self.tol
+                and new_drop_collision<self.tol and len(preserved)==len(self.parts)-1
+                and 'rear-panel' not in preserved)
+        self.panel_revision=dict(passed=bool(passed),
+            old_panel_stl_sha256=old_meta['sha256'],
+            installed_carrier_hood_edges_x_mm=[round(float(left),4),round(float(right),4)],
+            v4_panel_edges_x_mm=old_mesh.bounds[:,0].round(4).tolist(),
+            v41_panel_edges_x_mm=self.meshes['rear-panel'].bounds[:,0].round(4).tolist(),
+            right_trim_mm=round(float(old_x1-x1),4),
+            old_right_overhang_mm=round(float(old_x1-right),4),
+            new_right_overhang_mm=round(float(x1-right),4),
+            rightmost_bore_ligament_mm=round(float(bore_ligament),4),
+            removed_volume_mm3=round(float(old.volume()-panel.volume()),6),
+            missing_from_expected_mm3=round(missing,7),added_to_expected_mm3=round(added,7),
+            carrier_drop_z_offset_mm=10,
+            v4_carrier_drop_collision_mm3=round(old_drop_collision,6),
+            v41_carrier_drop_collision_mm3=round(new_drop_collision,6),
+            stls_byte_identical_to_v4=preserved)
 
     def run(self):
         v=self.v; q=self.q; l=self.manifest['levels_pcb_relative']
@@ -260,18 +345,20 @@ class Validation:
         self.vent_area=dict(tray_intake_mm2=round(len(q('tray_vent_y'))*w*(hi-lo),3),
             seed_roof_exhaust_mm2=round(len(q('seed_roof_vent_x'))*w*(y1-y0),3))
         self.rear_fastener_checks(); self.paired_jack_checks()
+        self.rear_panel_revision_checks()
 
     def report(self):
         self.landmarks(); sheets=self.svg_checks()
         failures=[x for x in self.checks if not x['passed']]
         fresh=self.manifest['parameters_sha256']==hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest() and self.manifest['generator_sha256']==hashlib.sha256((ROOT/'build_v4.py').read_bytes()).hexdigest()
         fresh=fresh and self.manifest['geometry_helper_sha256']==hashlib.sha256((ROOT/'build_v4_coupons.py').read_bytes()).hexdigest()
-        passed=fresh and all(x['passed'] for x in self.parts.values()) and all(x['passed'] for x in self.orientation.values()) and all(x['passed'] for x in sheets.values()) and not failures
-        data=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),hardware='NICHT GEMESSEN',dimensions='NOMINAL',
+        passed=fresh and self.panel_revision['passed'] and all(x['passed'] for x in self.parts.values()) and all(x['passed'] for x in self.orientation.values()) and all(x['passed'] for x in sheets.values()) and not failures
+        data=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),hardware='NOT MEASURED',dimensions='NOMINAL',
             passed=passed,inputs_match_export=fresh,meaning='Actual STL/SVG digital integrity, orientation and specified nominal envelopes; not physical fit/force/strength acceptance.',
             parameters_sha256=hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest(),
             validator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),parts=self.parts,
-            orientation=self.orientation,svg=sheets,vent_open_area_nominal=self.vent_area,probes=self.probes,collisions=self.checks,failures=failures,
+            orientation=self.orientation,svg=sheets,rear_panel_revision=self.panel_revision,
+            vent_open_area_nominal=self.vent_area,probes=self.probes,collisions=self.checks,failures=failures,
             limitations=['HYCW J7 body/shoulders unmeasured; GCT remains reference. Fit USB saddles with insulating shims without forcing PCB.',
                 'Modeled component and Seed boxes are conservative CAD bounds, not measured solder profiles.',
                 'Seed seating9, cap height13, toggle shoulder and nuts remain nominal. Recovery access assumes cover removed.',
@@ -279,7 +366,7 @@ class Validation:
                 'Vent touch protection is nominal slot geometry against a rigid 2.5-mm probe; printed slot width, airflow and operating temperature are not measured.',
                 'No mechanical stress, thread torque, fatigue, acoustics or optical performance measured.'])
         (OUT/'validation.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
-        print(json.dumps(dict(passed=passed,parts={k:v['passed'] for k,v in self.parts.items()},orientation={k:v['passed'] for k,v in self.orientation.items()},svg=sheets,checks=len(self.checks),failures=failures),indent=2))
+        print(json.dumps(dict(passed=passed,parts={k:v['passed'] for k,v in self.parts.items()},orientation={k:v['passed'] for k,v in self.orientation.items()},svg={k:v['passed'] for k,v in sheets.items()},rear_panel_revision=self.panel_revision,checks=len(self.checks),failures=failures),indent=2))
         return passed
 
 

@@ -15,7 +15,8 @@ import numpy as np
 import trimesh
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full'
+OUT=ROOT/'full-v4.1'
+ASSEMBLY_IMAGE=OUT/'images/v4.1-installed.png'
 NS='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 ET.register_namespace('',NS)
 NAMES=['tray','carrier','rear-panel','seed-service-cover']
@@ -29,7 +30,7 @@ def xml(tag,**attrs): return ET.Element('{'+NS+'}'+tag,attrs)
 
 def write_3mf(path,items):
     model=xml('model',unit='millimeter')
-    meta=xml('metadata',name='Title'); meta.text='V4 nominal full-case first print; supports required'; model.append(meta)
+    meta=xml('metadata',name='Title'); meta.text='V4.1 nominal complete case; supports required'; model.append(meta)
     resources=xml('resources'); model.append(resources)
     build=xml('build'); model.append(build)
     for index,(name,mesh,rotation,translation) in enumerate(items,1):
@@ -84,7 +85,9 @@ def main():
     p=json.loads((ROOT/'v4-parameters.json').read_text(encoding='utf8'))
     manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf8'))
     validation=json.loads((OUT/'validation.json').read_text(encoding='utf8'))
-    assert validation['passed'] and validation['inputs_match_export']
+    assert manifest['version']=='4.1'
+    assert validation['passed'] and validation['inputs_match_export'] and validation['rear_panel_revision']['passed']
+    assert sha(OUT/manifest['previous_print']['package'])==manifest['previous_print']['sha256']
     assert manifest['parameters_sha256']==validation['parameters_sha256']==sha(ROOT/'v4-parameters.json')
     assert manifest['generator_sha256']==sha(ROOT/'build_v4.py')
     assert manifest['geometry_helper_sha256']==sha(ROOT/'build_v4_coupons.py')
@@ -98,6 +101,7 @@ def main():
         assert regression['corrected_stl_sha256'][name]==meta['sha256']
     for name,meta in validation['svg'].items():
         assert sha(OUT/'sheets'/(name+'.svg'))==meta['sha256']
+        assert sha(ROOT/'full/sheets'/(name+'.svg'))==meta['sha256']
     margin=p['case']['print_bed_margin']['value']; gap=p['case']['print_plate_spacing']['value']
     identity=np.eye(3); rear_rotation=np.array([[1,0,0],[0,0,1],[0,-1,0.]])
     items={}
@@ -120,18 +124,16 @@ def main():
     files += sorted((OUT/'sheets').glob('*.svg'))
     assert len(files)==7
     files += [plates/name for name,_ in layouts]
-    files += [OUT/'V4.md',OUT/'manifest.json',OUT/'validation.json',OUT/'access-regression.json']
-    # Images are explanatory and contain no extra printable geometry.
-    files += sorted((OUT/'images').glob('*.png'))
+    files += [OUT/'V4.1.md',OUT/'manifest.json',OUT/'validation.json',OUT/'access-regression.json',ASSEMBLY_IMAGE]
     report=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),passed=True,
-        hardware='NICHT GEMESSEN',print_part_count=4,acrylic_count=2,paper_count=1,
+        hardware='NOT MEASURED',print_part_count=4,acrylic_count=2,paper_count=1,
         plates=checks,parameters_sha256=sha(ROOT/'v4-parameters.json'),
         package_generator_sha256=sha(Path(__file__)),
         contents={f.relative_to(OUT).as_posix():sha(f) for f in files})
     report_path=OUT/'print-validation.json'
     report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8',newline='\n')
     files.append(report_path)
-    package=OUT/'V4-KOMPLETTDRUCK.zip'
+    package=OUT/'V4.1-KOMPLETTDRUCK.zip'
     with ZipFile(package,'w',ZIP_DEFLATED) as archive:
         for f in files: archive.write(f,f.relative_to(OUT).as_posix())
     with ZipFile(package) as archive:
