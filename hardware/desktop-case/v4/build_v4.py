@@ -1,4 +1,4 @@
-"""Four-piece V4.1 case. All mechanical inputs: v4-parameters.json.
+"""Four-piece V4.2 case. All mechanical inputs: v4-parameters.json.
 
 No electronics source is edited. Source PCB X/right Y/player is reflected once
 at export into physical RH X/right Y/rear Z/up. STL imports never reflect again.
@@ -16,8 +16,9 @@ import trimesh
 import build_v4_coupons as c
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full-v4.1'
+OUT=ROOT/'full-v4.2'
 V4_ARCHIVE=ROOT/'full'
+V41_ARCHIVE=ROOT/'full-v4.1'
 P={}
 PARTS={}
 
@@ -105,9 +106,12 @@ def port_cuts():
     for x,plane in zip(q('audio_axis_x'),q('audio_planes_y')):
         end=plane-q('rear_plate_thickness')
         cuts.append(c.y_cyl(x,y0-e,v('c1','axis_z'),q('audio_port_diameter'),end-y0+e))
-    for y in q('midi_axes_y'):
-        a=q('midi_port_size')
-        cuts.append(box(q('midi_port_start_x'),y-a/2,q('midi_axis_z')-a/2,w,a,a))
+    # V4.2: one shared MIDI opening instead of three 23 mm cuts. It ends at
+    # the wheel niche and overlaps it by the CSG margin, so neither the two
+    # 1 mm dividers nor the 0.2 mm residual web to the niche can remain.
+    a=q('midi_port_size'); lo,hi=q('midi_opening_y')
+    assert abs(hi-q('wheel_niche')[0])<1e-9
+    cuts.append(box(q('midi_port_start_x'),lo,q('midi_axis_z')-a/2,w,hi+e-lo,a))
     for key,zkey in [('j7','usb_j7_window_z'),('seed','usb_seed_window_z')]:
         _,cy,_=v('c4',key+'_center'); lo,hi=q(zkey)
         cuts.append(box(x0-e,cy-q('usb_window_y_size')/2,lo,-x0+2*e,q('usb_window_y_size'),hi-lo))
@@ -357,19 +361,21 @@ def main():
         section=sheet(kind)
         export(name,extrude(section,z,h),[12,12,z+h],role='reference')
         svg(section,OUT/'sheets'/(name+'.svg'))
-    data=dict(version='4.1',generated_at_utc=datetime.now(timezone.utc).isoformat(),
+    data=dict(version='4.2',generated_at_utc=datetime.now(timezone.utc).isoformat(),
         hardware='NOT MEASURED',
         previous_print=dict(git_revision='cd02379e3be88a56088a2d896bb6a6da008e92eb',
             package='../full/V4-KOMPLETTDRUCK.zip',
             sha256=hashlib.sha256((V4_ARCHIVE/'V4-KOMPLETTDRUCK.zip').read_bytes()).hexdigest()),
+        base_version=dict(version='4.1',package='../full-v4.1/V4.1-KOMPLETTDRUCK.zip',
+            sha256=hashlib.sha256((V41_ARCHIVE/'V4.1-KOMPLETTDRUCK.zip').read_bytes()).hexdigest()),
         parameters='../v4-parameters.json',parameters_sha256=hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest(),
         generator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         geometry_helper_sha256=hashlib.sha256(Path(c.__file__).read_bytes()).hexdigest(),
         frame='RH: +X right/MIDI, +Y rear/audio, +Z populated side up; add installed_z_offset to each STL for PCB top Z=0',
-        intent='Full V4.1 fit trial: remove the inward rear-panel return and align the right end with the audio hood.',
+        intent='V4.2: merge the three MIDI cuts into one opening that reaches the wheel niche; keep the V4.1 rear panel.',
         levels_pcb_relative=l,parts=PARTS)
     (OUT/'manifest.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
-    print('V4.1: four printable parts and three sheet contours exported. Hardware NOT MEASURED.')
+    print('V4.2: four printable parts and three sheet contours exported. Hardware NOT MEASURED.')
 
 
 if __name__=='__main__': main()

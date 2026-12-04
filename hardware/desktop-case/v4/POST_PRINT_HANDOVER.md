@@ -1,5 +1,22 @@
 # Post-print handover
 
+## V4.2 MIDI opening correction, 2026-12-04
+
+Owner correction: merge the three MIDI cuts in the parametric generator into
+one shared opening. Remove both 1 mm dividers and the 0.2 mm residual web to
+the volume-wheel niche completely. Keep the hood roof, MIDI saddles, screw
+domes, plug paths and wheel access. Take over the V4.1 audio jack panel
+unchanged.
+
+V4.2 cuts source Y 8.8–80.0 mm at the unchanged height (installed Z −1.5 to
++21.5 mm) in tray and carrier. Known residual faults 1 and 2 of the original
+handover below are therefore removed; item 3 is unchanged. Only tray and
+carrier differ from V4.1. Geometry validation and a Bambu Studio X2D check
+(0.4 mm nozzle, 0.20 mm layers, Classic and Arachne) passed. V4.1 served as
+the negative control. See the [V4.2 notes](full-v4.2/V4.2.md) and the
+[complete package](full-v4.2/V4.2-KOMPLETTDRUCK.zip). V4 and V4.1 are kept
+byte-identical. The real fit check is **NOT MEASURED**.
+
 ## V4.1 fit correction, 2026-12-04
 
 **MEASURED / observed on V4, owner report 2026-12-04.** The complete print

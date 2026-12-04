@@ -1,0 +1,132 @@
+{
+  "generated_at_utc": "2026-12-04T22:21:00.240450+00:00",
+  "passed": true,
+  "hardware": "NOT MEASURED",
+  "print_part_count": 4,
+  "acrylic_count": 2,
+  "paper_count": 1,
+  "plates": [
+    {
+      "file": "plates/plate-1-tray.3mf",
+      "sha256": "a8d8c5a83a868f3d955bf72c544e60a8b76971694a729d04b918038478aa3342",
+      "passed": true,
+      "parts": [
+        {
+          "name": "tray",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.038543804403162e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              211.0,
+              136.600003,
+              21.200001
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    },
+    {
+      "file": "plates/plate-2-carrier.3mf",
+      "sha256": "804c99222da81bd7aae9bac87db59d7d12d3e1d0302ef36ad266df66e1435756",
+      "passed": true,
+      "parts": [
+        {
+          "name": "carrier",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.038543804403162e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              211.0,
+              136.600003,
+              23.4
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    },
+    {
+      "file": "plates/plate-3-rear-and-service.3mf",
+      "sha256": "74f4c3d95ba55f02b196a5ad68cae823dbbae84665842a4d05581d8e4adc8317",
+      "passed": true,
+      "parts": [
+        {
+          "name": "rear-panel",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.000003966415534e-09,
+          "bounds_mm": [
+            [
+              8.0,
+              8.0,
+              0.0
+            ],
+            [
+              162.399994,
+              26.400002,
+              2.035
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        },
+        {
+          "name": "seed-service-cover",
+          "proper_rotation": true,
+          "determinant": 1.0,
+          "maximum_vertex_error_mm": 5.011969506085734e-09,
+          "bounds_mm": [
+            [
+              170.399994,
+              8.0,
+              0.0
+            ],
+            [
+              194.899994,
+              31.5,
+              1.800001
+            ]
+          ],
+          "closed": true,
+          "outward": true
+        }
+      ]
+    }
+  ],
+  "parameters_sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
+  "package_generator_sha256": "6dfee055276b9104240d1a4f66c1aa2a8cb578b65c5c64f388dd4ca6b5828832",
+  "contents": {
+    "print/tray.stl": "8f9553db846b152aa7795fea7d43b92970634a00be631413f715a15aad1fcacd",
+    "print/carrier.stl": "5b047f35eb8da6a2949241ea9b2e628d196a98b8c28a638fb91388f2946bd1b3",
+    "print/rear-panel.stl": "7d52d8280c1b11b555372095a07672abf114017056ffd7cb2bcb8f3ee8b9c5f6",
+    "print/seed-service-cover.stl": "ed06eb327d1382a72e14810e861d69771ee18b8de975626e7b3378bb27622d5d",
+    "sheets/lower-acrylic.svg": "d943fe6fdf876f32a99b78c3752b707c653904a31b1b41bb4aa0b6b034fb534e",
+    "sheets/paper.svg": "099e6f803502ba25ecbef0ec63608aa3f4a6dbee6f8aefd8bdaddd590f261f4c",
+    "sheets/upper-acrylic.svg": "070ce43f38aa918d8636684d0e81602504db0da1d88cffd3884900b46d7d3a25",
+    "plates/plate-1-tray.3mf": "a8d8c5a83a868f3d955bf72c544e60a8b76971694a729d04b918038478aa3342",
+    "plates/plate-2-carrier.3mf": "804c99222da81bd7aae9bac87db59d7d12d3e1d0302ef36ad266df66e1435756",
+    "plates/plate-3-rear-and-service.3mf": "74f4c3d95ba55f02b196a5ad68cae823dbbae84665842a4d05581d8e4adc8317",
+    "V4.2.md": "23e8c08f47812366e6243a5a55842c0f79d7431bebe4e59e7234832f059b3340",
+    "manifest.json": "869a0e0c130928bf453d302d43af52b674815f9539ffc825145aa8a84b95280c",
+    "validation.json": "5f93e070e4719a13f1cbaa82ebc9e308a25b6fb0d89ab86bd361f81f7347f8a9",
+    "access-regression.json": "a255508ecf7ca88b3ea7a9098d65b837d97094412c6398f7f08e383659207c3e",
+    "slicer-check.json": "2af2922f5d4bd5de3fc518dca2e47a28df4ad307fd0d588734252c9e56dfb416",
+    "images/v4.2-midi-opening.png": "bdc0a8f1fe853018824b627d33be92b22aeee7a1e009008300f3b9fde2cd345d",
+    "images/v4.2-slicer-layers.png": "729b1a6125b1c8c60379c3426fe929c80a5386ce8788619eefbc89a4887bd554"
+  }
+}
