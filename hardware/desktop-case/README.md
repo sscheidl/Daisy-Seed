@@ -1,11 +1,15 @@
 # Desktop case / Paper on Daisy
 
-**Current status, 2026-12-04** — [V4.1 assembly and validation](v4/full-v4.1/V4.1.md)
-incorporates the first print's rear-panel fit feedback. The inward return is
-removed and the right edge is trimmed 5.6 mm to match the audio hood.
-The [V4.1 print package](v4/full-v4.1/V4.1-KOMPLETTDRUCK.zip) includes four STLs,
-three positioned 3MF plates, sheet SVGs and the installed panel views.
-V4.1 physical fit on the Bambu Lab X2D is **NOT MEASURED**.
+**Current status, 2026-12-04** — [V4.2 assembly and validation](v4/full-v4.2/V4.2.md)
+merges the three MIDI cuts into one shared opening. Both 1 mm dividers and the
+0.2 mm residual web to the volume-wheel niche are removed from tray and carrier.
+The V4.1 audio jack panel is unchanged. The
+[V4.2 print package](v4/full-v4.2/V4.2-KOMPLETTDRUCK.zip) includes four STLs,
+three positioned 3MF plates, sheet SVGs, manifests and a Bambu Studio X2D
+check (Classic and Arachne). The real fit check is **NOT MEASURED**.
+
+[V4.1](v4/full-v4.1/V4.1.md) ([package](v4/full-v4.1/V4.1-KOMPLETTDRUCK.zip))
+corrected the rear panel after the first print; it is kept unchanged.
 
 The [post-print handover](v4/POST_PRINT_HANDOVER.md) records the V4 observations.
 The [V4 complete print](v4/full/V4-KOMPLETTDRUCK.zip) and its
@@ -22,7 +26,7 @@ assigned on 2026-10-26 from the existing order documents:
 | [Lazycut](https://lazycut.de/) | Laser cutting of the acrylic sheets | Order AU-202609-10258 of 2026-09-08 lists "Plexiglas 1 mm klar" (Plexiglas 1 mm clear). |
 | [3ddruck-express.de](https://3ddruck-express.de/) | FDM printing of the case parts | Order 4431 of 2026-08-15: PETG-CF black, 0.12 mm layers; tray 40 %, rear panel 60 % infill. |
 
-See the [V4.1 print and acrylic specifications](v4/full-v4.1/V4.1.md#printing)
+See the [V4.2 print and acrylic specifications](v4/full-v4.2/V4.2.md#printing)
 for the current model. The earlier settings serve as order history. The private invoices
 and order e-mails stay outside the repository.
 

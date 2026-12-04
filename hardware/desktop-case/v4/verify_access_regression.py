@@ -52,7 +52,12 @@ def main():
     failed_landmarks=[dict(part=name,landmark=x['landmark']) for name,data in old.orientation.items() for x in data['checks'] if not x['passed']]
     assert sum(x['group']=='paired_jacks' for x in failures)==2
     assert sum(x['group']=='rear_fasteners' for x in failures)==6
+    # V4.2 MIDI landmarks also reject the old divided opening; count them
+    # separately so the four original access landmarks stay pinned.
+    midi=[x for x in failed_landmarks if 'MIDI' in x['landmark'] or 'residual web' in x['landmark']]
+    failed_landmarks=[x for x in failed_landmarks if x not in midi]
     assert len(failed_landmarks)==4
+    assert len(midi)==6
     new=Validation(); new.rear_fastener_checks(); new.paired_jack_checks(); new.landmarks()
     assert all(x['passed'] for x in new.checks)
     assert all(x['passed'] for x in new.orientation.values())
@@ -60,13 +65,14 @@ def main():
         parameters_sha256=hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest(),
         original_fastener_obstructions=original,new_checks_reject_old_geometry=failures,
         old_geometry_failed_landmarks=failed_landmarks,
+        old_geometry_failed_midi_opening_landmarks=midi,
         new_geometry_targeted_checks=len(new.checks),new_geometry_failures=0,
         corrected_stl_sha256={name:meta['sha256'] for name,meta in new.manifest['parts'].items()},
         hardware='NOT MEASURED',validator_sha256=hashlib.sha256((ROOT/'validate_v4.py').read_bytes()).hexdigest(),
         regression_script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     (OUT/'access-regression.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
     print(json.dumps(dict(passed=True,original_obstructions=len(original),old_geometry_rejections=len(failures),
-        old_landmark_failures=len(failed_landmarks),new_targeted_checks=len(new.checks),new_failures=0)))
+        old_landmark_failures=len(failed_landmarks),old_midi_landmark_failures=len(midi),new_targeted_checks=len(new.checks),new_failures=0)))
 
 
 if __name__=='__main__': main()

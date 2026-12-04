@@ -15,8 +15,9 @@ import numpy as np
 import trimesh
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full-v4.1'
-ASSEMBLY_IMAGE=OUT/'images/v4.1-installed.png'
+OUT=ROOT/'full-v4.2'
+V41=ROOT/'full-v4.1'
+IMAGES=[OUT/'images/v4.2-midi-opening.png',OUT/'images/v4.2-slicer-layers.png']
 NS='http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
 ET.register_namespace('',NS)
 NAMES=['tray','carrier','rear-panel','seed-service-cover']
@@ -30,7 +31,7 @@ def xml(tag,**attrs): return ET.Element('{'+NS+'}'+tag,attrs)
 
 def write_3mf(path,items):
     model=xml('model',unit='millimeter')
-    meta=xml('metadata',name='Title'); meta.text='V4.1 nominal complete case; supports required'; model.append(meta)
+    meta=xml('metadata',name='Title'); meta.text='V4.2 nominal complete case; supports required'; model.append(meta)
     resources=xml('resources'); model.append(resources)
     build=xml('build'); model.append(build)
     for index,(name,mesh,rotation,translation) in enumerate(items,1):
@@ -85,9 +86,21 @@ def main():
     p=json.loads((ROOT/'v4-parameters.json').read_text(encoding='utf8'))
     manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf8'))
     validation=json.loads((OUT/'validation.json').read_text(encoding='utf8'))
-    assert manifest['version']=='4.1'
+    assert manifest['version']=='4.2'
     assert validation['passed'] and validation['inputs_match_export'] and validation['rear_panel_revision']['passed']
+    assert validation['midi_opening_revision']['passed']
     assert sha(OUT/manifest['previous_print']['package'])==manifest['previous_print']['sha256']
+    assert sha(OUT/manifest['base_version']['package'])==manifest['base_version']['sha256']
+    # V4.2 changes only tray and carrier; the V4.1 audio panel is kept byte for byte.
+    v41=json.loads((V41/'manifest.json').read_text(encoding='utf8'))
+    for name,meta in manifest['parts'].items():
+        same=meta['sha256']==v41['parts'][name]['sha256']==sha(V41/v41['parts'][name]['file'])
+        assert same==(name not in ('tray','carrier')),name
+    slicer=json.loads((OUT/'slicer-check.json').read_text(encoding='utf8'))
+    assert slicer['passed'] and slicer['parameters_sha256']==sha(ROOT/'v4-parameters.json')
+    assert slicer['script_sha256']==sha(ROOT/'slicer_check_v42.py')
+    for run in slicer['runs']:
+        if run['version']=='4.2': assert run['stl_sha256']==manifest['parts'][run['part']]['sha256']
     assert manifest['parameters_sha256']==validation['parameters_sha256']==sha(ROOT/'v4-parameters.json')
     assert manifest['generator_sha256']==sha(ROOT/'build_v4.py')
     assert manifest['geometry_helper_sha256']==sha(ROOT/'build_v4_coupons.py')
@@ -124,7 +137,14 @@ def main():
     files += sorted((OUT/'sheets').glob('*.svg'))
     assert len(files)==7
     files += [plates/name for name,_ in layouts]
-    files += [OUT/'V4.1.md',OUT/'manifest.json',OUT/'validation.json',OUT/'access-regression.json',ASSEMBLY_IMAGE]
+    # Plate 3 holds the unchanged rear panel and service cover. Apart from
+    # the version title, its 3MF model must equal the V4.1 plate.
+    def model(path):
+        with ZipFile(path) as archive: return archive.read('3D/3dmodel.model').decode('utf8')
+    old_plate=model(V41/'plates/plate-3-rear-and-service.3mf').replace('V4.1 nominal','V4.2 nominal')
+    assert model(plates/'plate-3-rear-and-service.3mf')==old_plate
+    files += [OUT/'V4.2.md',OUT/'manifest.json',OUT/'validation.json',OUT/'access-regression.json',
+              OUT/'slicer-check.json',*IMAGES]
     report=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),passed=True,
         hardware='NOT MEASURED',print_part_count=4,acrylic_count=2,paper_count=1,
         plates=checks,parameters_sha256=sha(ROOT/'v4-parameters.json'),
@@ -133,7 +153,7 @@ def main():
     report_path=OUT/'print-validation.json'
     report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8',newline='\n')
     files.append(report_path)
-    package=OUT/'V4.1-KOMPLETTDRUCK.zip'
+    package=OUT/'V4.2-KOMPLETTDRUCK.zip'
     with ZipFile(package,'w',ZIP_DEFLATED) as archive:
         for f in files: archive.write(f,f.relative_to(OUT).as_posix())
     with ZipFile(package) as archive:

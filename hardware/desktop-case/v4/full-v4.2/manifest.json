@@ -1,0 +1,194 @@
+{
+  "version": "4.2",
+  "generated_at_utc": "2026-12-04T22:11:53.543370+00:00",
+  "hardware": "NOT MEASURED",
+  "previous_print": {
+    "git_revision": "cd02379e3be88a56088a2d896bb6a6da008e92eb",
+    "package": "../full/V4-KOMPLETTDRUCK.zip",
+    "sha256": "149744844e458cf70defb956b921fbe456a8cf2aa84202ca4ef05e46d20a13c9"
+  },
+  "base_version": {
+    "version": "4.1",
+    "package": "../full-v4.1/V4.1-KOMPLETTDRUCK.zip",
+    "sha256": "ddf687144f89d0585e7a9a538c353c9287299c5e5c627c168a17b60ae4cdd9af"
+  },
+  "parameters": "../v4-parameters.json",
+  "parameters_sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
+  "generator_sha256": "aedc942dd5bdb5ed368033314f33b9df7f23d3e0718154d7a20a201ecfa4f932",
+  "geometry_helper_sha256": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456",
+  "frame": "RH: +X right/MIDI, +Y rear/audio, +Z populated side up; add installed_z_offset to each STL for PCB top Z=0",
+  "intent": "V4.2: merge the three MIDI cuts into one opening that reaches the wheel niche; keep the V4.1 rear panel.",
+  "levels_pcb_relative": {
+    "bottom": -14.6,
+    "floor_top": -11.6,
+    "deck_bottom": 6.6,
+    "deck_top": 9,
+    "lower_bottom": 9,
+    "lower_top": 10,
+    "upper_bottom": 10.15,
+    "upper_top": 11.15
+  },
+  "parts": {
+    "tray": {
+      "file": "print/tray.stl",
+      "role": "print",
+      "installed_z_offset": -14.600000381469727,
+      "marker_source": {
+        "void": [
+          12,
+          13.6,
+          -14.48
+        ],
+        "solid": [
+          12.8,
+          13.6,
+          -14.48
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "8f9553db846b152aa7795fea7d43b92970634a00be631413f715a15aad1fcacd"
+    },
+    "carrier": {
+      "file": "print/carrier.stl",
+      "role": "print",
+      "installed_z_offset": 1.0,
+      "marker_source": {
+        "void": [
+          60,
+          71.6,
+          8.88
+        ],
+        "solid": [
+          60.8,
+          71.6,
+          8.88
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "5b047f35eb8da6a2949241ea9b2e628d196a98b8c28a638fb91388f2946bd1b3"
+    },
+    "rear-panel": {
+      "file": "print/rear-panel.stl",
+      "role": "print",
+      "installed_z_offset": 0.800000011920929,
+      "marker_source": {
+        "void": [
+          85,
+          3.1350000000000002,
+          19.08
+        ],
+        "solid": [
+          85.8,
+          3.1350000000000002,
+          19.08
+        ]
+      },
+      "rotation_for_print_degrees": [
+        -90,
+        0,
+        0
+      ],
+      "sha256": "7d52d8280c1b11b555372095a07672abf114017056ffd7cb2bcb8f3ee8b9c5f6"
+    },
+    "seed-service-cover": {
+      "file": "print/seed-service-cover.stl",
+      "role": "print",
+      "installed_z_offset": 17.399999618530273,
+      "marker_source": {
+        "void": [
+          9.5,
+          68.6,
+          19.08
+        ],
+        "solid": [
+          10.3,
+          68.6,
+          19.08
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "ed06eb327d1382a72e14810e861d69771ee18b8de975626e7b3378bb27622d5d"
+    },
+    "lower-acrylic": {
+      "file": "reference-NOT-FOR-PRINT/lower-acrylic.stl",
+      "role": "reference",
+      "installed_z_offset": 9.0,
+      "marker_source": {
+        "void": [
+          69,
+          85,
+          9.5
+        ],
+        "solid": [
+          73,
+          85,
+          9.5
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "7a7dbb0cef055af1aad9520ab45a079111f9e76e286ac63b253d3f36a6e67960"
+    },
+    "upper-acrylic": {
+      "file": "reference-NOT-FOR-PRINT/upper-acrylic.stl",
+      "role": "reference",
+      "installed_z_offset": 10.149999618530273,
+      "marker_source": {
+        "void": [
+          69,
+          85,
+          10.65
+        ],
+        "solid": [
+          73,
+          85,
+          10.65
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "dfcaa3ea0f75016b8e4590c680fc721aff07be76514459f761802e467f43d4d5"
+    },
+    "paper": {
+      "file": "reference-NOT-FOR-PRINT/paper.stl",
+      "role": "reference",
+      "installed_z_offset": 10.0,
+      "marker_source": {
+        "void": [
+          69,
+          85,
+          10.075000000000001
+        ],
+        "solid": [
+          73,
+          85,
+          10.075000000000001
+        ]
+      },
+      "rotation_for_print_degrees": [
+        0,
+        0,
+        0
+      ],
+      "sha256": "323a4292de060b3025fc9e0619f4a78dda0df4211803a2f121af23019c6c7104"
+    }
+  }
+}
