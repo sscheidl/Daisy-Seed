@@ -18,8 +18,9 @@ import numpy as np
 import trimesh
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full-v4.1'
+OUT=ROOT/'full-v4.2'
 V4_ARCHIVE=ROOT/'full'
+V41_ARCHIVE=ROOT/'full-v4.1'
 sys.path.insert(0,str(ROOT.parent))
 from check_stl_orientation import winding
 from validate_v4_coupons import source_box, source_cylinder, to_solid
@@ -30,7 +31,7 @@ class Validation:
         self.p=json.loads((ROOT/'v4-parameters.json').read_text(encoding='utf8'))
         self.manifest=json.loads((OUT/'manifest.json').read_text(encoding='utf8'))
         self.meshes={}; self.solids={}; self.parts={}; self.probes={}; self.checks=[]; self.orientation={}
-        self.probe_dir=ROOT.parents[2]/'build/v4.1/probes'
+        self.probe_dir=ROOT.parents[2]/'build/v4.2/probes'
         self.probe_dir.mkdir(parents=True,exist_ok=True)
         self.tol=self.v('general','collision_tolerance')
         for name,meta in self.manifest['parts'].items():
@@ -84,6 +85,15 @@ class Validation:
             ('left USB',(-3,-41.09,1.68),(-3,-55,1.68)),
             ('rear audio',(39.915,7,2),(90,7,2))]
         markers['tray'] += [('Seed intake vent',(-3,-58,2.9),(-3,-60,2.9))]
+        # V4.2: the former dividers and the residual web are open; the
+        # tray wall below the shared MIDI opening is still material.
+        markers['tray'] += [('former MIDI divider 1',(198,-32.3,2),(198,-32.3,-5)),
+            ('former MIDI divider 2',(198,-56.3,2),(198,-56.3,-5)),
+            ('former residual web to wheel niche',(196.8,-79.9,3),(196.8,-79.9,-5))]
+        markers['carrier'] += [('former MIDI divider 1 in hood',(198,-32.3,15),(198,-32.3,23)),
+            ('former MIDI divider 2 in hood',(198,-56.3,15),(198,-56.3,23)),
+            ('MIDI hood front post',(198,-10,15),(198,-8.2,15)),
+            ('MIDI hood rear post',(198,-79.9,15),(198,-81,15))]
         markers['carrier'] += [('S1',(69,-85,8.5),(73,-85,8.5)),
             ('D1 behind S1',(69,-78,8.5),(72,-78,8.5)),
             ('closed wheel roof',(198.5,-91.6,4),(198.5,-91.6,8.5)),
@@ -233,8 +243,8 @@ class Validation:
                 and abs(old_x0-left)<xy_tol and old_x1-right>xy_tol
                 and bore_ligament>xy_tol
                 and missing+added<self.tol and old_drop_collision>self.tol
-                and new_drop_collision<self.tol and len(preserved)==len(self.parts)-1
-                and 'rear-panel' not in preserved)
+                and new_drop_collision<self.tol
+                and set(preserved)==set(self.parts)-{'rear-panel','tray','carrier'})
         self.panel_revision=dict(passed=bool(passed),
             old_panel_stl_sha256=old_meta['sha256'],
             installed_carrier_hood_edges_x_mm=[round(float(left),4),round(float(right),4)],
@@ -250,6 +260,90 @@ class Validation:
             v4_carrier_drop_collision_mm3=round(old_drop_collision,6),
             v41_carrier_drop_collision_mm3=round(new_drop_collision,6),
             stls_byte_identical_to_v4=preserved)
+
+    def thin_features(self,solid,z_offset,region,radius,erosion,min_extent,layer):
+        # Slice the part in its print pose at layer centres. A morphological
+        # opening with `radius` removes every strip narrower than 2*radius.
+        # The residue is eroded by `erosion` and short pieces are discarded,
+        # which suppresses polygonal corner artefacts. Region is installed XYZ.
+        x0,x1,y0,y1,z0,z1=region; found=[]
+        box=m.CrossSection.square((x1-x0,y1-y0)).translate((x0,y0))
+        mesh_bottom=z0-z_offset
+        z=layer/2+math.floor(max(0.,mesh_bottom)/layer)*layer
+        while z+z_offset<=z1:
+            if z+z_offset>=z0:
+                section=solid.slice(float(z+z_offset))^box
+                opened=section.offset(-radius,m.JoinType.Round).offset(radius,m.JoinType.Round)
+                residue=(section-opened).offset(-erosion,m.JoinType.Miter)
+                for poly in residue.to_polygons():
+                    a=np.asarray(poly)
+                    lo,hi=a.min(0),a.max(0)
+                    if max(hi-lo)<min_extent: continue
+                    found.append(dict(print_z_mm=round(float(z),3),installed_z_mm=round(float(z+z_offset),3),
+                        x_mm=[round(float(lo[0]),3),round(float(hi[0]),3)],
+                        y_mm=[round(float(lo[1]),3),round(float(hi[1]),3)]))
+            z+=layer
+        return found
+
+    def midi_opening_revision_checks(self):
+        q=self.q; e=self.v('general','csg_margin')
+        a=q('midi_port_size'); zlo=q('midi_axis_z')-a/2; zhi=zlo+a
+        lo,hi=q('midi_opening_y'); x0,y0,w,d=q('outer'); face=x0+w
+        wall_in=face-q('wall')
+        old={}
+        archive=json.loads((V41_ARCHIVE/'manifest.json').read_text(encoding='utf8'))
+        for name in ['tray','carrier']:
+            meta=archive['parts'][name]; path=V41_ARCHIVE/meta['file']
+            assert hashlib.sha256(path.read_bytes()).hexdigest()==meta['sha256']
+            mesh=trimesh.load(path,force='mesh'); mesh.apply_translation((0,0,meta['installed_z_offset']))
+            old[name]=(to_solid(mesh),meta['installed_z_offset'])
+        # The complete shared opening through the right wall, both parts.
+        opening=self.box('midi-shared-opening',q('midi_port_start_x')+e,lo+e,zlo+e,
+                         face+1-q('midi_port_start_x')-e,hi-lo-2*e,a-2*e)
+        self.test('midi_opening','shared opening through right wall',opening,['tray','carrier'])
+        # The three former webs: 1 mm dividers and the 0.2 mm residual web.
+        webs=[]
+        axes=q('midi_axes_y')
+        for i,(y_a,y_b) in enumerate(zip(axes,axes[1:]),1):
+            webs.append((f'former 1 mm divider {i}',y_a+a/2,y_b-a/2))
+        webs.append(('former residual web to wheel niche',axes[-1]+a/2,q('wheel_niche')[0]))
+        web_report=[]
+        for label,ya,yb in webs:
+            probe=self.box('midi-'+label.replace(' ','-'),wall_in,ya,zlo+e,face+1-wall_in,yb-ya,a-2*e)
+            self.test('midi_opening',label,probe,['tray','carrier'])
+            v41=sum(max(0.,float((old[n][0]^probe).volume())) for n in old)
+            v42=sum(max(0.,float((self.solids[n]^probe).volume())) for n in old)
+            web_report.append(dict(web=label,y_mm=[round(ya,3),round(yb,3)],
+                v41_material_mm3=round(v41,6),v42_material_mm3=round(v42,7),
+                passed=bool(v41>self.tol and v42<self.tol)))
+        # Layer-wise minimum-width check around the opening. V4.1 is the
+        # negative control: it must report the residual web.
+        layer=self.v('print_check','layer_height'); radius=self.v('print_check','min_feature_width')/2
+        region=(q('midi_hood')[0]+q('midi_left_wall')+e,face+1,-hi-q('wheel_chamfer')-2,-lo+2,zlo,zhi)
+        thin={}; old_thin={}
+        for name in ['tray','carrier']:
+            off=self.manifest['parts'][name]['installed_z_offset']
+            args=(region,radius,self.v('print_check','erosion'),self.v('print_check','min_extent'),layer)
+            thin[name]=self.thin_features(self.solids[name],off,*args)
+            old_thin[name]=self.thin_features(old[name][0],old[name][1],*args)
+        # Retained material beside the opening, measured in the actual carrier.
+        section=self.solids['carrier'].slice((zlo+zhi)/2)^m.CrossSection.square((face-wall_in,d)).translate((wall_in,-(y0+d)))
+        posts=sorted((round(float(np.asarray(p)[:,1].min()),3),round(float(np.asarray(p)[:,1].max()),3))
+                     for p in section.to_polygons() if np.asarray(p)[:,1].max()<0 and np.asarray(p)[:,1].min()>-hi-5)
+        changed=[n for n,meta in self.parts.items() if meta['sha256']!=archive['parts'][n]['sha256']]
+        passed=(all(x['passed'] for x in web_report) and not thin['tray'] and not thin['carrier']
+                and len(old_thin['tray'])>0 and sorted(changed)==['carrier','tray'])
+        self.midi_revision=dict(passed=bool(passed),
+            opening_y_mm=[lo,hi],opening_installed_z_mm=[zlo,zhi],opening_start_x_mm=q('midi_port_start_x'),
+            webs=web_report,
+            min_feature_check=dict(layer_height_mm=layer,min_feature_width_mm=2*radius,
+                erosion_mm=self.v('print_check','erosion'),min_extent_mm=self.v('print_check','min_extent'),
+                region_installed_xyz_mm=[round(float(x),3) for x in region],
+                v42_findings=thin,v41_negative_control_findings=old_thin),
+            carrier_hood_posts_physical_y_mm=posts,
+            v41_base_stl_sha256={n:archive['parts'][n]['sha256'] for n in ['tray','carrier']},
+            stls_changed_from_v41=changed,
+            stls_byte_identical_to_v41=[n for n in self.parts if n not in changed])
 
     def run(self):
         v=self.v; q=self.q; l=self.manifest['levels_pcb_relative']
@@ -346,18 +440,19 @@ class Validation:
             seed_roof_exhaust_mm2=round(len(q('seed_roof_vent_x'))*w*(y1-y0),3))
         self.rear_fastener_checks(); self.paired_jack_checks()
         self.rear_panel_revision_checks()
+        self.midi_opening_revision_checks()
 
     def report(self):
         self.landmarks(); sheets=self.svg_checks()
         failures=[x for x in self.checks if not x['passed']]
         fresh=self.manifest['parameters_sha256']==hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest() and self.manifest['generator_sha256']==hashlib.sha256((ROOT/'build_v4.py').read_bytes()).hexdigest()
         fresh=fresh and self.manifest['geometry_helper_sha256']==hashlib.sha256((ROOT/'build_v4_coupons.py').read_bytes()).hexdigest()
-        passed=fresh and self.panel_revision['passed'] and all(x['passed'] for x in self.parts.values()) and all(x['passed'] for x in self.orientation.values()) and all(x['passed'] for x in sheets.values()) and not failures
+        passed=fresh and self.panel_revision['passed'] and self.midi_revision['passed'] and all(x['passed'] for x in self.parts.values()) and all(x['passed'] for x in self.orientation.values()) and all(x['passed'] for x in sheets.values()) and not failures
         data=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),hardware='NOT MEASURED',dimensions='NOMINAL',
             passed=passed,inputs_match_export=fresh,meaning='Actual STL/SVG digital integrity, orientation and specified nominal envelopes; not physical fit/force/strength acceptance.',
             parameters_sha256=hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest(),
             validator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),parts=self.parts,
-            orientation=self.orientation,svg=sheets,rear_panel_revision=self.panel_revision,
+            orientation=self.orientation,svg=sheets,rear_panel_revision=self.panel_revision,midi_opening_revision=self.midi_revision,
             vent_open_area_nominal=self.vent_area,probes=self.probes,collisions=self.checks,failures=failures,
             limitations=['HYCW J7 body/shoulders unmeasured; GCT remains reference. Fit USB saddles with insulating shims without forcing PCB.',
                 'Modeled component and Seed boxes are conservative CAD bounds, not measured solder profiles.',
@@ -366,7 +461,7 @@ class Validation:
                 'Vent touch protection is nominal slot geometry against a rigid 2.5-mm probe; printed slot width, airflow and operating temperature are not measured.',
                 'No mechanical stress, thread torque, fatigue, acoustics or optical performance measured.'])
         (OUT/'validation.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
-        print(json.dumps(dict(passed=passed,parts={k:v['passed'] for k,v in self.parts.items()},orientation={k:v['passed'] for k,v in self.orientation.items()},svg={k:v['passed'] for k,v in sheets.items()},rear_panel_revision=self.panel_revision,checks=len(self.checks),failures=failures),indent=2))
+        print(json.dumps(dict(passed=passed,parts={k:v['passed'] for k,v in self.parts.items()},orientation={k:v['passed'] for k,v in self.orientation.items()},svg={k:v['passed'] for k,v in sheets.items()},rear_panel_revision=self.panel_revision['passed'],midi_opening_revision=self.midi_revision,checks=len(self.checks),failures=failures),indent=2))
         return passed
 
 
