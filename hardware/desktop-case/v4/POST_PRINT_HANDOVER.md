@@ -1,7 +1,23 @@
-# Übergabe: nach dem Testdruck optimieren und einen gefälligeren Stil finden
+# Post-print handover
 
-Stand 27.10.2026. Dies ist der **aktuelle Einstieg für den nächsten Chat**.
-Die älteren Abschnitte in `HANDOVER.md` sind Entwicklungsgeschichte.
+## V4.1 fit correction, 2026-12-04
+
+**MEASURED / observed on V4, owner report 2026-12-04.** The complete print
+arrived. The inward horizontal return obstructed installation of the audio
+jack panel. Removing it mechanically allowed the panel to fit. In plan the
+left edge appeared flush and the right edge overhung by approximately 5–7 mm.
+
+The V4.1 generator removes the return and aligns the right edge with the
+audio hood. The installed V4 meshes gave X 180.0 mm at the panel and
+X 174.4 mm at the right hood. Both central fasteners remain in place.
+The [V4.1 assembly notes and validation](full-v4.1/V4.1.md) accompany the
+[complete package](full-v4.1/V4.1-KOMPLETTDRUCK.zip). The original V4 print
+and economy packages stay in their archived directories. The corrected
+physical fit on the Bambu Lab X2D is **NOT MEASURED**.
+
+## Original handover, 2026-10-27
+
+Die folgenden Angaben dokumentieren den Stand vor der Montage des V4-Drucks.
 
 ## Ziel und aktuelle Entscheidung
 

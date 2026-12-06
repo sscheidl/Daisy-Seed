@@ -11,7 +11,7 @@ import sys
 
 import trimesh
 
-from validate_v4 import Validation, to_solid
+from validate_v4 import OUT, Validation, to_solid
 
 ROOT=Path(__file__).resolve().parent
 REPO=ROOT.parents[2]
@@ -62,9 +62,9 @@ def main():
         old_geometry_failed_landmarks=failed_landmarks,
         new_geometry_targeted_checks=len(new.checks),new_geometry_failures=0,
         corrected_stl_sha256={name:meta['sha256'] for name,meta in new.manifest['parts'].items()},
-        hardware='NICHT GEMESSEN',validator_sha256=hashlib.sha256((ROOT/'validate_v4.py').read_bytes()).hexdigest(),
+        hardware='NOT MEASURED',validator_sha256=hashlib.sha256((ROOT/'validate_v4.py').read_bytes()).hexdigest(),
         regression_script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
-    (ROOT/'full/access-regression.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
+    (OUT/'access-regression.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
     print(json.dumps(dict(passed=True,original_obstructions=len(original),old_geometry_rejections=len(failures),
         old_landmark_failures=len(failed_landmarks),new_targeted_checks=len(new.checks),new_failures=0)))
 

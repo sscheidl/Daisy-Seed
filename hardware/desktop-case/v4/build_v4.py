@@ -1,4 +1,4 @@
-"""Four-piece V4 whole-case trial. All mechanical inputs: v4-parameters.json.
+"""Four-piece V4.1 case. All mechanical inputs: v4-parameters.json.
 
 No electronics source is edited. Source PCB X/right Y/player is reflected once
 at export into physical RH X/right Y/rear Z/up. STL imports never reflect again.
@@ -8,8 +8,6 @@ import hashlib
 import json
 import math
 from pathlib import Path
-import subprocess
-import sys
 
 import manifold3d as m
 import numpy as np
@@ -18,7 +16,8 @@ import trimesh
 import build_v4_coupons as c
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'full'
+OUT=ROOT/'full-v4.1'
+V4_ARCHIVE=ROOT/'full'
 P={}
 PARTS={}
 
@@ -61,7 +60,7 @@ def hood_sections():
 
 
 def rear_slot():
-    xmin,xmax=q('rear_plate_x'); t=q('rear_plate_thickness'); gap=q('plate_clearance')
+    xmin,xmax=q('rear_slot_x'); t=q('rear_plate_thickness'); gap=q('plate_clearance')
     xstep=q('rear_plate_step_x'); planes=q('audio_planes_y')
     return rect(xmin-gap,planes[0]-t-gap,xstep-xmin+gap,t+2*gap)+rect(
         xstep,planes[1]-t-gap,xmax-xstep+gap,t+2*gap)
@@ -294,7 +293,7 @@ def carrier():
         a+=box(mx+mw/2-sx/2,yy-sy/2,mh+q('usb_gap'),sx,sy,q('midi_inner_roof')+q('wall')-mh-q('usb_gap'))
     # Neutrik top restraint above the actual drawing envelope.
     for x,plane in zip(q('audio_axis_x'),q('audio_planes_y')):
-        a+=box(x-q('usb_top_pad_width')/2,plane+q('rear_plate_flange_depth')+q('wall'),
+        a+=box(x-q('usb_top_pad_width')/2,plane+q('audio_top_pad_offset_y'),
             q('audio_body')[2]+q('usb_gap'),q('usb_top_pad_width'),q('usb_top_pad_width'),
             q('audio_inner_roof')+q('wall')-q('audio_body')[2]-q('usb_gap'))
     # Seed service hatch; roof bosses are above module components, not on PCB.
@@ -309,24 +308,12 @@ def carrier():
 
 
 def rear_plate():
-    x0,x1=q('rear_plate_x'); step=q('rear_plate_step_x'); t=q('rear_plate_thickness')
+    x0=q('left_audio_hood')[0]
+    right_x,_,right_width,_=q('right_audio_hood')
+    x1=right_x+right_width
+    step=q('rear_plate_step_x'); t=q('rear_plate_thickness')
     p0,p1=q('audio_planes_y')[:2]; bot=q('rear_plate_bottom'); top=q('rear_plate_top'); e=v('general','csg_margin')
     a=box(x0,p0-t,bot,step-x0,t,top-bot)+box(step,p1-t,bot,x1-step,t,top-bot)
-    # An integral return makes the long 2-mm panel an L-section.
-    inset=q('rear_plate_flange_end_inset'); flange_z=q('rear_plate_flange_top')
-    a+=box(x0+inset,p0-e,flange_z-q('rear_plate_flange_thickness'),step-x0-inset,q('rear_plate_flange_depth')+e,q('rear_plate_flange_thickness'))
-    a+=box(step,p1-e,flange_z-q('rear_plate_flange_thickness'),x1-step-inset,q('rear_plate_flange_depth')+e,q('rear_plate_flange_thickness'))
-    # Interrupt the return at the two hood divider walls. The front panel
-    # remains continuous and all three flange spans stay attached to it.
-    left=q('left_audio_hood'); right=q('right_audio_hood'); gap=q('plate_clearance')
-    for lo,hi in [(left[0]+left[2]-q('wall'),left[0]+left[2]),(right[0],right[0]+q('wall'))]:
-        a-=box(lo-gap,p1+gap/2,flange_z-q('rear_plate_flange_thickness')-e,
-            hi-lo+2*gap,q('rear_plate_flange_depth'),q('rear_plate_flange_thickness')+2*e)
-    # Relieve the return around the central fastening pads and their nut pockets.
-    for x,z in q('rear_plate_mounts'):
-        r=q('rear_mount_pad_diameter')/2+gap
-        a-=box(x-r,p1,flange_z-q('rear_plate_flange_thickness')-e,
-               2*r,q('rear_plate_flange_depth')+e,q('rear_plate_flange_thickness')+2*e)
     for x,plane in zip(q('audio_axis_x'),q('audio_planes_y')):
         a-=c.y_cyl(x,plane-t-e,v('c1','axis_z'),v('c1','hole'),t+2*e)
     for x,z in q('rear_plate_mounts'):
@@ -370,15 +357,19 @@ def main():
         section=sheet(kind)
         export(name,extrude(section,z,h),[12,12,z+h],role='reference')
         svg(section,OUT/'sheets'/(name+'.svg'))
-    data=dict(generated_at_utc=datetime.now(timezone.utc).isoformat(),hardware='NICHT GEMESSEN',
+    data=dict(version='4.1',generated_at_utc=datetime.now(timezone.utc).isoformat(),
+        hardware='NOT MEASURED',
+        previous_print=dict(git_revision='cd02379e3be88a56088a2d896bb6a6da008e92eb',
+            package='../full/V4-KOMPLETTDRUCK.zip',
+            sha256=hashlib.sha256((V4_ARCHIVE/'V4-KOMPLETTDRUCK.zip').read_bytes()).hexdigest()),
         parameters='../v4-parameters.json',parameters_sha256=hashlib.sha256((ROOT/'v4-parameters.json').read_bytes()).hexdigest(),
         generator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         geometry_helper_sha256=hashlib.sha256(Path(c.__file__).read_bytes()).hexdigest(),
         frame='RH: +X right/MIDI, +Y rear/audio, +Z populated side up; add installed_z_offset to each STL for PCB top Z=0',
-        intent='Full first print on nominal dimensions, explicitly requested 2026-10-26 instead of coupons; no sleeve capture or light pipes',
+        intent='Full V4.1 fit trial: remove the inward rear-panel return and align the right end with the audio hood.',
         levels_pcb_relative=l,parts=PARTS)
     (OUT/'manifest.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf8',newline='\n')
-    print('Four printable parts and three sheet contours exported. Hardware NICHT GEMESSEN.')
+    print('V4.1: four printable parts and three sheet contours exported. Hardware NOT MEASURED.')
 
 
 if __name__=='__main__': main()
