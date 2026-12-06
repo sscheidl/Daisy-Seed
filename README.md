@@ -57,8 +57,9 @@ Daisy-Seed/
 │   ├── kekule/             # KEKULÉ (Torus DSP), hardware/MIDI, tests and firmware
 │   ├── messier/            # MESSIER DSP, SD, UI, MIDI and tests
 │   ├── grain-cloud/        # new independent granular engine, host core
-│   └── ferrum/             # FERRUM tape looper (formerly looper)
-├── sequencers/             # step-seq core and contracts, BABBAGE product
+│   ├── ferrum/             # FERRUM tape looper (formerly looper)
+│   └── babbage/            # BABBAGE product (Step Seq → Acid 303 → Drive → Delay)
+├── sequencers/             # step-seq core and contracts
 ├── effects/
 │   ├── reverb/             # buildable original Ambient Reverb
 │   ├── tape-fx/            # Tape FX component (TapeVibe/MixForge port) and standalone firmware
