@@ -121,7 +121,8 @@ The tag is `<project>-v<version>` (for example `ferrum-v0.6.1`). The version is 
 from the project's existing header. Previous releases keep their tags. The legacy
 unprefixed Toy Piano tags and drafts reserve their respective versions.
 
-Open the draft from the successful run summary. It contains the BIN, `SHA256SUMS`,
+Open the draft from the successful run summary using an account with repository
+write access. The draft contains the BIN, `SHA256SUMS`,
 `COMPONENTS.json` and `BUILD.txt`. The notes link to the project's flash guide and
 record **Hardware acceptance: NOT MEASURED**. Verify the BIN against `SHA256SUMS`,
 test it on the kit, and record the result, date and BIN SHA-256 in the draft notes.

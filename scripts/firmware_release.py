@@ -141,8 +141,8 @@ def run_build(project, product, version, commit, package, repository):
     image = ROOT / product['directory'] / image_name(product, version)
     commands.append([sys.executable, 'scripts/check-firmware.py', '--project', project, str(image)])
     if check := product.get('elf_check'):
-        check_cmd = [sys.executable, f'scripts/check-{check}-elf.py', str(image.with_suffix('.elf'))]
-        commands.append(check_cmd + (['--host-test'] if check == 'granular' else []))
+        script, *options = check
+        commands.append([sys.executable, f'scripts/{script}', str(image.with_suffix('.elf')), *options])
     if check := product.get('make_check'):
         commands.append(['make', '-C', project_directory(product), *product.get('make_args', []), check])
     for command in commands:
@@ -207,7 +207,9 @@ def release_notes(repository, project, product, version, commit, manifest):
     heading = None
     if notes.endswith('CHANGELOG.md'):
         pattern = rf'^## (.*(?<![\d.]){re.escape(version)}(?![\d.]).*)$'
-        heading = re.search(pattern, (ROOT / notes).read_text(encoding='utf-8'), re.MULTILINE)
+        # Some historical changelogs contain legacy punctuation elsewhere in the file.
+        changelog = (ROOT / notes).read_text(encoding='utf-8', errors='replace')
+        heading = re.search(pattern, changelog, re.MULTILINE)
     version_notes = f'{heading[1]}\n\n' if heading else ''
     notes_link = f'{source_url}{notes}'
     if notes.endswith('/'):

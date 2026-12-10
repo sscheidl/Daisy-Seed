@@ -510,7 +510,9 @@
       ],
       "panels": [],
       "thread_test": true,
-      "elf_check": "physical"
+      "elf_check": [
+        "check-physical-elf.py"
+      ]
     },
     "kekule-mod": {
       "version_component": "physical-modeling",
@@ -533,7 +535,9 @@
         "MOD=1"
       ],
       "thread_test": true,
-      "elf_check": "physical"
+      "elf_check": [
+        "check-physical-elf.py"
+      ]
     },
     "kekule-fx-torus": {
       "version": {
@@ -562,7 +566,9 @@
         "FX=torus"
       ],
       "thread_test": true,
-      "elf_check": "physical"
+      "elf_check": [
+        "check-physical-elf.py"
+      ]
     },
     "kekule-fx-ambient": {
       "version": {
@@ -591,7 +597,9 @@
         "FX=ambient"
       ],
       "thread_test": true,
-      "elf_check": "physical"
+      "elf_check": [
+        "check-physical-elf.py"
+      ]
     },
     "messier": {
       "version_component": "nebulae",
@@ -609,7 +617,10 @@
         "daisy-control-panel"
       ],
       "thread_test": true,
-      "elf_check": "granular"
+      "elf_check": [
+        "check-granular-elf.py",
+        "--host-test"
+      ]
     },
     "messier-mod": {
       "version_component": "nebulae",
@@ -631,7 +642,10 @@
         "MOD=1"
       ],
       "thread_test": true,
-      "elf_check": "granular"
+      "elf_check": [
+        "check-granular-elf.py",
+        "--host-test"
+      ]
     },
     "ferrum": {
       "version_component": "looper",
@@ -686,6 +700,11 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "memory:1114112"
       ]
     },
     "mod-bench": {
@@ -735,7 +754,12 @@
         "AMBIENT=1"
       ],
       "thread_test": true,
-      "elf_check": "physical"
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "fx_storage:1114112"
+      ],
+      "notes": "instruments/toy-piano/docs/AMBIENT.md"
     },
     "tape-fx": {
       "version": {
@@ -752,7 +776,9 @@
         "bootloader-entry"
       ],
       "panels": [],
-      "elf_check": "tape"
+      "elf_check": [
+        "check-tape-elf.py"
+      ]
     },
     "fv1-vm-fx": {
       "version": {
@@ -768,7 +794,12 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "vm_memory:131072"
+      ]
     },
     "fv1-fx-suite": {
       "version": {
@@ -788,6 +819,11 @@
       "panels": [],
       "make_args": [
         "PROGRAMS=otherworld"
+      ],
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "vm_memory:131072"
       ]
     },
     "toy-piano-tape": {
@@ -816,7 +852,10 @@
         "TAPE=1"
       ],
       "thread_test": true,
-      "elf_check": "tape"
+      "elf_check": [
+        "check-tape-elf.py"
+      ],
+      "notes": "instruments/toy-piano/docs/TAPE.md"
     },
     "toy-piano-filter": {
       "version": {
@@ -842,7 +881,8 @@
       "make_args": [
         "FILTER=1"
       ],
-      "thread_test": true
+      "thread_test": true,
+      "notes": "instruments/toy-piano/docs/FILTER.md"
     },
     "toy-piano-fv1": {
       "version": {
@@ -890,6 +930,9 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py"
       ]
     },
     "acid-303": {
@@ -910,6 +953,9 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py"
       ]
     },
     "drive-fx": {
@@ -930,6 +976,9 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py"
       ]
     },
     "delay-fx": {
@@ -950,6 +999,11 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "delay_memory:4608000"
       ]
     },
     "babbage": {
@@ -976,6 +1030,11 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "elf_check": [
+        "check-elf-placement.py",
+        "--sdram",
+        "delay_memory:4608000"
       ]
     },
     "streichwurst": {
@@ -1100,7 +1159,8 @@
       "panels": [],
       "make_args": [
         "RATE=48"
-      ]
+      ],
+      "notes": "effects/cumulonimbus/README.md"
     },
     "cumulonimbus-fx-32": {
       "version": {
@@ -1122,7 +1182,8 @@
       "panels": [],
       "make_args": [
         "RATE=32"
-      ]
+      ],
+      "notes": "effects/cumulonimbus/README.md"
     },
     "toy-piano-cumulonimbus": {
       "version": {
@@ -1153,7 +1214,8 @@
         "CUMULO_RATE=48",
         "CUMULO_PROFILE=0"
       ],
-      "thread_test": true
+      "thread_test": true,
+      "notes": "instruments/toy-piano/docs/CUMULONIMBUS.md"
     },
     "toy-piano-cumulonimbus-profile": {
       "version": {
@@ -1185,7 +1247,8 @@
         "CUMULO_RATE=48",
         "CUMULO_PROFILE=1"
       ],
-      "thread_test": true
+      "thread_test": true,
+      "notes": "instruments/toy-piano/docs/CUMULONIMBUS.md"
     },
     "toy-piano-cumulonimbus-32": {
       "version": {
@@ -1216,7 +1279,8 @@
         "CUMULO_RATE=32",
         "CUMULO_PROFILE=0"
       ],
-      "thread_test": true
+      "thread_test": true,
+      "notes": "instruments/toy-piano/docs/CUMULONIMBUS.md"
     },
     "toy-piano-cumulonimbus-32-profile": {
       "version": {
@@ -1248,7 +1312,8 @@
         "CUMULO_RATE=32",
         "CUMULO_PROFILE=1"
       ],
-      "thread_test": true
+      "thread_test": true,
+      "notes": "instruments/toy-piano/docs/CUMULONIMBUS.md"
     },
     "mod-bench-block256": {
       "version": {

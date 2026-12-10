@@ -10,7 +10,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import firmware_release as fw
-from component_manifest import load_registry
+from component_manifest import load_registry, product_version_source, read_version
 from generate_firmware_catalog import generated_files
 
 COMMIT = 'a' * 40
@@ -74,6 +74,18 @@ class CatalogueTests(unittest.TestCase):
                                      'preflight', project], capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('Unknown firmware project', result.stderr)
+
+    def test_release_notes_render_for_every_product(self):
+        data = load_registry()
+        for project, product in data['products'].items():
+            with self.subTest(project=project):
+                version = read_version(product_version_source(data, product))
+                name = fw.image_name(product, version)
+                manifest = {'image': {'name': name, 'bytes': 1, 'sha256': 'a' * 64}}
+                notes = fw.release_notes('example/repo', project, product, version, COMMIT, manifest)
+                self.assertIn(f'{project} v{version}', notes)
+                self.assertIn(product.get('flash_guide', 'docs/FLASHING.md'), notes)
+                self.assertIn('NOT MEASURED', notes)
 
     def test_paginated_api_uses_all_entries_and_exact_git_ref(self):
         api = fw.GitHub('example/repo')
