@@ -8,9 +8,8 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
-# 'sequencer' (sequencers/) and 'dsp' (shared header-only DSP in common/dsp) came with BABBAGE (now BABBAGE),
-# 'storage' (common/sd: disk layer, filesystem profiles, card reader) with Looper 0.6.
-KINDS = ('instrument', 'effect', 'control', 'panel', 'contract', 'sequencer', 'dsp', 'storage')
+KINDS = ('instrument', 'effect', 'control', 'panel', 'contract', 'sequencer', 'dsp',
+         'storage', 'diagnostics')
 
 
 def read_version(spec, root=ROOT):
@@ -27,6 +26,8 @@ def read_version(spec, root=ROOT):
     else:
         if kind == 'macro':
             pattern = r'^#define\s+' + re.escape(spec['name']) + r'\s+"([^"]+)"'
+        elif kind == 'string_constant':
+            pattern = r'\b' + re.escape(spec['name']) + r'\s*=\s*"([^"]+)"'
         elif kind == 'cmake':
             pattern = r'project\([^\s]+\s+VERSION\s+([^\s)]+)'
         elif kind == 'javascript':
@@ -66,8 +67,14 @@ def load_registry(root=ROOT):
     for key in components:
         visit(key, ())
     for key, item in data['products'].items():
-        source = item.get('version') or components[item['version_component']]['version']
-        read_version(source, root)
+        if not re.fullmatch(r'[a-z][a-z0-9-]*', key) or key == 'all':
+            raise ValueError(f'Invalid firmware project ID {key}')
+        if not re.fullmatch(r'[A-Za-z0-9-]+', item['image']):
+            raise ValueError(f'Invalid image name for {key}')
+        if any(not re.fullmatch(r'[A-Z][A-Z_0-9]*=[A-Za-z0-9_-]+', arg)
+               for arg in item.get('make_args', [])):
+            raise ValueError(f'Invalid Make arguments for {key}')
+        read_version(product_version_source(data, item), root)
         for component in item['components']:
             visit(component, ())
             if components[component]['kind'] == 'panel':
@@ -79,13 +86,41 @@ def load_registry(root=ROOT):
     return data
 
 
+def product_version_source(data, product):
+    return product.get('version') or data['components'][product['version_component']]['version']
+
+
+def image_name(product, version, suffix='.bin'):
+    stem = product['image']
+    if product.get('versioned_image', True):
+        stem += f'-v{version}'
+    return stem + suffix
+
+
+def project_directory(product):
+    # The registry stores the full output directory, including variant-specific paths.
+    parts = Path(product['directory']).parts
+    return Path(*parts[:parts.index('build')]).as_posix()
+
+
+def check_image_identity(product, version, name, content):
+    expected = image_name(product, version)
+    if name != expected:
+        raise ValueError(f'Expected image {expected}, got {name}')
+    marker = re.escape(product['marker'].encode('ascii'))
+    embedded = re.findall(marker + rb'(\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?)\x00', content)
+    if not marker:  # Existing diagnostics images report a bare version string in DDP HELLO.
+        embedded = [version.encode('ascii')] * content.count((version + '\0').encode('ascii'))
+    if embedded != [version.encode('ascii')]:
+        raise ValueError('Firmware identity does not match the product version')
+
+
 def describe_product(project, image=None, root=ROOT):
     data = load_registry(root)
     if project not in data['products']:
         raise ValueError(f'Unknown product {project}')
     product = data['products'][project]
-    source = product.get('version') or data['components'][product['version_component']]['version']
-    version = read_version(source, root)
+    version = read_version(product_version_source(data, product), root)
     def component(key):
         item = data['components'][key]
         return {'id': key, 'kind': item['kind'], 'version': read_version(item['version'], root),
@@ -101,7 +136,8 @@ def describe_product(project, image=None, root=ROOT):
     result = {
         'manifest_version': 1,
         'product': {'id': project, 'version': version,
-                    'legacy_device_version': product.get('legacy_device_version', False)},
+                    'legacy_device_version': product.get('legacy_device_version', False),
+                    'make_args': product.get('make_args', [])},
         'components': [component(key) for key in ordered],
         'compatible_control_panels': [component(key) for key in product.get('panels', [])],
     }
@@ -111,12 +147,8 @@ def describe_product(project, image=None, root=ROOT):
         ['git', 'status', '--porcelain', '--untracked-files=normal'], cwd=root, text=True).strip())
     if image is not None:
         image = Path(image)
-        expected = f"{product['image']}-v{version}.bin"
-        if image.name != expected:
-            raise ValueError(f'Expected image {expected}, got {image.name}')
         content = image.read_bytes()
-        if content.count((product['marker'] + version + '\0').encode('ascii')) != 1:
-            raise ValueError('Firmware identity does not match the product version')
+        check_image_identity(product, version, image.name, content)
         result['image'] = {'name': image.name, 'bytes': len(content),
                            'sha256': hashlib.sha256(content).hexdigest()}
     return result
@@ -135,8 +167,8 @@ def main():
         if args.project:
             if args.built:
                 product = data['products'][args.project]
-                source = product.get('version') or data['components'][product['version_component']]['version']
-                args.image = ROOT / product['directory'] / f"{product['image']}-v{read_version(source)}.bin"
+                version = read_version(product_version_source(data, product))
+                args.image = ROOT / product['directory'] / image_name(product, version)
                 if args.output is None:
                     args.output = args.image.parent / 'COMPONENTS.json'
             result = describe_product(args.project, args.image)

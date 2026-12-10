@@ -11,6 +11,12 @@ Instrument, replaceable FX, MIDI/control, modulation and control app are separat
 versioned/tested components composed into a firmware product. Modules can be
 developed independently and reintegrated through their documented contracts.
 
+## Download firmware
+
+Open **Actions → Firmware → Run workflow** on `main`, choose a project and start
+the run. Open the **Release draft** link in the run summary and download the BIN.
+See the [firmware overview](docs/FIRMWARE.md) for all project IDs.
+
 ## Projects
 
 | Project | Directory | Status |

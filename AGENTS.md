@@ -27,18 +27,13 @@ The GitHub Free Actions quota is shared across private repositories. Preserve it
 * **Automatic**: `.github/workflows/quick.yml` runs short Linux host tests on
   code PRs and pushes to `main` (15-minute timeout, superseded runs cancelled).
   Only relevant instrument/module host tests run; docs-only changes do not trigger CI.
-* **Artifacts**: self-test screenshots/logs are retained for 3 days, firmware
-  and native app binaries for 14 days; published Releases are separate.
-* **Manual firmware**: `Actions -> Firmware -> Run workflow`, selecting one
-  project (default: `kekule-mod`). The expensive `all` choice is
-  explicitly opt-in. No full ARM matrix on push/PR.
-* **Manual editor/diagnostics**: `Actions -> Editor` and
-  `Actions -> Hardware diagnostics` are dispatched only when native app or
-  firmware artifacts are needed.
-* **Manual release**: `Actions -> Release -> Run workflow` executes the complete
-  Toy Piano host, sanitizer, thread, ARM-build and release-guard tests before
-  creating a draft by default. Never launch releases simply because a version
-  header changed. Publication and hardware acceptance are the human's decision.
+* **Artifacts**. Self-test screenshots and logs are retained for 3 days and
+  native app binaries for 14 days. Firmware release drafts hold durable assets.
+* **Manual firmware**. Use **Actions → Firmware → Run workflow** on `main` and
+  choose one project. The run checks software, builds the firmware and links
+  to a release draft. Hardware acceptance and publication are the human's decision.
+* **Manual native apps**. Use **Actions → Editor** and **Actions → Hardware diagnostics**
+  when a native app artifact is needed.
 * Run tests for the changed component locally before pushing. Run the full
   project/sanitizer suites when preparing a release or specifically investigating
   a fault, not after every cosmetic or documentation edit.
@@ -58,7 +53,7 @@ The GitHub Free Actions quota is shared across private repositories. Preserve it
 | Images | `python scripts/check-firmware.py <bin>`; hardware-test package: `python scripts/hardware_test_package.py` |
 | Shared SD driver | `make -C common/sd test test-sanitize arm-check` |
 
-Automatic CI intentionally uses only `quick.yml`. Full firmware, native editor and diagnostics builds are manual; run the relevant validations locally before pushing.
+Automatic CI uses `quick.yml`. Firmware and native app builds are manual. Run the relevant validations locally before pushing.
 
 ## Rules
 
@@ -69,9 +64,9 @@ Automatic CI intentionally uses only `quick.yml`. Full firmware, native editor a
 * **Report only what was observed.** Mark results `MEASURED` (with date) or
   `NOT MEASURED` (older German docs use `GEMESSEN` / `NICHT GEMESSEN`). Never fill
   in expected values as results.
-* **Releases**: changing `instruments/toy-piano/src/version.h` does not
-  start a release. Only the human manually dispatches the release workflow;
-  publish a draft only after hardware acceptance.
+* **Releases**. Only the human dispatches the Firmware workflow. After hardware
+  acceptance, publish the draft that contains the tested BIN. Record its SHA-256
+  with the result.
 * **Sound must not change by accident.** Golden tests (FNV-1a over the output) pin
   Toy Piano and KEKULÉ (formerly Physical Modeling): with an empty matrix, Toy Piano v0.3 must match the
   v0.2 hash and the KEKULÉ `MOD=1` build the v0.1.0 hash. The KEKULÉ
@@ -95,15 +90,12 @@ Automatic CI intentionally uses only `quick.yml`. Full firmware, native editor a
   Continue FX work from current `main` and merge it into a relevant feature branch
   before further FX edits. Record component versions and separate FX hardware
   acceptance from each composed product's CPU/listening acceptance.
-* **Firmware binaries** (user decision 2026-11-07, [FIRMWARE_BINARIES.md](docs/FIRMWARE_BINARIES.md)):
-  every image handed to the human (flashing, listening test, SD card, release) is first
-  stored in the single git-ignored store `firmware/` of the main checkout, as
-  `firmware/<product-id>/<version>+<commit7>[-<variant>]/` with `BUILD.txt`, `SHA256SUMS`
-  and `STATUS.md`. Never hand out a path inside `build/`, `.work/` or a worktree, and never
-  commit images (the repository is public). When adding an image, delete the superseded
-  images of the same line; keep the newest, the newest accepted/released fallback and any
-  image still under test, and list what was deleted. Reports quote the SHA-256. Host apps
-  (control panel EXE, editor EXE, VST3) follow the same rules in `apps/` next to `firmware/`.
+* **Firmware binaries**. Download workflow builds from the draft linked in the run
+  summary. For images handed out from a local build, use the git-ignored
+  `firmware/<product-id>/<version>+<commit7>[-<variant>]/` store of the main checkout.
+  Follow [FIRMWARE_BINARIES.md](docs/FIRMWARE_BINARIES.md) for metadata and local
+  retention. Quote the SHA-256 in hardware reports and keep binaries out of Git.
+  Store local host apps in `apps/` under the same retention rules.
 * **No flash writes** for Mod on Daisy storage until the human approves (D8,
   `STORAGE.md`).
 * **Pinned versions**: libDaisy, DaisySP, xPack GCC 13.2.1-1.1 (`docs/BUILD.md`) and

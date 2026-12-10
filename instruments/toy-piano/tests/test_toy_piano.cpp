@@ -352,7 +352,7 @@ void TestNoAliasedHarmonic() {
     }
 }
 
-// Released images use major.minor (scripts/check-release-available.sh stays strict);
+// Keep compatibility with the major.minor versions used by released images;
 // integration test images may carry a patch level such as 0.3.1.
 void TestVersion() {
     const std::string version = kVersion;

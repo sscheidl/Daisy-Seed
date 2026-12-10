@@ -1,8 +1,9 @@
 # Reproducible project builds
 
-Run commands from the repository root. `projects.mk` lists project IDs, paths and
-implementation status. Each project owns its sources, tests and output directory;
-`common/desktop.mk` provides the official board build. Dependencies are shared.
+For downloads, see the [firmware overview](FIRMWARE.md). Run local build commands
+from the repository root. `components/registry.json` supplies the project catalogue
+used by Make, GitHub Actions and the overview. Each project owns its build and tests.
+`common/desktop.mk` provides shared board settings.
 
 ## Pinned dependencies
 
@@ -79,8 +80,8 @@ libDaisy's unchanged DigitalControl debouncer. It does not replace hardware test
 `make PROJECT=toy-piano test-thread` runs ThreadSanitizer on the MIDI queue tests.
 The reverb's host and sanitizer tests cover its DSP; its board controls and
 callback timing still require a hardware check.
-Shared release-preflight tests remain in root `tests/`; `make test-release` uses
-a temporary Git repository and a fake API without creating releases.
+Run `make test-release` for catalogue, package and draft checks with a simulated
+GitHub API.
 
 Actions are divided into cost-controlled stages:
 
@@ -89,21 +90,15 @@ Actions are divided into cost-controlled stages:
   MOD, Nebulae, Looper, Reverb, Mod on Daisy, editor core and diagnostics).
   Runs on code PRs and pushes to `main`, not docs-only commits (`docs/`, `*.md`).
   No ARM toolchain, sanitizer sweep, Windows builds or full firmware matrix.
-* **Manual** `build.yml`: **Actions -> Firmware -> Run workflow**, choose one
-  project (or explicitly `all`). The selected firmware gets host, sanitizer
-  and applicable thread tests, an ARM image validation and downloadable artifacts.
-* **Manual** `editor.yml` and `diagnostics.yml`: native Windows/JUCE and
-  diagnostics firmware builds, only when needed.
-* **Manual** `release.yml`: full Toy Piano checks and firmware build before a
-  draft release. Publication follows human hardware acceptance.
+* **Manual** `build.yml`. Choose one project in **Actions → Firmware → Run workflow** on
+  `main`. The workflow runs host tests, ASan/UBSan and the project's applicable thread
+  and image checks. A successful build produces a persistent GitHub release draft.
+* **Manual** `editor.yml` and `diagnostics.yml`. Build the native editor and Windows
+  diagnostics app when needed.
 
-Editor self-test reports and screenshots are retained for 3 days, experimental
-firmware and native app artifacts for 14 days. Published releases are separate.
-These workflows do not configure Actions caches.
-
-These limits especially matter for private repositories; public repositories
-have different billing for GitHub-hosted standard runners. Downloads from
-private repositories require an authorized GitHub login.
+Editor self-test reports and screenshots are retained for 3 days and native app
+artifacts for 14 days. Firmware draft assets stay on GitHub until the draft is
+published or explicitly deleted.
 
 MESSIER (formerly Nebulae on Daisy) uses `make PROJECT=messier`, with the same `test` and `test-sanitize`
 targets. Its additional `scripts/check-granular-elf.py` validates actual ARM
@@ -112,33 +107,43 @@ PCM16 SDRAM limits. See its [validation report](../instruments/messier/docs/VALI
 
 ## Adding another implemented project
 
-1. Add sources, tests and a project validation report. Set a unique TARGET and
-   `.DEFAULT_GOAL := all`; include `../../common/desktop.mk` from its Makefile.
-2. Only after a real ARM build, mark it buildable and add it to BUILDABLE_PROJECTS.
-3. Add its path and artifact naming to CI; document budgets and manual hardware tests.
+1. Add sources, a project Makefile, host tests and a validation report. Verify a real
+   ARM build and the BIN's identity before adding the project to the registry.
+2. Register the product and its components in `components/registry.json`. Use the
+   existing version source and Make output naming. Set variant Make arguments and
+   any additional checks beside the product entry.
+3. Run `python3 scripts/generate_firmware_catalog.py` and `make test-release test-components`.
+   Commit the resulting Make catalogue, workflow choices and firmware overview.
 
-## Version and release
+## Firmware drafts
 
-Toy Piano's sole version source is `instruments/toy-piano/src/version.h`.
-It determines `instruments/toy-piano/build/ToyPiano-v<version>.bin`, the embedded
-`TOYPIANO-FW-VERSION=<version>` marker and CI artifact name.
-`make -s PROJECT=toy-piano version` prints it. The firmware checker verifies the
-name, vector table and embedded version against that same header.
+The tag is `<project>-v<version>` (for example `ferrum-v0.6.1`). The version is read
+from the project's existing header. Previous releases keep their tags. The legacy
+unprefixed Toy Piano tags and drafts reserve their respective versions.
 
-The Release workflow builds Toy Piano from main, runs tests, then creates
-`v<version>` with BIN, ELF and SHA256SUMS. Notes come from
-`instruments/toy-piano/CHANGELOG.md`. Existing tags and the complete paginated
-release list, including drafts, are checked first. Existing versions or API errors
-abort the workflow.
+Open the draft from the successful run summary using an account with repository
+write access. The draft contains the BIN, `SHA256SUMS`,
+`COMPONENTS.json` and `BUILD.txt`. The notes link to the project's flash guide and
+record **Hardware acceptance: NOT MEASURED**. Verify the BIN against `SHA256SUMS`,
+test it on the kit, and record the result, date and BIN SHA-256 in the draft notes.
+After acceptance, publish that draft from GitHub Releases. GitHub tags the build's
+commit upon publication. Keep the existing attachments and the package receipt
+(the hidden HTML comment in the notes) when editing the hardware status.
 
-1. Update the project version and changelog for a new release.
-2. After merge, start the workflow **manually** via Actions → Release → Run workflow on main.
-   A version-header change alone does not trigger an Actions run.
-3. By default it creates a **draft** (`publish=false`). Test its BIN on the device
-   before publishing the draft. Publication creates the tag on the built commit.
-   `publish=true` publishes immediately.
+A rerun for the same commit links to the existing draft after verifying its
+attachment digests. A published version, existing tag or draft from a different
+commit reports a conflict. For a draft that is still in use, continue with the
+original BIN. If an upload failed, inspect the draft marked **Package incomplete**.
+Delete an incomplete or deliberately discarded draft in the GitHub UI before
+retrying. Give a genuinely new release its own version.
 
-Only the release job requests `contents: write`; normal CI is read-only.
-The existing v0.2 name is retained for Toy Piano. Other instruments need their
-own version/tag conventions before their first release.
-Ambient Reverb v0.2 is a CI artifact, not a published GitHub Release.
+MOREAU and SC Reverb drafts also carry the pinned DaisySP-LGPL source, its license
+and source-based relinking instructions.
+
+To test the package locally, fetch the recursive submodules and install the
+pinned toolchain as above, then run from a clean checkout.
+
+```bash
+python3 scripts/firmware_release.py build ferrum --package .work/ferrum-package
+(cd .work/ferrum-package && sha256sum --check SHA256SUMS)
+```

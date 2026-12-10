@@ -6,10 +6,10 @@ substitute `PROJECT=fourier-fx` for FOURIER (formerly Ambient Reverb).
 Each project has its own BIN; the last flashed application runs on the kit.
 Runtime switching between instruments is not implemented.
 
-**Which file to flash:** images handed out for hardware or listening tests are taken from
-the firmware store `firmware/<product-id>/<version>+<commit>/` in the main checkout
-([FIRMWARE_BINARIES.md](FIRMWARE_BINARIES.md)); compare the SHA-256 with the test report.
-The `build/` paths below are what a local `make` produces and may be stale or deleted.
+**Which file to flash.** Download the BIN from the release draft linked in the
+[Firmware run summary](FIRMWARE.md) and verify it against `SHA256SUMS`. For a local
+candidate, use the [firmware store](FIRMWARE_BINARIES.md) and compare the SHA-256
+with the test report. The `build/` paths below show where local builds write their output.
 
 ## Two USB-C connectors
 
