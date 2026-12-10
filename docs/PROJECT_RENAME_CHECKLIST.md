@@ -44,7 +44,7 @@ Each phase ends with the checkpoint (section 5). Evidence stays local (`.work/re
    CI: `git submodule update --init libDaisy DaisySP` and `git -C libDaisy submodule update --init --recursive`).
    Only fresh clones are used for the before/after comparison - no incremental builds in the main checkout.
 3. **Rename** on `claude|codex/<name>-rename`: `git mv`; substitutions from the map in `projects.mk`, the project
-   `Makefile` (`TARGET`), `.github/workflows/build.yml` and `quick.yml` (step, `steps.changes.outputs.<key>`,
+   `Makefile` (`TARGET`), run `scripts/generate_firmware_catalog.py` for the Firmware selector and update `quick.yml` (step, `steps.changes.outputs.<key>`,
    `make PROJECT=`), `components/registry.json`, `scripts/check-firmware.py`, `scripts/select_test_suites.py`
    **and** the suite-key lists in `tests/test_components.py`, consumer Makefiles and `#include` lines; generators that
    embed paths (`sequencers/step-seq/tools/gen_params.py` -> regenerate, `--check`). Explicit, existing pathspecs for

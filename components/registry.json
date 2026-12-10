@@ -468,6 +468,15 @@
         "path": "effects/cumulonimbus/src/stage_meter.h",
         "name": "CUMULONIMBUS_METER_VERSION"
       }
+    },
+    "hardware-diagnostics": {
+      "kind": "diagnostics",
+      "source": "diagnostics/firmware",
+      "version": {
+        "type": "string_constant",
+        "path": "diagnostics/firmware/src/diag_core.h",
+        "name": "kFirmwareVersion"
+      }
     }
   },
   "products": {
@@ -485,7 +494,9 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "thread_test": true,
+      "legacy_tag_prefix": "v"
     },
     "kekule": {
       "version_component": "physical-modeling",
@@ -497,7 +508,9 @@
         "torus-reverb",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "thread_test": true,
+      "elf_check": "physical"
     },
     "kekule-mod": {
       "version_component": "physical-modeling",
@@ -515,7 +528,12 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "MOD=1"
+      ],
+      "thread_test": true,
+      "elf_check": "physical"
     },
     "kekule-fx-torus": {
       "version": {
@@ -537,7 +555,14 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "MOD=1",
+        "COMPOSED=1",
+        "FX=torus"
+      ],
+      "thread_test": true,
+      "elf_check": "physical"
     },
     "kekule-fx-ambient": {
       "version": {
@@ -559,7 +584,14 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "MOD=1",
+        "COMPOSED=1",
+        "FX=ambient"
+      ],
+      "thread_test": true,
+      "elf_check": "physical"
     },
     "messier": {
       "version_component": "nebulae",
@@ -575,7 +607,9 @@
       ],
       "panels": [
         "daisy-control-panel"
-      ]
+      ],
+      "thread_test": true,
+      "elf_check": "granular"
     },
     "messier-mod": {
       "version_component": "nebulae",
@@ -592,7 +626,12 @@
         "mod-editor-juce",
         "mod-editor-vst3",
         "daisy-control-panel"
-      ]
+      ],
+      "make_args": [
+        "MOD=1"
+      ],
+      "thread_test": true,
+      "elf_check": "granular"
     },
     "ferrum": {
       "version_component": "looper",
@@ -628,6 +667,9 @@
         "mod-editor-juce",
         "mod-editor-vst3",
         "daisy-control-panel"
+      ],
+      "make_args": [
+        "MOD=1"
       ]
     },
     "fourier-fx": {
@@ -663,7 +705,8 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "thread_test": true
     },
     "toy-piano-ambient": {
       "version": {
@@ -687,7 +730,12 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "AMBIENT=1"
+      ],
+      "thread_test": true,
+      "elf_check": "physical"
     },
     "tape-fx": {
       "version": {
@@ -703,7 +751,8 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "elf_check": "tape"
     },
     "fv1-vm-fx": {
       "version": {
@@ -736,7 +785,10 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "make_args": [
+        "PROGRAMS=otherworld"
+      ]
     },
     "toy-piano-tape": {
       "version": {
@@ -759,7 +811,12 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "TAPE=1"
+      ],
+      "thread_test": true,
+      "elf_check": "tape"
     },
     "toy-piano-filter": {
       "version": {
@@ -781,7 +838,11 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "FILTER=1"
+      ],
+      "thread_test": true
     },
     "toy-piano-fv1": {
       "version": {
@@ -804,7 +865,12 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "FV1=1"
+      ],
+      "thread_test": true,
+      "notes": "effects/fv1-vm/CHANGELOG.md"
     },
     "step-seq": {
       "version": {
@@ -975,7 +1041,8 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "lgpl": true
     },
     "echo-delay-fx": {
       "version": {
@@ -1010,7 +1077,8 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "lgpl": true
     },
     "cumulonimbus-fx": {
       "version": {
@@ -1029,7 +1097,10 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "make_args": [
+        "RATE=48"
+      ]
     },
     "cumulonimbus-fx-32": {
       "version": {
@@ -1048,7 +1119,10 @@
         "fx-contract",
         "bootloader-entry"
       ],
-      "panels": []
+      "panels": [],
+      "make_args": [
+        "RATE=32"
+      ]
     },
     "toy-piano-cumulonimbus": {
       "version": {
@@ -1073,7 +1147,13 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "CUMULO=1",
+        "CUMULO_RATE=48",
+        "CUMULO_PROFILE=0"
+      ],
+      "thread_test": true
     },
     "toy-piano-cumulonimbus-profile": {
       "version": {
@@ -1099,7 +1179,13 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "CUMULO=1",
+        "CUMULO_RATE=48",
+        "CUMULO_PROFILE=1"
+      ],
+      "thread_test": true
     },
     "toy-piano-cumulonimbus-32": {
       "version": {
@@ -1124,7 +1210,13 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
-      ]
+      ],
+      "make_args": [
+        "CUMULO=1",
+        "CUMULO_RATE=32",
+        "CUMULO_PROFILE=0"
+      ],
+      "thread_test": true
     },
     "toy-piano-cumulonimbus-32-profile": {
       "version": {
@@ -1150,7 +1242,95 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ],
+      "make_args": [
+        "CUMULO=1",
+        "CUMULO_RATE=32",
+        "CUMULO_PROFILE=1"
+      ],
+      "thread_test": true
+    },
+    "mod-bench-block256": {
+      "version": {
+        "type": "macro",
+        "path": "modules/mod-on-daisy/bench/src/version.h",
+        "name": "MOD_BENCH_VERSION"
+      },
+      "directory": "modules/mod-on-daisy/bench/build/b256-max8",
+      "image": "ModBench",
+      "marker": "MOD-BENCH-VERSION=",
+      "components": [
+        "mod-on-daisy",
+        "bootloader-entry"
+      ],
+      "panels": [
+        "mod-editor-web",
+        "mod-editor-juce",
+        "mod-editor-vst3"
+      ],
+      "thread_test": true,
+      "make_args": [
+        "BLOCK=256"
+      ]
+    },
+    "mod-bench-max64": {
+      "version": {
+        "type": "macro",
+        "path": "modules/mod-on-daisy/bench/src/version.h",
+        "name": "MOD_BENCH_VERSION"
+      },
+      "directory": "modules/mod-on-daisy/bench/build/b48-max64",
+      "image": "ModBench",
+      "marker": "MOD-BENCH-VERSION=",
+      "components": [
+        "mod-on-daisy",
+        "bootloader-entry"
+      ],
+      "panels": [
+        "mod-editor-web",
+        "mod-editor-juce",
+        "mod-editor-vst3"
+      ],
+      "thread_test": true,
+      "make_args": [
+        "MAX_ACTIVE=64"
+      ]
+    },
+    "diagnostics": {
+      "version_component": "hardware-diagnostics",
+      "directory": "diagnostics/firmware/build",
+      "image": "DaisyDiagnostic",
+      "versioned_image": false,
+      "marker": "",
+      "components": [
+        "hardware-diagnostics",
+        "bootloader-entry"
+      ],
+      "make_check": "check",
+      "flash_guide": "diagnostics/docs/FLASHING.md",
+      "notes": "diagnostics/README.md"
+    },
+    "diagnostics-card-reader": {
+      "version_component": "hardware-diagnostics",
+      "directory": "diagnostics/firmware/build/reader",
+      "image": "DaisyDiagnostic-CardReader",
+      "versioned_image": false,
+      "marker": "",
+      "components": [
+        "hardware-diagnostics",
+        "bootloader-entry",
+        "sd-reader"
+      ],
+      "make_check": "check",
+      "flash_guide": "diagnostics/docs/FLASHING.md",
+      "notes": "diagnostics/README.md",
+      "make_args": [
+        "CARD_READER=1"
       ]
     }
+  },
+  "planned": {
+    "granular-fx": "effects/granular",
+    "grain-cloud": "instruments/grain-cloud"
   }
 }

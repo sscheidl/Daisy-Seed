@@ -1,8 +1,8 @@
-# Firmware binaries: one store, one naming scheme, one retention rule
+# Firmware binaries and release drafts
 
-**Mandatory for all agents and sessions (user decision 2026-11-07).** Applies to every
-firmware image (`.bin`, with its `.elf`) built from this repository for the Seed3 Desktop
-Kit: instruments, effects, sequencers, composed products, diagnostics and benches.
+The [Firmware workflow](FIRMWARE.md) stores delivery packages in GitHub release
+drafts. The local store rules below apply to firmware images handed out from
+local builds for the Seed3 Desktop Kit, including experiments and benches.
 Host programs (control panel EXE, editor EXE, VST3) follow the same rules in a second store,
 `apps/` (section 8). Not covered: the libDaisy bootloader images and third-party images.
 
@@ -11,16 +11,16 @@ Why: before this rule, 161 firmware files with 98 different contents were spread
 contents (`ToyPianoAmbient-v0.1.2.bin` six times), so a file name did not say what was flashed,
 and four images documented in hardware reports no longer existed anywhere.
 
-## 1. One place: the firmware store
+## 1. Local firmware store
 
-* There is exactly one store: **`firmware/` at the root of the main checkout**
+* Store local images in **`firmware/` at the root of the main checkout**
   (the first entry of `git worktree list`). Worktrees have no store of their own; from any
   worktree, the store is `<parent of $(git rev-parse --path-format=absolute --git-common-dir)>/firmware/`.
 * `firmware/` is git-ignored. The repository is public; images are never committed.
   Published images go to GitHub Releases (section 6).
-* **Everything the human flashes, listens to or packs onto an SD card comes from the store.**
-  Agents never hand out a path inside `build/`, `.work/` or a worktree, and test packages
-  (hardware test folders, SD card ZIPs) are assembled from store images.
+* Use the release draft for workflow-built candidates. For locally built candidates,
+  hand out a path from the local store and assemble any test folders or SD card ZIPs
+  from store images.
 * `build/` folders and worktrees hold disposable build output only (section 5).
 
 ## 2. Layout and naming
@@ -124,10 +124,14 @@ Rules for deleting:
 
 ## 6. Releases
 
-A GitHub Release attaches the store image of the same SHA-256, with `SHA256SUMS` and the
-manifest. It is published only after the human's hardware acceptance (AGENTS.md, "Releases").
-The image is not committed to git. `releases/tape-fx-0.1.0/` predates this rule and stays
-as it is.
+Choose a project in [Actions → Firmware → Run workflow](https://github.com/sscheidl/Daisy-Seed/actions/workflows/build.yml),
+open the release draft from the run summary and download its BIN. Check `SHA256SUMS`.
+The same draft holds `COMPONENTS.json`, `BUILD.txt`, version notes and a flash guide.
+Record hardware acceptance with the tested SHA-256 and publish that draft in GitHub.
+See [draft handling](BUILD.md#firmware-drafts).
+
+Attach firmware images to Releases and keep new binaries out of Git history.
+`releases/tape-fx-0.1.0/` predates this policy.
 
 ## 7. Transition
 
@@ -171,5 +175,5 @@ A new app gets its ID in this table when it is first stored.
 * **Test packages** copy their apps from `apps/` and their images from `firmware/`.
 * An installed VST3 (for example in `Common Files\VST3`) is an installation; the stored
   bundle is the source of truth.
-* Downloaded CI artifacts of the Editor or Hardware diagnostics workflows are stored here too.
+* Store downloaded Editor and Windows diagnostics app artifacts here too.
 * Host test executables (`test_*.exe`, `build/host/`) are build output, not apps.

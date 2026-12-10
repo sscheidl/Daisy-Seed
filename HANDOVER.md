@@ -1,5 +1,10 @@
 # Handover — continuing work locally
 
+**Firmware delivery.** Select a project in **Actions → Firmware → Run workflow**
+on `main`. Open the draft from the run summary and use its BIN for hardware
+testing. Record acceptance against the BIN's SHA-256 and publish the same draft.
+See the [firmware overview](docs/FIRMWARE.md).
+
 **State 2026-11-17 (Claude): decision taken, C is the product default.** The owner dropped
 the listening test and chose the compensated stagger (C) for `granular` and `granular-mod`;
 the default is changed, host suites rerun, final images stored (OVERLOAD_DIAGNOSIS.md
@@ -323,8 +328,8 @@ git -C libDaisy submodule update --init --recursive --jobs 4
 ```
 
 **CI** (since PR #27):
-* `build.yml` (firmware) and `editor.yml` (JUCE editor with Windows `.exe`) only start
-  manually: Actions → workflow → "Run workflow", choose the branch.
+* Firmware runs on demand from `main` and stores a release draft. Editor and Windows
+  diagnostics app builds are also manual.
 * `quick.yml` runs the affected host tests on push and PR.
 
 ## 2. What is done
@@ -470,7 +475,7 @@ Items 1–4 are implemented in PR #33 (§ 3b).
 | For | What is needed |
 | --- | --- |
 | Building firmware | `make` and xPack GCC **13.2.1-1.1** (also for Windows) as in the previous Nebulae build; alternatively WSL with `bash scripts/install-toolchain.sh` |
-| Testing only | Images from Actions → **Firmware** (start manually) |
+| Testing only | BIN from the [Firmware workflow draft](docs/FIRMWARE.md) |
 | JUCE editor | `.exe` from Actions → **Editor** or Visual Studio 2022 + CMake ([editor README](editors/mod-on-daisy/README.md)) |
 | `mod_probe.py`, package script | Python 3, `pip install mido python-rtmidi` |
 | Flashing | Daisy Web Programmer (Chrome/Edge) or `dfu-util` ([docs/FLASHING.md](docs/FLASHING.md)) |

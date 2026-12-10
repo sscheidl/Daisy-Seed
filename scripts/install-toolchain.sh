@@ -17,4 +17,8 @@ curl --fail --location --retry 3 \
 printf '%s  %s\n' "$checksum" "${archive}.partial" | sha256sum --check -
 tar -xzf "${archive}.partial"
 rm "${archive}.partial"
-echo "Installed in $project_dir/.tools/xpack-arm-none-eabi-gcc-${version}/bin"
+bin_dir="$project_dir/.tools/xpack-arm-none-eabi-gcc-${version}/bin"
+echo "Installed in $bin_dir"
+if [[ -n "${GITHUB_PATH:-}" ]]; then
+    printf '%s\n' "$bin_dir" >> "$GITHUB_PATH"
+fi

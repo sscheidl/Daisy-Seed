@@ -112,7 +112,7 @@ Direct builds also work with `make -C instruments/toy-piano`.
 The version lives only in [src/version.h](src/version.h); it determines the file
 name and embedded `TOYPIANO-FW-VERSION=…` marker. See the [changelog](CHANGELOG.md).
 Keep the pinned submodules; do not use `git submodule update --remote` for a
-reproducible build. CI provides BIN, ELF and SHA-256 as a downloadable artifact.
+reproducible build. The [Firmware workflow](../../docs/FIRMWARE.md) stores the BIN and SHA-256 in a release draft.
 
 ## Flashing
 

@@ -33,7 +33,7 @@ BOOT_BIN = $(SYSTEM_FILES_DIR)/dsy_bootloader_v6_4-extdfu-2000ms.bin
 BUILD_DIR ?= build
 # Portable host tests must not require a checked-out ARM SDK. quick.yml deliberately
 # does not fetch large submodules for diagnostics-only changes.
-HOST_ONLY := $(if $(MAKECMDGOALS),$(if $(filter-out test test-sanitize,$(MAKECMDGOALS)),,1),)
+HOST_ONLY := $(if $(MAKECMDGOALS),$(if $(filter-out test test-sanitize version,$(MAKECMDGOALS)),,1),)
 ifneq ($(HOST_ONLY),1)
 include $(SYSTEM_FILES_DIR)/Makefile
 ifeq ($(CARD_READER),1)
@@ -88,7 +88,10 @@ check: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).bin
 HOST_CXX ?= g++
 HOST_FLAGS ?= -std=c++17 -O2 -Wall -Wextra -Werror
 HOST_SOURCES = src/diag_app.cpp src/diag_core.cpp $(PROTOCOL_DIR)/ddp.cpp
-.PHONY: test test-sanitize
+.PHONY: test test-sanitize version
+version:
+	@sed -n 's/.*kFirmwareVersion = "\([^"]*\)".*/\1/p' src/diag_core.h
+
 test:
 	mkdir -p build/host
 	$(HOST_CXX) $(HOST_FLAGS) -Isrc -I$(PROTOCOL_DIR) -I../../common/bootloader ../tests/firmware/test_diag_core.cpp \

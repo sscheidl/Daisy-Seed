@@ -36,6 +36,10 @@ Only install a bootloader when it is missing or the wrong variant. Do not repeat
 
 ## Routine updates: flash Diagnostics
 
+For a workflow build, open its [Firmware release draft](../../docs/FIRMWARE.md),
+download the BIN and verify its SHA-256. Select the corresponding variant in the
+local build commands if you are building from source.
+
 1. Connect and power the kit through **J7 on the Desktop carrier**.
 2. Put the kit into update mode. Without touching the Seed3 buttons:
    * any firmware of this repository, including the diagnostics: hold **S9 + S16**

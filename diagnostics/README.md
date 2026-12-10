@@ -149,17 +149,13 @@ These build artifacts are retained for 14 days, until **14 November 2026**;
 they are not permanent Release assets. Documentation-only follow-ups do not change
 the validated binary source.
 
-The [Hardware diagnostics workflow](https://github.com/sscheidl/Daisy-Seed/actions/workflows/diagnostics.yml)
-builds firmware (`DaisyDiagnostic.bin`, `.elf`) and Windows (`DaisyDiagnostic.exe`).
-Open a successful run and download its ZIP files under **Artifacts**; each
-includes `SHA256SUMS`. Access to the private Daisy-Seed repository is required. Actions
-artifacts expire according to their retention period. Releases are separate,
-versioned snapshots and are not created automatically.
+Use the [Firmware workflow](../docs/FIRMWARE.md) to create a draft for
+`diagnostics` (protected read-only image, `DaisyDiagnostic.bin`) or
+`diagnostics-card-reader` (`DaisyDiagnostic-CardReader.bin`). The CardReader
+variant can write card sectors after explicit sharing.
 
-Choose `DaisyDiagnostic-readonly-firmware-*` for the strictly protected diagnostic
-image (`DaisyDiagnostic.bin`), or `DaisyDiagnostic-cardreader-firmware-*` for
-`DaisyDiagnostic-CardReader.bin`. The latter can write card sectors after explicit
-sharing. `DaisyDiagnostic-windows-*` contains the application for both variants.
+Download the Windows app for either variant under **Artifacts** in a successful
+[Hardware diagnostics run](https://github.com/sscheidl/Daisy-Seed/actions/workflows/diagnostics.yml).
 See [card reader instructions and hardware checks](docs/SD_CARD_READER.md).
 
 ## Quick start

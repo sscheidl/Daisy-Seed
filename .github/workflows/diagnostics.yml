@@ -1,53 +1,10 @@
 name: Hardware diagnostics
-# Expensive native builds: manual dispatch only; see quick.yml for automatic host tests.
+# Native Windows build: manual dispatch only; see quick.yml for automatic host tests.
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  firmware:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Fetch pinned dependencies
-        run: |
-          git submodule update --init libDaisy
-          git -C libDaisy submodule update --init --recursive --jobs 4
-      - name: Install pinned ARM toolchain
-        run: |
-          bash scripts/install-toolchain.sh
-          echo "$GITHUB_WORKSPACE/.tools/xpack-arm-none-eabi-gcc-13.2.1-1.1/bin" >> "$GITHUB_PATH"
-      - name: Host tests (protocol, LED modes, session)
-        run: make -C diagnostics/firmware test
-      - name: Host tests with ASan and UBSan
-        run: make -C diagnostics/firmware test-sanitize
-      - name: Build both variants and verify image/symbol policies
-        run: bash diagnostics/scripts/build-firmware.sh
-      - name: Record source and variant
-        run: |
-          printf 'Source: %s\nVariant: strictly read-only diagnostics\n' "$GITHUB_SHA" > diagnostics/firmware/build/BUILD_INFO.txt
-          printf 'Source: %s\nVariant: writable SD card reader; starts unexported\n' "$GITHUB_SHA" > diagnostics/firmware/build/reader/BUILD_INFO.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          retention-days: 14
-          name: DaisyDiagnostic-readonly-firmware-${{ github.sha }}
-          path: |
-            diagnostics/firmware/build/DaisyDiagnostic.bin
-            diagnostics/firmware/build/DaisyDiagnostic.elf
-            diagnostics/firmware/build/SHA256SUMS
-            diagnostics/firmware/build/BUILD_INFO.txt
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          retention-days: 14
-          name: DaisyDiagnostic-cardreader-firmware-${{ github.sha }}
-          path: |
-            diagnostics/firmware/build/reader/DaisyDiagnostic-CardReader.bin
-            diagnostics/firmware/build/reader/DaisyDiagnostic-CardReader.elf
-            diagnostics/firmware/build/reader/SHA256SUMS
-            diagnostics/firmware/build/reader/BUILD_INFO.txt
-          if-no-files-found: error
-
   windows-app:
     runs-on: windows-latest
     env:

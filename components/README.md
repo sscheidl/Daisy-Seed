@@ -25,7 +25,10 @@ A manifest lists the product ID/version, component versions with their
 version sources and dependencies, matching control panels, Git revision,
 working tree status as well as BIN size and SHA-256. Panels are listed separately from
 the embedded components: the VST3 editor is not audio DSP in the Daisy BIN.
-The manual firmware workflow stores the manifest next to the BIN/ELF and checksum.
+The manual Firmware workflow attaches the manifest beside the BIN and checksum in
+the release draft. Registered products also supply Make arguments and project-specific
+checks. Regenerate the Make catalogue, workflow choices and firmware overview
+with `python3 scripts/generate_firmware_catalog.py` after changing the product list.
 
 `common/sd` is split the way it is linked: `sd-driver` (disk layer and vendored FatFs),
 one filesystem profile per image (`sd-fs-readonly` for Nebulae, `sd-fs-writable` for the
@@ -49,8 +52,7 @@ not a new SysEx message. The composition is not yet shown live in the panel.
 `stereo-delay` as well as `fast-math` (kind `dsp`, `common/dsp/fastmath.h`) are in the registry as soon as their
 version source exists. Their
 firmware products (`step-seq`, `acid-303`, `drive-fx`, `delay-fx`, `babbage`) are only
-added with the first validated build, because the product list must match
-`BUILDABLE_PROJECTS` exactly. Valid kinds: `instrument`, `effect`,
+added with the first validated build. The registry generates `BUILDABLE_PROJECTS`. Valid kinds: `instrument`, `effect`,
 `control`, `panel`, `contract`, `sequencer`, `dsp`.
 
 **Streichwurst** (2026-11-01): components `streichwurst-instrument` (kind `instrument`)

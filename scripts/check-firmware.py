@@ -1,172 +1,69 @@
 #!/usr/bin/env python3
-"""Sanity-check a BOOT_SRAM image: vector table and embedded project version.
-
-Usage: check-firmware.py [image.bin]
-Default: instruments/toy-piano/build/ToyPiano-v<version>.bin.
-Also accepts effects/fourier/build/Fourier-v<version>.bin,
-effects/tape-fx/build/TapeFx-v<version>.bin, build/tape/ToyPianoTape-v<version>.bin,
-Kekule-v<version>.bin, build/mod/KekuleMod-v<version>.bin,
-instruments/ferrum/build/Ferrum-v<version>.bin, build/mod/FerrumMod-v<version>.bin,
-instruments/messier/build/mod/MessierMod-v<version>.bin and
-modules/mod-on-daisy/bench/build/ModBench-v<version>.bin and the composed images in
-ACID_SEQ (sequencers/step-seq/build/StepSeq-v<version>.bin, ...,
-instruments/streichwurst/build/Streichwurst-v<version>.bin, effects/streichwurst-fx/build/StreichwurstFx-v<version>.bin).
-This does not replace a hardware test.
-"""
-import pathlib
+"""Check BOOT_SRAM vectors and the registered firmware image identity."""
+import argparse
+from pathlib import Path
 import re
 import struct
-import sys
 
-root = pathlib.Path(__file__).resolve().parent.parent
-project = root / 'instruments' / 'toy-piano'
-match = re.search(r'TOY_PIANO_VERSION\s+"([^"]+)"', (project / 'src' / 'version.h').read_text())
-assert match, "Could not read the version from src/version.h"
-version = match.group(1)
+from component_manifest import (ROOT, check_image_identity, image_name, load_registry,
+                                product_version_source, read_version)
 
-path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else project / 'build' / f'ToyPiano-v{version}.bin'
-# BABBAGE firmwares (formerly BABBAGE, docs/acid-seq/ARBEITSAUFTRAG.md 3.1): image prefix -> version source, marker.
-ACID_SEQ = {
-    'StepSeq-v': ('sequencers/step-seq/src/version.h', 'STEP_SEQ_FIRMWARE_VERSION', 'STEP-SEQ-FW-VERSION='),
-    'Acid303-v': ('instruments/acid-303/src/version.h', 'ACID_303_FIRMWARE_VERSION', 'ACID-303-FW-VERSION='),
-    'Moreau-v': ('instruments/moreau/src/version.h', 'AUDREY_3_FIRMWARE_VERSION', 'AUDREY-3-FW-VERSION='),
-    'DriveFx-v': ('effects/drive/src/version.h', 'DRIVE_FIRMWARE_VERSION', 'DRIVE-FX-VERSION='),
-    'DelayFx-v': ('effects/stereo-delay/src/version.h', 'STEREO_DELAY_FIRMWARE_VERSION', 'DELAY-FX-VERSION='),
-    'EchoDelayFx-v': ('effects/echo-delay/src/version.h', 'ECHO_DELAY_FIRMWARE_VERSION', 'ECHO-DELAY-FX-VERSION='),
-    'ScReverbFx-v': ('effects/sc-reverb/src/version.h', 'SC_REVERB_FIRMWARE_VERSION', 'SC-REVERB-FX-VERSION='),
-    'Babbage-v': ('instruments/babbage/src/composed_version.h', 'ACID_SEQ_VERSION', 'ACID-SEQ-FW-VERSION='),
-    # Streichwurst product (same scheme: one product version for name and marker).
-    'Streichwurst-v': ('instruments/streichwurst/src/version.h', 'STREICHWURST_VERSION', 'STREICHWURST-FW-VERSION='),
-    'StreichwurstFx-v': ('effects/streichwurst-fx/src/version.h', 'STREICHWURST_FX_FIRMWARE_VERSION',
-                         'STREICHWURST-FX-VERSION='),
-    'ToyPianoFilter-v': ('instruments/toy-piano/src/composed_version.h', 'TOY_PIANO_FILTER_VERSION',
-                         'TOYPIANO-FILTER-FW-VERSION='),
-    # FV-1 interpreter FX firmware; the Local image (local program table) is never released.
-    'Fv1VmFx-v': ('effects/fv1-vm/src/version.h', 'FV1VM_FIRMWARE_VERSION', 'FV1VM-FX-VERSION='),
-    'Fv1VmFxLocal-v': ('effects/fv1-vm/src/version.h', 'FV1VM_FIRMWARE_VERSION', 'FV1VM-FX-VERSION='),
-    # FV-1 FX Suite: fv1-vm-fx with the MIT bank effects/fv1-banks/otherworld.
-    'Fv1FxSuite-v': ('effects/fv1-vm/src/version.h', 'FV1_FX_SUITE_VERSION', 'FV1-FX-SUITE-VERSION='),
-    'ToyPianoFv1-v': ('instruments/toy-piano/src/composed_version.h', 'TOY_PIANO_FV1_VERSION', 'TOYPIANO-FV1-FW-VERSION='),
-    'ToyPianoFv1Local-v': ('instruments/toy-piano/src/composed_version.h', 'TOY_PIANO_FV1_VERSION',
-                           'TOYPIANO-FV1-FW-VERSION='),
-    # Cumulonimbus (Clouds granular FX): standalone diagnostic images and Toy Piano on Cumulonimbus,
-    # each at the 48 kHz and the 32 kHz internal grain rate; Profile = diagnostic scenarios.
-    'CumulonimbusFx48-v': ('effects/cumulonimbus/src/version.h', 'CUMULONIMBUS_FX_FIRMWARE_VERSION',
-                           'CUMULONIMBUS-FX-VERSION='),
-    'CumulonimbusFx32-v': ('effects/cumulonimbus/src/version.h', 'CUMULONIMBUS_FX_FIRMWARE_VERSION',
-                           'CUMULONIMBUS-FX-VERSION='),
-    'ToyPianoCumulonimbus48-v': ('instruments/toy-piano/src/composed_version.h', 'TOY_PIANO_CUMULONIMBUS_VERSION',
-                                 'TOYPIANO-CUMULONIMBUS-FW-VERSION='),
-    'ToyPianoCumulonimbus32-v': ('instruments/toy-piano/src/composed_version.h', 'TOY_PIANO_CUMULONIMBUS_VERSION',
-                                 'TOYPIANO-CUMULONIMBUS-FW-VERSION='),
-    'ToyPianoCumulonimbus48Profile-v': ('instruments/toy-piano/src/composed_version.h',
-                                        'TOY_PIANO_CUMULONIMBUS_VERSION', 'TOYPIANO-CUMULONIMBUS-FW-VERSION='),
-    'ToyPianoCumulonimbus32Profile-v': ('instruments/toy-piano/src/composed_version.h',
-                                        'TOY_PIANO_CUMULONIMBUS_VERSION', 'TOYPIANO-CUMULONIMBUS-FW-VERSION='),
-}
-acid = next((prefix for prefix in ACID_SEQ if path.name.startswith(prefix)), None)
-if acid:
-    source, macro, label = ACID_SEQ[acid]
-    match = re.search(macro + r'\s+"([^"]+)"', (root / source).read_text())
-    assert match, f'Could not read {macro} from {source}'
-    version = match.group(1)
-    expected_name = f'{acid}{version}.bin'
-    marker = re.escape(label).encode() + rb'([0-9.]+)\x00'
-elif path.name.startswith('ToyPianoTape-v'):
-    match = re.search(r'TOY_PIANO_TAPE_VERSION\s+"([^\"]+)"', (project / 'src' / 'composed_version.h').read_text())
-    assert match, 'Missing composed Toy Piano Tape version'
-    version = match.group(1)
-    expected_name = f'ToyPianoTape-v{version}.bin'
-    marker = rb'TOYPIANO-TAPE-FW-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('TapeFx-v'):
-    tape = root / 'effects' / 'tape-fx'
-    match = re.search(r'TAPE_FX_FIRMWARE_VERSION\s+"([^"]+)"', (tape / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Tape FX firmware version"
-    version = match.group(1)
-    expected_name = f'TapeFx-v{version}.bin'
-    marker = rb'TAPE-FX-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('ToyPianoAmbient-v'):
-    match = re.search(r'TOY_PIANO_AMBIENT_VERSION\s+"([^\"]+)"', (project / 'src' / 'composed_version.h').read_text())
-    assert match, 'Missing composed Toy Piano version'
-    version = match.group(1)
-    expected_name = f'ToyPianoAmbient-v{version}.bin'
-    marker = rb'TOYPIANO-AMBIENT-FW-VERSION=([0-9.]+)\x00'
-elif re.match(r'^Messier(Mod)?(Profile|Common|Stagger|Pipeline)*-v', path.name):
-    # Nebulae: regular or MOD image, optionally the diagnostic build (Profile) and the
-    # vocoder scheduling listening builds (Common, Stagger; Pipeline was the 2026-11-09
-    # name of today's default; instruments/messier/Makefile).
-    messier = root / 'instruments' / 'messier'
-    match = re.search(r'NEBULAE_VERSION\s+"([^"]+)"', (messier / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Nebulae version"
-    version = match.group(1)
-    name_match = re.match(r'^(Messier(?:Mod)?(?:Profile|Common|Stagger|Pipeline)*)-v', path.name)
-    expected_name = f'{name_match.group(1)}-v{version}.bin'
-    mod = path.name.startswith('MessierMod')
-    marker = rb'NEBULAE-MOD-VERSION=([0-9.]+)\x00' if mod else rb'NEBULAE-FW-VERSION=([0-9.]+)\x00'
-    if 'Profile' in path.name:
-        assert b'NEBULAE-PROFILE-BUILD=1\x00' in path.read_bytes(), 'Profile image without its marker'
-elif path.name.startswith(('KekuleFxTorus-v', 'KekuleFxAmbient-v')):
-    physical = root / 'instruments' / 'kekule'
-    match = re.search(r'PHYSICAL_MODELING_COMPOSED_VERSION\s+"([^"]+)"',
-                      (physical / 'src' / 'composed_version.h').read_text())
-    assert match, 'Could not read composed product version'
-    version = match.group(1)
-    ambient = path.name.startswith('KekuleFxAmbient-')
-    expected_name = f"KekuleFx{'Ambient' if ambient else 'Torus'}-v{version}.bin"
-    marker = (rb'PHYSICAL-MODELING-FX-AMBIENT-VERSION=([0-9.]+)\x00' if ambient else
-              rb'PHYSICAL-MODELING-FX-TORUS-VERSION=([0-9.]+)\x00')
-elif path.name.startswith('KekuleMod-v'):
-    physical = root / 'instruments' / 'kekule'
-    match = re.search(r'PHYSICAL_MODELING_VERSION\s+"([^"]+)"', (physical / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Physical Modeling version"
-    version = match.group(1)
-    expected_name = f'KekuleMod-v{version}.bin'
-    marker = rb'PHYSICAL-MODELING-MOD-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('Kekule-v'):
-    physical = root / 'instruments' / 'kekule'
-    match = re.search(r'PHYSICAL_MODELING_VERSION\s+"([^"]+)"', (physical / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Physical Modeling version"
-    version = match.group(1)
-    expected_name = f'Kekule-v{version}.bin'
-    marker = rb'PHYSICAL-MODELING-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('Fourier-v'):
-    reverb = root / 'effects' / 'fourier'
-    match = re.search(r'AMBIENT_REVERB_VERSION\s+"([^"]+)"', (reverb / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Ambient Reverb version"
-    version = match.group(1)
-    expected_name = f'Fourier-v{version}.bin'
-    marker = rb'AMBIENT-REVERB-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('Ferrum-v'):
-    looper = root / 'instruments' / 'ferrum'
-    match = re.search(r'LOOPER_VERSION\s+"([^"]+)"', (looper / 'src' / 'version.h').read_text())
-    assert match, "Could not read the FERRUM version"
-    version = match.group(1)
-    expected_name = f'Ferrum-v{version}.bin'
-    marker = rb'LOOPER-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('FerrumMod-v'):
-    looper = root / 'instruments' / 'ferrum'
-    match = re.search(r'LOOPER_VERSION\s+"([^"]+)"', (looper / 'src' / 'version.h').read_text())
-    assert match, "Could not read the FERRUM version"
-    version = match.group(1)
-    expected_name = f'FerrumMod-v{version}.bin'
-    marker = rb'LOOPER-MOD-VERSION=([0-9.]+)\x00'
-elif path.name.startswith('ModBench-v'):
-    bench = root / 'modules' / 'mod-on-daisy' / 'bench'
-    match = re.search(r'MOD_BENCH_VERSION\s+"([^"]+)"', (bench / 'src' / 'version.h').read_text())
-    assert match, "Could not read the Mod on Daisy bench version"
-    version = match.group(1)
-    expected_name = f'ModBench-v{version}.bin'
-    marker = rb'MOD-BENCH-VERSION=([0-9.]+)\x00'
-else:
-    expected_name = f'ToyPiano-v{version}.bin'
-    marker = rb'TOYPIANO-FW-VERSION=([0-9.]+)\x00'
-assert path.name == expected_name, f"File name {path.name} does not match version {version}"
-image = path.read_bytes()
-assert 8 <= len(image) <= 480 * 1024, "Image exceeds official BOOT_SRAM linker region"
-stack, reset = struct.unpack_from('<II', image)
-assert 0x20000000 < stack <= 0x20020000, f"Unexpected DTCM stack: {stack:#x}"
-assert reset & 1, "Reset vector must select Thumb mode"
-assert 0x24000000 <= (reset & ~1) < 0x24000000 + len(image), "Reset vector outside SRAM image"
-embedded = re.findall(marker, image)
-assert embedded == [version.encode()], f"Embedded version {embedded} does not match src/version.h ({version})"
-print(f"PASS: v{version}, {len(image)} bytes, stack={stack:#010x}, reset={reset:#010x}, BOOT_SRAM vectors")
+
+def resolve_product(products, name):
+    for product in products.values():
+        prefix = product['image']
+        if name == prefix + '.bin' or name.startswith(prefix + '-v'):
+            return product
+    # Keep local experiments supported by the image checker.
+    messier = re.match(r'^Messier(Mod)?((?:Profile|Common|Stagger|Pipeline)+)-v', name)
+    if messier:
+        product = products['messier-mod' if messier[1] else 'messier']
+        return dict(product, image=product['image'] + messier[2])
+    for key in ('fv1-vm-fx', 'toy-piano-fv1'):
+        product = products[key]
+        if name.startswith(product['image'] + 'Local-v'):
+            return dict(product, image=product['image'] + 'Local')
+    raise ValueError(f'Unknown firmware image {name}')
+
+
+def check_vectors(content):
+    if not 8 <= len(content) <= 480 * 1024:
+        raise ValueError('Image size outside the official BOOT_SRAM linker region')
+    stack, reset = struct.unpack_from('<II', content)
+    if not 0x20000000 < stack <= 0x20020000:
+        raise ValueError(f'Unexpected DTCM stack: {stack:#x}')
+    if not reset & 1:
+        raise ValueError('Reset vector must select Thumb mode')
+    if not 0x24000000 <= (reset & ~1) < 0x24000000 + len(content):
+        raise ValueError('Reset vector outside SRAM image')
+    return stack, reset
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('image', nargs='?', type=Path)
+    parser.add_argument('--project', help='require the selected registry product')
+    args = parser.parse_args()
+    try:
+        data = load_registry()
+        products = data['products']
+        if args.project or args.image is None:
+            product = products[args.project or 'toy-piano']
+        else:
+            product = resolve_product(products, args.image.name)
+        version = read_version(product_version_source(data, product))
+        path = args.image or ROOT / product['directory'] / image_name(product, version)
+        content = path.read_bytes()
+        check_image_identity(product, version, path.name, content)
+        stack, reset = check_vectors(content)
+        if 'Profile' in product['image'] and product['image'].startswith('Messier'):
+            if b'NEBULAE-PROFILE-BUILD=1\x00' not in content:
+                raise ValueError('Profile image without its marker')
+        print(f'PASS: v{version}, {len(content)} bytes, stack={stack:#010x}, '
+              f'reset={reset:#010x}, BOOT_SRAM vectors')
+    except (KeyError, OSError, ValueError) as error:
+        parser.exit(1, f'Firmware check: {error}\n')
+
+
+if __name__ == '__main__':
+    main()
