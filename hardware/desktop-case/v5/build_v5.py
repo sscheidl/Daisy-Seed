@@ -1,4 +1,4 @@
-"""Daisy Desktop V5 "Monolith", first parametric prototype (5.0-proto1).
+"""Daisy Desktop V5 "Monolith", parametric prototype (5.0-proto3).
 
 Six printable parts from v5-parameters.json plus the unchanged PCB master data
 of ../v4/v4-parameters.json. Nothing here is a measured or accepted fit.
@@ -276,6 +276,38 @@ def nut_cavity(direction, length):
     return solid.rotate((0, 0, {'+y': 0.0, '+x': -90.0, '-x': 90.0}[direction]))
 
 
+def j7_guide():
+    """V4 J7 guide restored (D15): the pad positions, lower edges and gaps are the
+    V4 values; only the carrier is new: a block on the left wall above the J7
+    window that starts at the V4 deck underside and runs up into the shoulder
+    roof, so that no roof area above it is left without support. Returns
+    (pads, carrier)."""
+    z0 = b('ports', 'j7_guide')['underside']
+    x0 = q('outer')[0]
+    wall = b('body', 'wall')
+    cx, cy, cz = a('c4', 'j7_center')
+    sx, sy, sz = a('c4', 'j7_shell')
+    gap = q('usb_gap')
+    top = cz + sz / 2
+    pads = []
+    xa, xb = q('usb_top_pad_x')
+    pads.append(box(xa, cy - q('usb_top_pad_width') / 2, top + gap, xb - xa, q('usb_top_pad_width'), z0 + E - top - gap))
+    bottom = q('usb_lower_stop_z')
+    th = q('usb_stop_thickness')
+    side_w = max(sy, q('usb_j7_keepout_width'))
+    side_t = q('usb_j7_side_stop_width')
+    for sign in (-1, 1):
+        yy = cy + sign * (sy / 2 - q('usb_corner_inset')) - q('usb_stop_width') / 2
+        pads.append(box(cx + sx / 2 + gap, yy, bottom, th, q('usb_stop_width'), z0 + E - bottom))
+        yy = cy + side_w / 2 + gap if sign > 0 else cy - side_w / 2 - gap - side_t
+        pads.append(box(cx - sx / 2 + a('c4', 'shoulder_x_offset'), yy, bottom, th, side_t, z0 + E - bottom))
+    ya, yb = cy - side_w / 2 - gap - side_t, cy + side_w / 2 + gap + side_t
+    xw = x0 + wall - 0.3
+    xe = cx + sx / 2 + gap + th
+    carrier = box(xw, ya, z0, xe - xw, yb - ya, levels()['roof_inner'] + E - z0)
+    return union(pads), carrier
+
+
 def lid_vent_slots():
     lv = levels()
     px, py = a('full_board', 'pots')[0]
@@ -411,6 +443,10 @@ def shell():
     px, py = a('full_board', 'pots')[0]
     s += cyl(px, py, db, 2 * (b('pot1', 'r_low') + b('pot1', 'wall')), b('pot1', 'z_cone') - db) ^ box(hx, hy, db, hw, hd, 30)
     s -= cone()
+
+    # --- J7 guide (D15): V4 pads under a block that hangs from wall and shoulder roof
+    jp, jc = j7_guide()
+    s += jp + jc
 
     # --- Deck apertures, unchanged V4 control geometry
     for x, y in a('full_board', 'keys'):

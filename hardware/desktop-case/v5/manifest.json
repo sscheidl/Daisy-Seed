@@ -1,23 +1,23 @@
 {
-  "version": "5.0-proto2",
-  "generated_at_utc": "2026-12-14T01:26:49.772861+00:00",
+  "version": "5.0-proto3",
+  "generated_at_utc": "2026-12-14T08:14:18.904352+00:00",
   "hardware": "NOT_MEASURED",
   "status": "Design/fit prototype under review. PRINT RELEASE ON HOLD (see V5.md). Not a release, not a validated print job.",
   "units": "mm",
   "scale": 1.0,
-  "source_commit": "ae52af28d288861658684c84351bccd35c4f38c8",
+  "source_commit": "ab8e3bef837f3fa291114a1e4d90ca9adbd3b82e",
   "source_branch": "hardware/desktop-case-v5",
   "frame": "Installed RH frame: +X right/MIDI, +Y rear/audio, +Z up, Z=0 top of the main PCB. installed = print_to_installed @ [x, y, z, 1] for every vertex of the print-pose STL. All transforms are proper rotations plus translation; never mirror.",
   "parameters": {
     "file": "v5-parameters.json",
-    "sha256": "368da0cc0dd6b43c422ca2f5187d4e8e743903a508eb96399c974ee322a797fd"
+    "sha256": "a7d874196109815465d1d0d0d8e6fb06191d4c8c8bee9c7a8d295968b4b2e27d"
   },
   "inherited_parameters": {
     "file": "../v4/v4-parameters.json",
     "sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
     "git_blob": "6ec32cc9c08afd48e371b7281f7101ef126f8127"
   },
-  "generator_sha256": "3d9290d57f87c1d295ffc9d36a2e59bc9c798a9981ff5ba8518b8182e7d780c0",
+  "generator_sha256": "7efeddb623909239cf25af0fbfbd1c12e1ce2e39706852a04ac1d40057fd6789",
   "geometry_helper": {
     "file": "../v4/build_v4_coupons.py",
     "sha256": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456"
@@ -128,9 +128,9 @@
           1.0
         ]
       ],
-      "volume_mm3": 88784.12,
-      "triangles": 16692,
-      "sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+      "volume_mm3": 91784.91,
+      "triangles": 16772,
+      "sha256": "f75dd60c7c4d760b2496b16c20dc5314eaa4a8c3b20f27e18760446ba5966c50",
       "note": "Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, none inside the nut pockets."
     },
     "seed-slide-cover": {

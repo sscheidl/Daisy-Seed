@@ -84,3 +84,16 @@ on every loosening cycle while the post stayed in the nut, no damage to the flan
 about 5.5 turns, seam about 0.5 mm. Details and the open readings are in V5.md §3. This addresses
 B1 and M1-F on one printed corner; it is not a second independent review, and the hold on the six
 parts is unchanged.
+
+## Addendum 2026-12-14: proto3
+
+Requested by the owner after the coupon. One geometry change, in the upper shell only; the other
+five print STLs and both coupon STLs are byte-identical to proto2.
+
+| Finding | Status | Proto3 |
+|---|---|---|
+| **M6-F** J7 lost its V4 restraint pads (D15) | **CHANGED** | Top pad, two rear stops and two side stops restored from the V4 parameters. The validator compares them with the archived V4.2 carrier below Z 6.55: symmetric difference 0.0 mm³, 0.5 mm to the nominal connector shell and tab keep-out. They hang from a new block on the left wall above the J7 window, from the V4 deck underside (Z 6.6) up into the shoulder roof. A first version with a thin shelf left a roof region above it without support in the slicer; the full-height block slices without warning. The block underside and the pads need support in the print pose; real fit is NOT_MEASURED. |
+| **M3-F** Rear panel: play, no lower stop (D14) | **RESTATED**, OPEN | A lower stop was examined and is not possible: the panel stands over the PCB, the shell comes down over it from above, the tray is below the board. The 0.25 mm gap is kept until a fit test (reasoning in V5.md §6). |
+
+Proto3 has not been reviewed independently.
+

@@ -1,15 +1,15 @@
 {
- "version": "5.0-proto2",
- "generated_at_utc": "2026-12-14T01:42:01.693771+00:00",
+ "version": "5.0-proto3",
+ "generated_at_utc": "2026-12-14T17:45:57.423479+00:00",
  "hardware": "NOT_MEASURED",
  "scope": "Nominal digital checks of the exported STLs. No physical fit, print, thermal or connector test has been performed.",
  "frame": "PCB source frame: X right/MIDI, Y toward player, Z up, Z=0 PCB top",
- "manifest_sha256": "8213f651360d3a88ddf63b0e0b3165d934ddda4bc5e53700f9a8e905cc5ef79b",
- "parameters_sha256": "368da0cc0dd6b43c422ca2f5187d4e8e743903a508eb96399c974ee322a797fd",
- "validator_sha256": "561c5b64261250e76b66ddf3c2a296b3ba115cd982682e683da2da7bb38672be",
+ "manifest_sha256": "e9534ba85801357f976ab7d317329ec63ebb223fd552842a00b0dff2cb4ebe5e",
+ "parameters_sha256": "a7d874196109815465d1d0d0d8e6fb06191d4c8c8bee9c7a8d295968b4b2e27d",
+ "validator_sha256": "ba2e2743b0ebffdf4d7615cfada0f31afbb05221e565d22201cd1da9cc0d3713",
  "contact_noise_threshold_mm3": 0.02,
  "summary": {
-  "PASS": 250,
+  "PASS": 255,
   "INFO": 18
  },
  "records": [
@@ -1727,7 +1727,7 @@
    "unit": "mm",
    "status": "PASS",
    "evidence": "DIGITALLY_VERIFIED",
-   "note": "closest: C29 0.45, C30 0.45, C41 0.45, MICRO_SD7 0.75, C10 0.80"
+   "note": "closest: C29 0.45, C30 0.45, C41 0.45, C46 0.46, J7 0.50"
   },
   {
    "region": "clearance",
@@ -3228,6 +3228,66 @@
    "status": "PASS",
    "evidence": "DIGITALLY_VERIFIED",
    "note": ""
+  },
+  {
+   "region": "access",
+   "check": "J7 guide: pad volume inside the guide zone (below the carrier block)",
+   "kind": "landmark",
+   "value": 125.5979,
+   "limit": 60.0,
+   "op": ">=",
+   "unit": "mm3",
+   "status": "PASS",
+   "evidence": "DIGITALLY_VERIFIED",
+   "note": "top pad, two rear stops, two side stops"
+  },
+  {
+   "region": "access",
+   "check": "J7 guide: V5 pads identical to the V4.2 carrier pads in the guide zone (symmetric difference)",
+   "kind": "landmark",
+   "value": 0.0,
+   "limit": 0.5,
+   "op": "<=",
+   "unit": "mm3",
+   "status": "PASS",
+   "evidence": "DIGITALLY_VERIFIED",
+   "note": "compared on the archived V4.2 carrier STL below Z 6.55"
+  },
+  {
+   "region": "access",
+   "check": "J7 guide: distance from the pads to the nominal connector shell and its tab keep-out (non-loading)",
+   "kind": "clearance",
+   "value": 0.5,
+   "limit": 0.48,
+   "op": ">=",
+   "unit": "mm",
+   "status": "PASS",
+   "evidence": "DIGITALLY_VERIFIED",
+   "note": "connector position NOMINAL; real seating and shim need NOT_MEASURED"
+  },
+  {
+   "region": "negative-control",
+   "check": "J7 guide: nominal connector shell pushed 0.6 mm further into the case is free of the rear stops (must fail)",
+   "kind": "negative-control",
+   "value": 0.944,
+   "limit": 0.02,
+   "op": "<=",
+   "unit": "mm3",
+   "status": "PASS",
+   "evidence": "DIGITALLY_VERIFIED",
+   "note": ""
+  },
+  {
+   "region": "negative-control",
+   "check": "J7 guide: nominal connector shell lifted 0.6 mm is free of the top pad (must fail)",
+   "kind": "negative-control",
+   "value": 1.5,
+   "limit": 0.02,
+   "op": "<=",
+   "unit": "mm3",
+   "status": "PASS",
+   "evidence": "DIGITALLY_VERIFIED",
+   "note": ""
   }
  ],
  "tables": {
@@ -3259,11 +3319,11 @@
     "watertight": true,
     "winding_consistent": true,
     "outward": true,
-    "volume_cm3": 88.784,
+    "volume_cm3": 91.785,
     "bodies": 1,
     "non_manifold_edges": 0,
     "euler": -118,
-    "triangles": 16692,
+    "triangles": 16772,
     "print_size_mm": [
      203.0,
      128.6,
@@ -3985,7 +4045,7 @@
     "min_clearance_mm": 0.45,
     "interference_mm3": 0.0,
     "limit_mm": 0.4,
-    "note": "closest: C29 0.45, C30 0.45, C41 0.45, MICRO_SD7 0.75, C10 0.80"
+    "note": "closest: C29 0.45, C30 0.45, C41 0.45, C46 0.46, J7 0.50"
    },
    {
     "region": "Shell vs nominal pots envelopes",

@@ -105,7 +105,7 @@ def main():
     rows = (len(panels) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * cell_w + 30, rows * cell_h + 96), 'white')
     draw = ImageDraw.Draw(sheet)
-    draw.text((14, 10), 'Daisy Desktop V5 proto2: fastening sections cut from the exported STLs (mm, nominal, hardware NOT_MEASURED)', fill='#172d3d', font=font(24))
+    draw.text((14, 10), 'Daisy Desktop V5 proto3: fastening sections cut from the exported STLs (mm, nominal, hardware NOT_MEASURED)', fill='#172d3d', font=font(24))
     draw.text((14, 44), 'dark = tray, grey = upper shell, red = audio panel, green = PCB envelope, gold = metal post / nut / screw envelopes, cream = nylon support.  Z (height above outside bottom)',
               fill='#486272', font=font(16))
     for i, p in enumerate(panels):

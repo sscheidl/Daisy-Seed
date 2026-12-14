@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "5.0-proto2",
+  "version": "5.0-proto3",
   "date": "2026-12-13",
   "hardware": "NOT_MEASURED",
   "evidence_classes": [
@@ -484,6 +484,14 @@
       "unit": "mm",
       "status": "DESIGN_TARGET",
       "source": "Proto2, review finding M6-F: the buttress ends at the lower edge of the wheel window (V4 wheel_window_z) and the 0.4 mm wall skin that V4 left between Z -3.0 and -2.0 under the PCB edge is removed, so that nothing is added inside the tested V4.2 wheel access envelope and no single-line feature remains. Proto1 ended at Z -2.0"
+    },
+    "j7_guide": {
+      "value": {
+        "underside": 6.6
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto3, deviation D15 / review M6-F: the V4 J7 guide (top pad, two rear stops, two side stops; plan positions, lower edges and the 0.5 mm usb_gap taken unchanged from the V4 parameters) is restored. In V4 the pads hung from the control deck; under the V5 left shoulder there is no deck, so a block on the left wall above the J7 window carries them. Its underside is the V4 deck underside (Z 6.6) and it runs up into the shoulder roof: a first version with a 2.4 mm shelf left one roof region above it without support in the slicer, the full-height block slices without warning. Non-loading by nominal geometry: 0.5 mm to the nominal connector shell on every side. Real connector position and whether shims are needed are NOT_MEASURED"
     }
   },
   "cv": {
@@ -981,7 +989,12 @@
     },
     {
       "version": "5.0-proto2",
-      "note": "Response to the independent review (CODEX_REVIEW.md): self-supporting nut pocket roofs (B1), nut trap for upside-down assembly (M1-F), wheel buttress lowered (M6-F), fastening coupon added. Print release on hold. No other geometry changed."
+      "note": "Response to the independent review (CODEX_REVIEW.md): self-supporting nut pocket roofs (B1), nut trap for upside-down assembly (M1-F), wheel buttress lowered (M6-F), fastening coupon added. Print release on hold. No other geometry changed.",
+      "commit": "933a9a0"
+    },
+    {
+      "version": "5.0-proto3",
+      "note": "After the fastening coupon (printed 2026-12-14, results in V5.md §3): J7 guide pads restored under a block on the left wall (D15). No other geometry changed; the rear panel is unchanged because a lower stop is not possible above the PCB (D14, V5.md §6). Print release of the six parts still on hold."
     }
   ]
 }

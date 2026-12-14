@@ -780,6 +780,23 @@ def check_v4_controls(P):
     closed = sum(float((t - P['carrier']).volume()) < TOUCH for t in tops)
     rec('fastening', 'V5 shell: top skin closed at the four former auxiliary top-screw axes (no top screws)', closed, 4, '==', 'count', 'landmark')
 
+    # J7 guide (D15): the proto3 pads must be the V4.2 pads below the V4 deck level
+    cx, cy, cz = a('c4', 'j7_center')
+    sx, sy, sz = a('c4', 'j7_shell')
+    z1 = b('ports', 'j7_guide')['underside']
+    zone = box(1.5, cy - 7.8, q('usb_lower_stop_z') - 0.5, 9.5, 15.6, z1 - 0.05 - q('usb_lower_stop_z') + 0.5)
+    v5z, v4z = P['carrier'] ^ zone, parts['carrier'] ^ zone
+    rec('access', 'J7 guide: pad volume inside the guide zone (below the carrier block)', float(v5z.volume()), 60.0, '>=', 'mm3', 'landmark', 'top pad, two rear stops, two side stops')
+    rec('access', 'J7 guide: V5 pads identical to the V4.2 carrier pads in the guide zone (symmetric difference)', float((v5z - v4z).volume() + (v4z - v5z).volume()), 0.5, '<=', 'mm3', 'landmark',
+        'compared on the archived V4.2 carrier STL below Z 6.55')
+    shell_box = box(cx - sx / 2, cy - sy / 2, cz - sz / 2, sx, sy, sz)
+    keep = box(cx - sx / 2, cy - max(sy, q('usb_j7_keepout_width')) / 2, cz - sz / 2, sx, max(sy, q('usb_j7_keepout_width')), sz)
+    local = P['carrier'] ^ box(0.5, cy - 9.0, 0.5, 12.0, 18.0, 9.0)
+    rec('access', 'J7 guide: distance from the pads to the nominal connector shell and its tab keep-out (non-loading)', gap(local, shell_box + keep), q('usb_gap') - 0.02, '>=', 'mm', 'clearance',
+        'connector position NOMINAL; real seating and shim need NOT_MEASURED')
+    rec('negative-control', 'J7 guide: nominal connector shell pushed 0.6 mm further into the case is free of the rear stops (must fail)', overlap(local, moved(shell_box, dx=0.6)), TOUCH, '<=', 'mm3', expect_fail=True)
+    rec('negative-control', 'J7 guide: nominal connector shell lifted 0.6 mm is free of the top pad (must fail)', overlap(local, moved(shell_box, dz=0.6)), TOUCH, '<=', 'mm3', expect_fail=True)
+
 
 # --------------------------------------------------------------------------
 # Readable report

@@ -93,6 +93,8 @@ VIEWS = [
     ('39-fastening-coupon-pair', 'coupon', (-0.60, -0.70, 0.55), {'move': {'coupon-fastening-upper': (0, 0, 12)}}),
     ('40-fastening-coupon-upper-underside', 'coupon-upper', (-0.55, -0.50, -0.75), {}),
     ('41-fastening-coupon-section-x192', 'coupon', (-1, 0, 0), {'cut': ('x', 192.0, 1)}),
+    ('42-j7-guide-underside', 'shell-only', (-0.20, -0.45, -0.85), {'focus': ((-5, -52, -1), (16, -30, 20))}),
+    ('43-section-j7-y41', 'play', (0, -1, 0), {'cut': ('y', -41.09, 1), 'focus': ((-5, -41.09, -16), (30, -38, 30))}),
     ('33-section-closed-iso-y56', 'closed', (-0.45, -0.85, 0.55), {'cut': ('y', -56.0, 1)}),
 ]
 
