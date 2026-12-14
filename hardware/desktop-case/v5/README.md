@@ -17,7 +17,7 @@ validated print job.**
 Six print parts are in `print/`: `tray`, `carrier`, `seed-slide-cover`, `cv-cover-block`,
 `control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. `coupon/` holds a
 two-piece fastening coupon cut from the real tray and shell at H3; it is the only print released
-while the hold lasts (owner decision 2026-12-14, results pending). The meshes in `reference-NOT-FOR-PRINT/` are
+while the hold lasts (owner decision 2026-12-14; printed and assembled the same day, results in V5.md §3). The meshes in `reference-NOT-FOR-PRINT/` are
 simplified envelopes for checks and renders only.
 
 Before any full part is printed the owner lifts the hold, decides on the deviations in [V5.md §7](V5.md#7-deviations-and-decisions-for-the-owner)

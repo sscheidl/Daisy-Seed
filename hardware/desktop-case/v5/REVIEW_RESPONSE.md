@@ -75,3 +75,12 @@ The 0.4 mm relief between each corner block and the PCB, around the contact pad,
 bridge two layers above the bed (about 66…77 mm² per corner). The slicer flags it on the upper
 coupon. If it sags fully, the block touches the PCB beside the plated pad. This was already so in
 proto1. The coupon shows it; no change was made.
+
+## Addendum 2026-12-14: fastening coupon printed
+
+The owner printed and assembled the H3 fastening coupon (support structures disabled). Reported:
+nut pocket and slot free and clean, nut holds while the post is tightened, the bottom screw came out
+on every loosening cycle while the post stayed in the nut, no damage to the flange. Screw engagement
+about 5.5 turns, seam about 0.5 mm. Details and the open readings are in V5.md §3. This addresses
+B1 and M1-F on one printed corner; it is not a second independent review, and the hold on the six
+parts is unchanged.
