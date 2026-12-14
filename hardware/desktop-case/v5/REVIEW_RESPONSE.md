@@ -95,5 +95,15 @@ five print STLs and both coupon STLs are byte-identical to proto2.
 | **M6-F** J7 lost its V4 restraint pads (D15) | **CHANGED** | Top pad, two rear stops and two side stops restored from the V4 parameters. The validator compares them with the archived V4.2 carrier below Z 6.55: symmetric difference 0.0 mm³, 0.5 mm to the nominal connector shell and tab keep-out. They hang from a new block on the left wall above the J7 window, from the V4 deck underside (Z 6.6) up into the shoulder roof. A first version with a thin shelf left a roof region above it without support in the slicer; the full-height block slices without warning. The block underside and the pads need support in the print pose; real fit is NOT_MEASURED. |
 | **M3-F** Rear panel: play, no lower stop (D14) | **RESTATED**, OPEN | A lower stop was examined and is not possible: the panel stands over the PCB, the shell comes down over it from above, the tray is below the board. The 0.25 mm gap is kept until a fit test (reasoning in V5.md §6). |
 
-Proto3 has not been reviewed independently.
+Proto3 was not reviewed independently and is superseded by proto4.
 
+## Addendum 2026-12-14: proto4
+
+Owner decision after proto3: the J7 guide is left out again. The upper shell STL is byte-identical
+to the proto2 shell; the other five print STLs and both coupon STLs are unchanged.
+
+| Finding | Status | Proto4 |
+|---|---|---|
+| **M6-F** J7 lost its V4 restraint pads (D15) | **RESTATED**, OWNER_DECISION | No pads and no block. Reasons given to the owner: with the V4 0.5 mm gap the pads touch the connector only after it has already moved, so they do not protect its solder joints; their benefit in V4 was never measured; the block needs support material right at the J7 window. Whether J7 moves on plug insertion is NOT_MEASURED and is to be checked on the assembled unit. The proto3 guide stays available in commit `8eca80f`. |
+
+Proto4 has not been reviewed independently.

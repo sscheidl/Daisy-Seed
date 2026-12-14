@@ -1,6 +1,6 @@
 # Daisy Desktop V5 — slicer check
 
-Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-14T17:52:12Z by `slicer_check_v5.py`
+Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-14T19:12:27Z by `slicer_check_v5.py`
 
 **Digital result only.** Bambu Studio CLI slicing of the actual V5 STLs and G-code inspection. No part was printed; no G-code is stored or released as a print job. Slicing assumption for a dimensional trial only. Final polymer and profile are an owner decision.
 
@@ -13,8 +13,8 @@ Extra runs: tray arachne `no-support` with `enable_support=0`.
 | tray | as-installed | classic | default | 1.82 | 87.03 | 83 | 16.6 | 16.5 | 2246.4 | 57013.5 | 161.7 | 300.7 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | default | 1.88 | 86.49 | 83 | 16.6 | 16.5 | 2246.4 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | no-support | 1.86 | 86.27 | 83 | 16.6 | 16.5 | 0 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
-| carrier | as-installed | classic | default | 6.76 | 134.7 | 127 | 25.4 | 16.5 | 490553.8 | 100434.2 | 5513.9 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
-| carrier | as-installed | arachne | default | 6.76 | 134.49 | 127 | 25.4 | 16.5 | 492137.7 | 100807.7 | 5465.5 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
+| carrier | as-installed | classic | default | 6.76 | 134.26 | 127 | 25.4 | 16.5 | 496444.3 | 100443.3 | 5403.4 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
+| carrier | as-installed | arachne | default | 6.73 | 133.9 | 127 | 25.4 | 16.5 | 496444.3 | 100868.5 | 5354.0 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
 | seed-slide-cover | top-down | classic | default | 0.14 | 2.56 | 53 | 10.6 | 88.1 | 0 | 944.0 | 0 | 302.8 | 0.219501 (Gap infill, Z 0.2) | - |
 | seed-slide-cover | top-down | arachne | default | 0.14 | 2.55 | 53 | 10.6 | 88.1 | 0 | 995.4 | 0 | 1.9 | 0.349536 (Gap infill, Z 1.6) | - |
 | cv-cover-block | top-down | classic | default | 0.30 | 12.51 | 82 | 16.4 | 91.2 | 0 | 5577.3 | 0 | 180.5 | 0.15516 (Gap infill, Z 3.8) | - |

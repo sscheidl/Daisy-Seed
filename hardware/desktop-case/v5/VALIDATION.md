@@ -1,13 +1,13 @@
 # Daisy Desktop V5 — validation report
 
-Version `5.0-proto3` · generated 2026-12-14T17:45:57Z by `validate_v5.py` · **hardware: NOT_MEASURED**
+Version `5.0-proto4` · generated 2026-12-14T19:06:29Z by `validate_v5.py` · **hardware: NOT_MEASURED**
 
 Every number below is a nominal digital result computed on the exported print-pose STL files placed with the transforms of `manifest.json`. PCB, component, Seed, fastener, knob and plug shapes are simplified envelopes from the parameter files, not exact CAD and not measurements. No part was printed, assembled or tested. Coordinates are PCB source coordinates (X right/MIDI, Y toward the player, Z up, Z=0 PCB top).
 
 ## Summary
 
 - INFO: 18
-- PASS: 255
+- PASS: 250
 
 `PASS` on a negative control means the deliberately wrong case was rejected: its value violates the stated requirement (interference volumes in mm3 for blocked motions). `INFO` rows carry a value without a requirement.
 
@@ -16,7 +16,7 @@ Every number below is a nominal digital result computed on the exported print-po
 | part | role | watertight | bodies | non-manifold edges | volume cm3 | print size mm | det | hash ok |
 |---|---|---|---|---|---|---|---|---|
 | tray | print | True | 1 | 0 | 102.267 | [203.0, 128.6, 16.6] | 1.0 | True |
-| carrier | print | True | 1 | 0 | 91.785 | [203.0, 128.6, 25.4] | 1.0 | True |
+| carrier | print | True | 1 | 0 | 88.784 | [203.0, 128.6, 25.4] | 1.0 | True |
 | seed-slide-cover | print | True | 1 | 0 | 2.095 | [59.7, 23.9, 10.5] | 1.0 | True |
 | cv-cover-block | print | True | 1 | 0 | 11.618 | [53.6, 49.8, 16.4] | 1.0 | True |
 | control-cover-block | print | True | 1 | 0 | 45.238 | [203.0, 81.8, 22.7] | 1.0 | True |
@@ -88,7 +88,7 @@ Free width across the slot axis, sampled every 0.02 mm in Z on the carrier mesh:
 | region | min clearance | limit | note |
 |---|---|---|---|
 | Shell vs main PCB outside the four contact pads | 0.4 | 0.39 | PCB edge and top clearance 0.4 |
-| Shell vs all 186 SMD component boxes | 0.45 | 0.4 | closest: C29 0.45, C30 0.45, C41 0.45, C46 0.46, J7 0.50 |
+| Shell vs all 186 SMD component boxes | 0.45 | 0.4 | closest: C29 0.45, C30 0.45, C41 0.45, MICRO_SD7 0.75, C10 0.80 |
 | Shell vs nominal pots envelopes | 0.8 | 0.25 |  |
 | Shell vs nominal keys envelopes | 0.3 | 0.25 | cap guide 5.6 for the 5.0 cap, as V4 |
 | Shell vs nominal toggles envelopes | 0.05 | 0.04 | pocket inherited unchanged from V4 (nominal body + 0.05 CSG margin); the V4 print seated over these parts (OBSERVED), no new evidence |
@@ -453,7 +453,7 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 |---|---|---|---|---|---|---|
 | PASS | clearance | Shell vs main PCB outside the four contact pads | 0.4 | >= 0.39 | mm | PCB edge and top clearance 0.4 |
 | PASS | contact | Shell does not penetrate the main PCB (pads only touch) | 0.0 | <= 0.02 | mm3 |  |
-| PASS | clearance | Shell vs all 186 SMD component boxes | 0.45 | >= 0.4 | mm | closest: C29 0.45, C30 0.45, C41 0.45, C46 0.46, J7 0.50 |
+| PASS | clearance | Shell vs all 186 SMD component boxes | 0.45 | >= 0.4 | mm | closest: C29 0.45, C30 0.45, C41 0.45, MICRO_SD7 0.75, C10 0.80 |
 | PASS | clearance | Shell vs nominal pots envelopes | 0.8 | >= 0.25 | mm |  |
 | PASS | clearance | Shell vs nominal keys envelopes | 0.3 | >= 0.25 | mm | cap guide 5.6 for the 5.0 cap, as V4 |
 | PASS | clearance | Shell vs nominal toggles envelopes | 0.05 | >= 0.04 | mm | pocket inherited unchanged from V4 (nominal body + 0.05 CSG margin); the V4 print seated over these parts (OBSERVED), no new evidence |
@@ -557,9 +557,6 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | landmark | Seed USB opening: 18.0 wide, Z 6.8..17.0, free through the wall | 0.0 | <= 0.02 | mm3 |  |
 | PASS | landmark | J7 opening unchanged: 16.0 wide, Z -2.5..6.0, free through the wall | 0.0 | <= 0.02 | mm3 |  |
 | PASS | landmark | J7 opening not enlarged (wall solid 0.3 mm outside each edge) | True | true True |  |  |
-| PASS | landmark | J7 guide: pad volume inside the guide zone (below the carrier block) | 125.5979 | >= 60.0 | mm3 | top pad, two rear stops, two side stops |
-| PASS | landmark | J7 guide: V5 pads identical to the V4.2 carrier pads in the guide zone (symmetric difference) | 0.0 | <= 0.5 | mm3 | compared on the archived V4.2 carrier STL below Z 6.55 |
-| PASS | clearance | J7 guide: distance from the pads to the nominal connector shell and its tab keep-out (non-loading) | 0.5 | >= 0.48 | mm | connector position NOMINAL; real seating and shim need NOT_MEASURED |
 
 ### ergonomics
 
@@ -594,5 +591,3 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | negative-control | Old V4.2 body: the V5 Seed USB opening is free (must fail: old opening 16 x 7.2) | 154.56 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Old V4.2 body: microSD opening free down to Z -2.5 (must fail: old lower edge -0.5) | 66.504 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Old V4.2 carrier has no top-screw holes at the four auxiliary dome axes (must fail) | False | must violate: true True |  |  |
-| PASS | negative-control | J7 guide: nominal connector shell pushed 0.6 mm further into the case is free of the rear stops (must fail) | 0.944 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | J7 guide: nominal connector shell lifted 0.6 mm is free of the top pad (must fail) | 1.5 | must violate: <= 0.02 | mm3 |  |

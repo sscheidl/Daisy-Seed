@@ -1,6 +1,6 @@
 # Daisy Desktop V5 "Monolith"
 
-**5.0-proto3 — parametric prototype under review. PRINT RELEASE ON HOLD (owner decision,
+**5.0-proto4 — parametric prototype under review. PRINT RELEASE ON HOLD (owner decision,
 2026-12-14). Only the fastening coupon was printed and assembled; the six parts were not, and
 everything else is NOT_MEASURED. Not a release and not a validated print job.**
 
@@ -12,7 +12,7 @@ everything else is NOT_MEASURED. Not a release and not a validated print job.**
 | [DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md](DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) | the engineering brief |
 | [CODEX_REVIEW_REQUEST.md](CODEX_REVIEW_REQUEST.md) | request for an independent review of this prototype |
 | [CODEX_REVIEW.md](CODEX_REVIEW.md) | the independent review of 5.0-proto1 |
-| [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) | what proto2 changed in response, the coupon result, proto3, and what stays open |
+| [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) | what proto2 changed in response, the coupon result, proto3, proto4, and what stays open |
 
 Six print parts are in `print/`: `tray`, `carrier`, `seed-slide-cover`, `cv-cover-block`,
 `control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. `coupon/` holds a
