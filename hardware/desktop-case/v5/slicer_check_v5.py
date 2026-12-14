@@ -17,6 +17,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -37,6 +38,7 @@ MACHINE = 'Bambu Lab X2D 0.4 nozzle'
 PROCESS = '0.20mm Standard @BBL X2D'
 FILAMENT = 'Bambu PLA Basic @BBL X2D 0.4 nozzle'
 GENERATORS = ['classic', 'arachne']
+OVERLAP_TOLERANCE_MM = 1e-6
 OVERRIDES = {'curr_bed_type': 'Textured PEI Plate', 'enable_support': '1', 'support_type': 'tree(auto)'}
 # Extra runs: the only tray overhangs are the four screw recesses and the two
 # blind nut pockets (bridges up to 7.4 mm), so the tray is also sliced unsupported.
@@ -54,47 +56,156 @@ def studio_version(exe):
 
 
 def pocket_regions():
-    """Nut well, entry slot and screw hole of every mount axis as source-frame tests (review finding B1)."""
+    """Describe the fastening voids in coordinates local to each slot."""
     B.load()
-    f = B.b('fastening', 'flange')
-    naf = B.b('fastening', 'nut_af') + B.b('fastening', 'nut_clearance')
-    top = f + B.b('fastening', 'nut_pocket_height') + B.b('fastening', 'nut_trap')['depth'] + B.b('fastening', 'nut_roof')['rise']
+    flange = B.b('fastening', 'flange')
+    half = (B.b('fastening', 'nut_af') + B.b('fastening', 'nut_clearance')) / 2
+    slot_wall = flange + B.b('fastening', 'nut_pocket_height')
+    trap = B.b('fastening', 'nut_trap')
+    roof = B.b('fastening', 'nut_roof')
+    corner = 2 * half / math.sqrt(3)
+    hole_radius = B.b('fastening', 'hole') / 2
+    # The hex has its vertices along the slot axis, as in build_v5.nut_cavity.
+    hexagon = tuple((math.cos(math.radians(a)), math.sin(math.radians(a)), half)
+                    for a in range(30, 360, 60))
+    well = (*hexagon, (1, 0, corner / 2 + trap['extent']))
     out = {}
-    for name, (mx, my) in B.mounts().items():
-        bx0, by0, bx1, by1, direction = B.b('fastening', 'blocks')[name]
-        ux, uy = {'+y': (0, 1), '+x': (1, 0), '-x': (-1, 0)}[direction]
+    for name, axis in B.mounts().items():
+        bx0, _, bx1, by1, direction = B.b('fastening', 'blocks')[name]
+        mx, my = axis
+        along = {'+y': (0, 1), '+x': (1, 0), '-x': (-1, 0)}[direction]
         length = {'+y': by1 - my, '+x': bx1 - mx, '-x': mx - bx0}[direction]
-        out[name] = dict(axis=(mx, my), u=(ux, uy), half=naf / 2, back=naf / math.sqrt(3), length=length, z=(f, top), hole=B.b('fastening', 'hole') / 2)
+        # End the slot at the block face, before the cutter's CSG run-out.
+        slot = ((-1, 0, 0), (1, 0, length))
+        out[name] = dict(axis=axis, along=along, half=half, extent=max(corner, length, hole_radius),
+                         flange=flange, hole_radius=hole_radius,
+                         rise=roof['rise'], ridge_half=roof['flat'] / 2,
+                         gables=((well, slot_wall + trap['depth']), (slot, slot_wall)))
     return out
 
 
-def pocket_support(meta, model, support, regions, grow=0.3):
-    """Support extrusion (mm) whose midpoint lies inside a nut pocket, its slot or the screw hole below it.
+def clip_planes(start, end, planes, bead_radius):
+    """Clip the segment parameter to convex half-planes with unit normals."""
+    lower, upper = 0.0, 1.0
+    x, y = start
+    dx, dy = end[0] - x, end[1] - y
+    for nx, ny, limit in planes:
+        remaining = limit + bead_radius - nx * x - ny * y
+        slope = nx * dx + ny * dy
+        if slope > 0:
+            upper = min(upper, remaining / slope)
+        elif slope < 0:
+            lower = max(lower, remaining / slope)
+        elif remaining <= 0:
+            return None
+        if upper <= lower:
+            return None
+    return lower, upper
 
-    The slicer centres the part on the plate, so the G-code is registered to
-    the STL by the centres of the two XY bounding boxes; `grow` covers the
-    half line width that the G-code path is inset by. The open slot mouth is
-    not grown: it borders the deck underside, which is supported on purpose.
+
+def bore_length(start, direction, length, radius):
+    """Length of a straight segment inside the circular bore expanded by the bead radius."""
+    x, y = start
+    dx, dy = direction
+    perpendicular = x * dy - y * dx
+    chord_sq = radius * radius - perpendicular * perpendicular
+    if chord_sq <= 0:
+        return 0.0
+    center = -(x * dx + y * dy)
+    chord = math.sqrt(chord_sq)
+    return max(0.0, min(length, center + chord) - max(0.0, center - chord))
+
+
+def pocket_support(meta, model, support, regions, layer_heights):
+    """Measure support path that reaches a well, slot or bore on a single centered plate.
+
+    Clip the full segment against each cavity at the widest section within its
+    printed layer. The local half line width expands the section conservatively
+    at corners. The well and slot overlap, so count their union per segment.
     """
+    out = {name: dict(pocket_and_slot_mm=0.0, screw_hole_mm=0.0, print_z_mm=None)
+           for name in regions}
+    if not support:
+        return out
+
     xs = [v for s in model for v in (s[4], s[6])]
     ys = [v for s in model for v in (s[5], s[7])]
     size = meta['print_size_mm']
-    off = ((min(xs) + max(xs)) / 2 - size[0] / 2, (min(ys) + max(ys)) / 2 - size[1] / 2)
-    to_source = np.linalg.inv(B.REFLECT) @ np.array(meta['print_to_installed'])
-    out = {name: dict(pocket_and_slot_mm=0.0, screw_hole_mm=0.0, layers=set()) for name in regions}
-    for seg in support:
-        mid = to_source @ np.array([(seg[4] + seg[6]) / 2 - off[0], (seg[5] + seg[7]) / 2 - off[1], seg[1] - 0.1, 1.0])
-        for name, r in regions.items():
-            dx, dy = mid[0] - r['axis'][0], mid[1] - r['axis'][1]
-            along, across = dx * r['u'][0] + dy * r['u'][1], abs(dx * r['u'][1] - dy * r['u'][0])
-            length = math.hypot(seg[6] - seg[4], seg[7] - seg[5])
-            if r['z'][0] - 0.05 <= mid[2] <= r['z'][1] + 0.2 and across <= r['half'] + grow and -r['back'] - grow <= along <= r['length']:
-                out[name]['pocket_and_slot_mm'] += length
-                out[name]['layers'].add(round(seg[1], 2))
-            elif mid[2] < r['z'][0] - 0.05 and math.hypot(dx, dy) <= r['hole'] + grow:
-                out[name]['screw_hole_mm'] += length
-    return {name: dict(pocket_and_slot_mm=round(v['pocket_and_slot_mm'], 1), screw_hole_mm=round(v['screw_hole_mm'], 1),
-                       print_z_mm=[min(v['layers']), max(v['layers'])] if v['layers'] else None) for name, v in out.items()}
+    offset = ((min(xs) + max(xs) - size[0]) / 2, (min(ys) + max(ys) - size[1]) / 2)
+    to_source = np.linalg.inv(B.REFLECT) @ np.asarray(meta['print_to_installed'])
+    endpoints = np.asarray([s[4:8] for s in support]).reshape(-1, 2, 2)
+    endpoints = (endpoints - offset) @ to_source[:2, :2].T + to_source[:2, 3]
+
+    # The carrier and upper coupon are exported as installed, with Z up.
+    for (layer, print_z, _, width, *_), (start, end) in zip(support, endpoints):
+        top = print_z + to_source[2, 3]
+        bottom = top - layer_heights[layer]
+        bead_radius = width / 2
+        x, y = start
+        dx, dy = end[0] - x, end[1] - y
+        length = math.hypot(dx, dy)
+        if length == 0:
+            continue
+        for name, region in regions.items():
+            mx, my = region['axis']
+            reach = region['extent'] + bead_radius
+            if (max(x, end[0]) < mx - reach or min(x, end[0]) > mx + reach
+                    or max(y, end[1]) < my - reach or min(y, end[1]) > my + reach):
+                continue
+
+            flange = region['flange']
+            hole = 0.0
+            if bottom < flange - OVERLAP_TOLERANCE_MM and top > 0:
+                hole = bore_length((x - mx, y - my), (dx / length, dy / length),
+                                   length, region['hole_radius'] + bead_radius)
+
+            intervals = []
+            if top > flange + OVERLAP_TOLERANCE_MM:
+                ux, uy = region['along']
+                local_start = ((x - mx) * ux + (y - my) * uy, (x - mx) * uy - (y - my) * ux)
+                local_end = (local_start[0] + dx * ux + dy * uy, local_start[1] + dx * uy - dy * ux)
+                half, rise = region['half'], region['rise']
+                for planes, wall_top in region['gables']:
+                    above_wall = max(0.0, bottom - wall_top)
+                    if above_wall >= rise - OVERLAP_TOLERANCE_MM:
+                        continue
+                    half_width = half - above_wall * (half - region['ridge_half']) / rise
+                    interval = clip_planes(local_start, local_end,
+                                           (*planes, (0, -1, half_width), (0, 1, half_width)),
+                                           bead_radius)
+                    if interval is not None:
+                        intervals.append(interval)
+
+            fraction = sum(upper - lower for lower, upper in intervals)
+            if len(intervals) == 2:
+                (well_start, well_end), (slot_start, slot_end) = intervals
+                fraction -= max(0.0, min(well_end, slot_end) - max(well_start, slot_start))
+            pocket = fraction * length
+            result = out[name]
+            result['screw_hole_mm'] += hole
+            result['pocket_and_slot_mm'] += pocket
+            if hole > 0 or pocket > 0:
+                z_range = result['print_z_mm'] or [print_z, print_z]
+                result['print_z_mm'] = [min(z_range[0], print_z), max(z_range[1], print_z)]
+    return out
+
+
+def gcode_layer_heights(gcode_text):
+    """Read Bambu layer thicknesses using the layer indices of the shared parser."""
+    heights = {}
+    layer, previous_z = -1, 0.0
+    markers = r'^; (CHANGE_LAYER|Z_HEIGHT|LAYER_HEIGHT)(?:: ([0-9.]+))?'
+    for marker, value in re.findall(markers, gcode_text, re.MULTILINE):
+        if marker == 'CHANGE_LAYER':
+            layer += 1
+        elif marker == 'Z_HEIGHT':
+            z = float(value)
+            heights.setdefault(layer, z - previous_z)
+            previous_z = z
+        else:
+            heights[layer] = float(value)
+    return heights
+
 
 
 def analyse(gcode_text, meta=None, regions=None):
@@ -111,7 +222,8 @@ def analyse(gcode_text, meta=None, regions=None):
     thin = sum(length(s) for s in model if s[3] < 0.30)
     pockets = None
     if regions:
-        pockets = pocket_support(meta, model, [s for s in everything if s[2].startswith('Support')], regions)
+        support_segments = [s for s in everything if s[2].startswith('Support')]
+        pockets = pocket_support(meta, model, support_segments, regions, gcode_layer_heights(gcode_text))
     return model, dict(
         nut_pocket_support=pockets,
         layers=1 + max(s[0] for s in model), print_height_mm=round(max(s[1] for s in model), 2),
@@ -228,11 +340,14 @@ def main():
                                                                                  'sparse_infill_pattern', 'line_width', 'support_threshold_angle', 'brim_type')},
                 runs=report, preview=image.relative_to(ROOT).as_posix(), script_sha256=s4.sha(Path(__file__)),
                 manifest_sha256=s4.sha(ROOT / 'manifest.json'))
-    data['nut_pocket_support_total_mm'] = round(sum(v['pocket_and_slot_mm'] + v['screw_hole_mm'] for r in report if r['nut_pocket_support'] for v in r['nut_pocket_support'].values()), 1)
+    data['nut_pocket_support_total_mm'] = sum(
+        v['pocket_and_slot_mm'] + v['screw_hole_mm']
+        for run in report for v in (run['nut_pocket_support'] or {}).values()
+    )
     (ROOT / 'slicer-check.json').write_text(json.dumps(data, indent=1) + '\n', encoding='utf8', newline='\n')
     write_report(data)
-    if data['nut_pocket_support_total_mm'] > 0:
-        raise SystemExit(f"FAIL: {data['nut_pocket_support_total_mm']} mm of support extrusion inside nut pockets, slots or screw holes")
+    if data['nut_pocket_support_total_mm'] > OVERLAP_TOLERANCE_MM:
+        raise SystemExit(f"FAIL: {data['nut_pocket_support_total_mm']:.6g} mm of support extrusion inside nut pockets, slots or screw holes")
 
 
 def write_report(data):
@@ -253,14 +368,15 @@ def write_report(data):
     L += ['', 'The warning on `coupon-fastening-upper` concerns the 0.4 mm relief between the corner block and the PCB around the contact pad: in the coupon the slicer places no tree support under it, '
           'in the full carrier it places a few millimetres. In both cases that surface is printed as a bridge two layers above the bed. Its sag is NOT_MEASURED.']
     L += ['', '## Support inside the captive-nut pockets', '',
-          'Review finding B1: proto1 received tree support in all four nut pockets and entry slots. This table sums the support extrusion whose path midpoint lies inside '
-          'a nut well, its entry slot (up to the gable flat) or the screw hole below it, per mount axis. The G-code is registered to the STL by the bounding-box centres; '
-          'the regions are grown by 0.3 mm except at the open slot mouth, which borders the intentionally supported deck underside. The script fails if the total is not zero.', '',
+          'Review finding B1: proto1 received tree support in all four nut pockets and entry slots. For each axis this table sums the clipped length of supports '
+          'and support interfaces that reach the well, slot or screw bore. It uses each line width and the widest section within its G-code layer. '
+          'The slot ends at the physical block face, where the intentional deck support begins. The G-code is registered to the centered STL by the XY bounding boxes. '
+          f'The script checks the unrounded total against a {OVERLAP_TOLERANCE_MM:g} mm numerical tolerance.', '',
           '| part | walls | variant | axis | support in pocket and slot (mm) | support in screw hole (mm) | print Z of that support |', '|---|---|---|---|---|---|---|']
     for r in data['runs']:
         for axis, v in (r['nut_pocket_support'] or {}).items():
-            L.append(f"| {r['part']} | {r['wall_generator']} | {r['variant']} | {axis} | {v['pocket_and_slot_mm']} | {v['screw_hole_mm']} | {v['print_z_mm'] or '-'} |")
-    L += ['', f"Total: **{data['nut_pocket_support_total_mm']} mm**. Digital slicer result for this profile only; surface quality of the 45 degree gable and the cleanliness of the printed pocket are NOT_MEASURED "
+            L.append(f"| {r['part']} | {r['wall_generator']} | {r['variant']} | {axis} | {v['pocket_and_slot_mm']:.6g} | {v['screw_hole_mm']:.6g} | {v['print_z_mm'] or '-'} |")
+    L += ['', f"Total: **{data['nut_pocket_support_total_mm']:.6g} mm**. Digital slicer result for this profile only; surface quality of the 45 degree gable and the cleanliness of the printed pocket are NOT_MEASURED "
           'and are what the fastening coupon is for.']
     L += ['', 'Lengths are summed G-code extrusion path lengths per feature type; the slicer labels solid layers over sparse infill as Bridge as well, so that column is not only free-air bridging. Time and filament are the slicer estimates including supports. '
           'Support length 0 means the slicer generated no support for that part in that pose. The bed margin is the smallest distance of model extrusion to the edge of the area both nozzles reach, as placed by the slicer; '
