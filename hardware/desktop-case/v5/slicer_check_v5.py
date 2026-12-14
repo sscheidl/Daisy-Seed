@@ -1,4 +1,4 @@
-"""Slice the six V5 print STLs with the Bambu Studio CLI and inspect the G-code.
+"""Slice the six V5 print STLs and the two fastening coupons with the Bambu Studio CLI and inspect the G-code.
 
 Digital print-readiness check only: no part was printed, no G-code is kept or
 published. Machine 'Bambu Lab X2D 0.4 nozzle', process '0.20mm Standard @BBL
@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[2]
 sys.path.insert(0, str(ROOT.parent / 'v4'))
 import slicer_check_v42 as s4  # noqa: E402  profile flattening and G-code parser only
+import numpy as np  # noqa: E402
+import build_v5 as B  # noqa: E402  parameters and frames for the nut pocket regions
 
 WORK = REPO / 'build/v5/slicer'
 MACHINE = 'Bambu Lab X2D 0.4 nozzle'
@@ -51,7 +53,51 @@ def studio_version(exe):
     return 'unknown'
 
 
-def analyse(gcode_text):
+def pocket_regions():
+    """Nut well, entry slot and screw hole of every mount axis as source-frame tests (review finding B1)."""
+    B.load()
+    f = B.b('fastening', 'flange')
+    naf = B.b('fastening', 'nut_af') + B.b('fastening', 'nut_clearance')
+    top = f + B.b('fastening', 'nut_pocket_height') + B.b('fastening', 'nut_trap')['depth'] + B.b('fastening', 'nut_roof')['rise']
+    out = {}
+    for name, (mx, my) in B.mounts().items():
+        bx0, by0, bx1, by1, direction = B.b('fastening', 'blocks')[name]
+        ux, uy = {'+y': (0, 1), '+x': (1, 0), '-x': (-1, 0)}[direction]
+        length = {'+y': by1 - my, '+x': bx1 - mx, '-x': mx - bx0}[direction]
+        out[name] = dict(axis=(mx, my), u=(ux, uy), half=naf / 2, back=naf / math.sqrt(3), length=length, z=(f, top), hole=B.b('fastening', 'hole') / 2)
+    return out
+
+
+def pocket_support(meta, model, support, regions, grow=0.3):
+    """Support extrusion (mm) whose midpoint lies inside a nut pocket, its slot or the screw hole below it.
+
+    The slicer centres the part on the plate, so the G-code is registered to
+    the STL by the centres of the two XY bounding boxes; `grow` covers the
+    half line width that the G-code path is inset by. The open slot mouth is
+    not grown: it borders the deck underside, which is supported on purpose.
+    """
+    xs = [v for s in model for v in (s[4], s[6])]
+    ys = [v for s in model for v in (s[5], s[7])]
+    size = meta['print_size_mm']
+    off = ((min(xs) + max(xs)) / 2 - size[0] / 2, (min(ys) + max(ys)) / 2 - size[1] / 2)
+    to_source = np.linalg.inv(B.REFLECT) @ np.array(meta['print_to_installed'])
+    out = {name: dict(pocket_and_slot_mm=0.0, screw_hole_mm=0.0, layers=set()) for name in regions}
+    for seg in support:
+        mid = to_source @ np.array([(seg[4] + seg[6]) / 2 - off[0], (seg[5] + seg[7]) / 2 - off[1], seg[1] - 0.1, 1.0])
+        for name, r in regions.items():
+            dx, dy = mid[0] - r['axis'][0], mid[1] - r['axis'][1]
+            along, across = dx * r['u'][0] + dy * r['u'][1], abs(dx * r['u'][1] - dy * r['u'][0])
+            length = math.hypot(seg[6] - seg[4], seg[7] - seg[5])
+            if r['z'][0] - 0.05 <= mid[2] <= r['z'][1] + 0.2 and across <= r['half'] + grow and -r['back'] - grow <= along <= r['length']:
+                out[name]['pocket_and_slot_mm'] += length
+                out[name]['layers'].add(round(seg[1], 2))
+            elif mid[2] < r['z'][0] - 0.05 and math.hypot(dx, dy) <= r['hole'] + grow:
+                out[name]['screw_hole_mm'] += length
+    return {name: dict(pocket_and_slot_mm=round(v['pocket_and_slot_mm'], 1), screw_hole_mm=round(v['screw_hole_mm'], 1),
+                       print_z_mm=[min(v['layers']), max(v['layers'])] if v['layers'] else None) for name, v in out.items()}
+
+
+def analyse(gcode_text, meta=None, regions=None):
     model = s4.parse(gcode_text)
     everything = s4.parse(gcode_text, skip=tuple(x for x in s4.SKIP if x != 'Support'))
     length = lambda s: math.hypot(s[6] - s[4], s[7] - s[5])
@@ -63,7 +109,11 @@ def analyse(gcode_text):
     ys = [v for s in model for v in (s[5], s[7])]
     narrow = sorted((s for s in model if length(s) > 0.5), key=lambda s: s[3])[:1]
     thin = sum(length(s) for s in model if s[3] < 0.30)
+    pockets = None
+    if regions:
+        pockets = pocket_support(meta, model, [s for s in everything if s[2].startswith('Support')], regions)
     return model, dict(
+        nut_pocket_support=pockets,
         layers=1 + max(s[0] for s in model), print_height_mm=round(max(s[1] for s in model), 2),
         model_xy_on_bed_mm=[round(min(xs), 1), round(min(ys), 1), round(max(xs), 1), round(max(ys), 1)],
         bed_margin_mm=round(min(min(xs) - BED[0], min(ys) - BED[1], BED[2] - max(xs), BED[3] - max(ys)), 1),
@@ -133,8 +183,11 @@ def main():
     base = shlex.split(command.replace('{workdir}', str(WORK)))
     manifest = json.loads((ROOT / 'manifest.json').read_text(encoding='utf8'))
     report, segments = [], {}
+    regions = pocket_regions()
+    coupon_axis = {B.COUPON['axis']: regions[B.COUPON['axis']]}
+    pocket_parts = {'carrier': regions, 'coupon-fastening-upper': coupon_axis}
     for name, meta in manifest['parts'].items():
-        if meta['role'] != 'print':
+        if meta['role'] not in ('print', 'coupon'):
             continue
         stl = ROOT / meta['file']
         for g, label in [(g, '') for g in GENERATORS] + [(g, label) for part, g, label, _ in EXTRA if part == name]:
@@ -151,15 +204,17 @@ def main():
             if not gcode.exists():
                 raise SystemExit(f'Slicing failed: {job}\n{run and (run.stdout + run.stderr)[-2000:]}')
             sliced = json.loads((job / 'result.json').read_text(encoding='utf8'))['sliced_plates'][0]
-            model, analysis = analyse(gcode.read_text(encoding='utf8', errors='replace'))
-            if not label:
+            model, analysis = analyse(gcode.read_text(encoding='utf8', errors='replace'), meta, pocket_parts.get(name))
+            if not label and meta['role'] == 'print':
                 segments[(name, g)] = model
             report.append(dict(part=name, wall_generator=g, variant=label or 'default', print_pose=meta['print_pose'], stl_sha256=meta['sha256'],
                                estimated_time_s=round(sliced['total_predication']),
                                filament_g=round(sum(f['total_used_g'] for f in sliced['filaments']), 2),
-                               warning=sliced.get('warning_message', ''), **analysis))
+                               warning=' '.join(sliced.get('warning_message', '').split()), **analysis))
             print(f"{name:22s} {g:8s} {label:10s} {report[-1]['estimated_time_s'] / 3600:5.2f} h {report[-1]['filament_g']:7.2f} g  support {analysis['support_extrusion_mm']:9.1f} mm"
                   f"  margin {analysis['bed_margin_mm']}  warning: {report[-1]['warning'] or '-'}")
+            if analysis['nut_pocket_support']:
+                print('   nut pockets:', {k: (v['pocket_and_slot_mm'], v['screw_hole_mm']) for k, v in analysis['nut_pocket_support'].items()})
     image = ROOT / 'images/v5-slicer-layers.png'
     preview(segments, image)
     exe = Path(shlex.split(command)[0])
@@ -173,8 +228,11 @@ def main():
                                                                                  'sparse_infill_pattern', 'line_width', 'support_threshold_angle', 'brim_type')},
                 runs=report, preview=image.relative_to(ROOT).as_posix(), script_sha256=s4.sha(Path(__file__)),
                 manifest_sha256=s4.sha(ROOT / 'manifest.json'))
+    data['nut_pocket_support_total_mm'] = round(sum(v['pocket_and_slot_mm'] + v['screw_hole_mm'] for r in report if r['nut_pocket_support'] for v in r['nut_pocket_support'].values()), 1)
     (ROOT / 'slicer-check.json').write_text(json.dumps(data, indent=1) + '\n', encoding='utf8', newline='\n')
     write_report(data)
+    if data['nut_pocket_support_total_mm'] > 0:
+        raise SystemExit(f"FAIL: {data['nut_pocket_support_total_mm']} mm of support extrusion inside nut pockets, slots or screw holes")
 
 
 def write_report(data):
@@ -192,6 +250,18 @@ def write_report(data):
         L.append(f"| {r['part']} | {r['print_pose']} | {r['wall_generator']} | {r['variant']} | {r['estimated_time_s'] / 3600:.2f} | {r['filament_g']} | {r['layers']} | {r['print_height_mm']} | {r['bed_margin_mm']} "
                  f"| {r['support_extrusion_mm']} | {r['bridge_extrusion_mm']} | {r['overhang_wall_mm']} | {r['model_extrusion_narrower_than_0_30_mm']} "
                  f"| {n['width_mm']} ({n['feature']}, Z {n['print_z_mm']}) | {r['warning'] or '-'} |")
+    L += ['', 'The warning on `coupon-fastening-upper` concerns the 0.4 mm relief between the corner block and the PCB around the contact pad: in the coupon the slicer places no tree support under it, '
+          'in the full carrier it places a few millimetres. In both cases that surface is printed as a bridge two layers above the bed. Its sag is NOT_MEASURED.']
+    L += ['', '## Support inside the captive-nut pockets', '',
+          'Review finding B1: proto1 received tree support in all four nut pockets and entry slots. This table sums the support extrusion whose path midpoint lies inside '
+          'a nut well, its entry slot (up to the gable flat) or the screw hole below it, per mount axis. The G-code is registered to the STL by the bounding-box centres; '
+          'the regions are grown by 0.3 mm except at the open slot mouth, which borders the intentionally supported deck underside. The script fails if the total is not zero.', '',
+          '| part | walls | variant | axis | support in pocket and slot (mm) | support in screw hole (mm) | print Z of that support |', '|---|---|---|---|---|---|---|']
+    for r in data['runs']:
+        for axis, v in (r['nut_pocket_support'] or {}).items():
+            L.append(f"| {r['part']} | {r['wall_generator']} | {r['variant']} | {axis} | {v['pocket_and_slot_mm']} | {v['screw_hole_mm']} | {v['print_z_mm'] or '-'} |")
+    L += ['', f"Total: **{data['nut_pocket_support_total_mm']} mm**. Digital slicer result for this profile only; surface quality of the 45 degree gable and the cleanliness of the printed pocket are NOT_MEASURED "
+          'and are what the fastening coupon is for.']
     L += ['', 'Lengths are summed G-code extrusion path lengths per feature type; the slicer labels solid layers over sparse infill as Bridge as well, so that column is not only free-air bridging. Time and filament are the slicer estimates including supports. '
           'Support length 0 means the slicer generated no support for that part in that pose. The bed margin is the smallest distance of model extrusion to the edge of the area both nozzles reach, as placed by the slicer; '
           'skirt, brim and purge structures are not included.', '', f"![One sliced layer per part]({data['preview']})", '']

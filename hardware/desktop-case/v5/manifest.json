@@ -1,23 +1,23 @@
 {
-  "version": "5.0-proto1",
-  "generated_at_utc": "2026-12-13T23:27:35.272133+00:00",
+  "version": "5.0-proto2",
+  "generated_at_utc": "2026-12-14T01:26:49.772861+00:00",
   "hardware": "NOT_MEASURED",
-  "status": "First design/fit prototype. Not a release, not a validated print job.",
+  "status": "Design/fit prototype under review. PRINT RELEASE ON HOLD (see V5.md). Not a release, not a validated print job.",
   "units": "mm",
   "scale": 1.0,
-  "source_commit": "d951ee6854755f26f1d8b2c0dee4d9a7ef4308eb",
+  "source_commit": "ae52af28d288861658684c84351bccd35c4f38c8",
   "source_branch": "hardware/desktop-case-v5",
   "frame": "Installed RH frame: +X right/MIDI, +Y rear/audio, +Z up, Z=0 top of the main PCB. installed = print_to_installed @ [x, y, z, 1] for every vertex of the print-pose STL. All transforms are proper rotations plus translation; never mirror.",
   "parameters": {
     "file": "v5-parameters.json",
-    "sha256": "0a90904759376e95c2a054a3540b986568aaf7a7b2573f45f77d147760c9897b"
+    "sha256": "368da0cc0dd6b43c422ca2f5187d4e8e743903a508eb96399c974ee322a797fd"
   },
   "inherited_parameters": {
     "file": "../v4/v4-parameters.json",
     "sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
     "git_blob": "6ec32cc9c08afd48e371b7281f7101ef126f8127"
   },
-  "generator_sha256": "90ed28cb3851515af0ccafe8452635fbb577951d396803d63541b5a4417b075f",
+  "generator_sha256": "3d9290d57f87c1d295ffc9d36a2e59bc9c798a9981ff5ba8518b8182e7d780c0",
   "geometry_helper": {
     "file": "../v4/build_v4_coupons.py",
     "sha256": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456"
@@ -88,9 +88,9 @@
           1.0
         ]
       ],
-      "volume_mm3": 102300.75,
-      "triangles": 6776,
-      "sha256": "b3fee2ef3cab61062ae605f2feb5679abad8b1fd6d5a35045320e3a2869485a9",
+      "volume_mm3": 102267.15,
+      "triangles": 6782,
+      "sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
       "note": "Lower shell, floor on the bed."
     },
     "carrier": {
@@ -128,10 +128,10 @@
           1.0
         ]
       ],
-      "volume_mm3": 88309.25,
-      "triangles": 17906,
-      "sha256": "f53bf093f4a7a8da513f586d0b20f35d2bd398472f902a7a12da3e29a8c57074",
-      "note": "Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, removable from below."
+      "volume_mm3": 88784.12,
+      "triangles": 16692,
+      "sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+      "note": "Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, none inside the nut pockets."
     },
     "seed-slide-cover": {
       "file": "print/seed-slide-cover.stl",
@@ -292,6 +292,86 @@
       "triangles": 1364,
       "sha256": "ac14b86ea78579658dd813cd59131454562ee81f575925481d692acde528b647",
       "note": "Captured audio jack panel, exterior rear face on the bed, no supports."
+    },
+    "coupon-fastening-upper": {
+      "file": "coupon/coupon-fastening-upper.stl",
+      "role": "coupon",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        19.0,
+        18.4,
+        10.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          180.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -9.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 2003.7,
+      "triangles": 1368,
+      "sha256": "bf734d795d8bcd6cde95f14108698c23ea5f494a755a73f917758236a2e43bc3",
+      "note": "Fastening fit coupon: upper corner at H3, cut from the full part (X (180.0, 200.0), Y (-9.0, 16.0)). Same print pose as the full part."
+    },
+    "coupon-fastening-lower": {
+      "file": "coupon/coupon-fastening-lower.stl",
+      "role": "coupon",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        19.0,
+        24.8,
+        16.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          180.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -16.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 2581.73,
+      "triangles": 1246,
+      "sha256": "095ea78ea4ca72ca5bac119ce1830d5b66bc5597a079aee893ffa76c04db5b6a",
+      "note": "Fastening fit coupon: lower corner at H3, cut from the full part (X (180.0, 200.0), Y (-9.0, 16.0)). Same print pose as the full part."
     },
     "pcb-board": {
       "file": "reference-NOT-FOR-PRINT/pcb-board.stl",

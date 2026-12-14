@@ -249,6 +249,33 @@ def blocks():
 def mounts(): return dict(zip(['H1', 'H2', 'H3', 'H4'], a('full_board', 'mounts')))
 
 
+def nut_cavity(direction, length):
+    """Captive nut pocket with its entry slot, axis at the origin.
+
+    Cross-section: 5.7 wide between vertical walls, closed by a 45 degree gable
+    (rise = half width minus half the ridge flat), so the as-installed print
+    pose needs no support in it.
+    Over the nut footprint the walls are `trap` taller than in the slot: with
+    the shell upside down the nut drops into that well and cannot slide back.
+    """
+    f = b('fastening', 'flange')
+    naf = b('fastening', 'nut_af') + b('fastening', 'nut_clearance')
+    nh = b('fastening', 'nut_pocket_height')
+    roof, trap = b('fastening', 'nut_roof'), b('fastening', 'nut_trap')
+
+    def gable(wall_top, y0, y1):
+        ridge = [(0.0, wall_top + roof['rise'])] if roof['flat'] <= 0 else [(roof['flat'] / 2, wall_top + roof['rise']), (-roof['flat'] / 2, wall_top + roof['rise'])]
+        return prism_y([(-naf / 2, f), (naf / 2, f), (naf / 2, wall_top), *ridge, (-naf / 2, wall_top)], y0, y1)
+
+    corner = naf / math.sqrt(3)                                  # pocket hexagon, vertices on the slot axis
+    well = gable(f + nh + trap['depth'], -corner - E, corner / 2 + trap['extent']) ^ hex_z(0, 0, f - E, 40.0, naf, 'x')
+    solid = well + gable(f + nh, 0.0, length)
+    assert abs(naf - roof['flat'] - 2 * roof['rise']) < 1e-9, 'nut_roof must be a 45 degree gable'
+    clear = f + nh + trap['depth'] + (naf - b('fastening', 'stud_relief_diameter')) / 2
+    assert abs(clear - b('fastening', 'stud_relief_top')) < 1e-9, clear
+    return solid.rotate((0, 0, {'+y': 0.0, '+x': -90.0, '-x': 90.0}[direction]))
+
+
 def lid_vent_slots():
     lv = levels()
     px, py = a('full_board', 'pots')[0]
@@ -314,7 +341,8 @@ def shell():
     B = blocks()
     for name, blk in B.items():
         gx0, gy0b, gx1, gy1b = blk['grown']
-        s += ext(rect(gx0, gy0b, gx1, gy1b) ^ S['out'], lv['split'], b('fastening', 'block_top'))
+        rear = blk['core'][1] < 0                                # H1, H3 stand free under the rear band
+        s += ext(rect(gx0, gy0b, gx1, gy1b) ^ S['out'], lv['split'], b('fastening', 'block_top_rear' if rear else 'block_top'))
 
     # --- Rear panel capture: corner cheeks, rear buttress ribs, roof groove
     p0, p1, step, pt = plate_planes()
@@ -348,14 +376,8 @@ def shell():
         direction = blk['direction']
         bx0, by0, bx1, by1 = blk['core']
         s -= c.hole_z(mx, my, lv['split'], f, b('fastening', 'hole'))
-        s -= cyl(mx, my, f + nh - E, b('fastening', 'stud_relief_diameter'), b('fastening', 'stud_relief_top') - f - nh + E)
-        s -= hex_z(mx, my, f, f + nh, naf, 'y' if direction.endswith('x') else 'x')
-        if direction == '+y':
-            s -= box(mx - naf / 2, my, f, naf, by1 + E - my, nh)
-        elif direction == '+x':
-            s -= box(mx, my - naf / 2, f, bx1 + E - mx, naf, nh)
-        else:
-            s -= box(bx0 - E, my - naf / 2, f, mx - bx0 + E, naf, nh)
+        length = {'+y': by1 - my, '+x': bx1 - mx, '-x': mx - bx0}[direction] + E
+        s -= nut_cavity(direction, length).translate((mx, my, 0))
 
     # --- Seed bay: roof opening, walls lowered to the lid underside, rear lip,
     #     two bayonet slots, detent ridge
@@ -459,7 +481,10 @@ def tray():
     # wheel niche: robust lip instead of the 0.45 mm V4 residue
     lo, hi = q('wheel_niche')
     bt = b('ports', 'wheel_buttress')
-    t += box(x0 + w - wall - bt, lo, ft - E, bt + E, hi - lo, -a('board', 'thickness') - q('pcb_edge_clearance') - ft + E)
+    bz = b('ports', 'wheel_buttress_top')
+    t += box(x0 + w - wall - bt, lo, ft - E, bt + E, hi - lo, bz - ft + E)
+    # V4 left a 0.4 mm wall skin under the PCB edge between the window sill and the PCB clearance: remove it
+    skin = box(x0 + w - wall - bt - E, lo, bz, a('board', 'width') - (x0 + w - wall - bt) + 2 * E, hi - lo, 0.0 - bz)
     # locating tongue on the front and rear walls
     tg = b('tray', 'tongue')
     tt, th, tgap = tg['thickness'], tg['height'], tg['gap']
@@ -476,7 +501,7 @@ def tray():
     for sx, sy in b('supports', 'xy'):
         t -= c.hole_z(sx, sy, zb, lv['support_pedestal_top'], hole)
         t -= hex_z(sx, sy, zb - E, seat, b('fastening', 'nut_af') + b('fastening', 'nut_clearance'))
-    return t - port_cuts() - pcb_clearance()
+    return t - port_cuts() - pcb_clearance() - skin
 
 
 # --------------------------------------------------------------------------
@@ -800,22 +825,46 @@ def build():
     return dict(tray=tray(), carrier=shell(), lid=seed_lid(), cv=cv_block(), cover=control_cover(), plate=rear_plate())
 
 
+COUPON = dict(axis='H3', x=(180.0, 200.0), y=(-9.0, 16.0), upper_z=(-1.0, 10.0), lower_z=(-15.0, 3.0))
+
+
+def coupons(tray_solid, shell_solid):
+    """Corner pieces cut out of the real tray and shell around one mount axis.
+
+    They are intersections of the print solids with a box, so pocket, slot,
+    flange, pedestal and recess are the geometry of the full parts.
+    """
+    (cx0, cx1), (cy0, cy1) = COUPON['x'], COUPON['y']
+    out = {}
+    for key, solid, (z0, z1) in (('upper', shell_solid, COUPON['upper_z']), ('lower', tray_solid, COUPON['lower_z'])):
+        piece = solid ^ box(cx0, cy0, z0, cx1 - cx0, cy1 - cy0, z1 - z0)
+        mx, my = mounts()[COUPON['axis']]
+        parts = sorted(piece.decompose(), key=lambda part: -part.volume())
+        out[key] = parts[0]
+        assert parts[0].volume() > 0.97 * piece.volume(), (key, [round(part.volume(), 1) for part in parts])
+    return out
+
+
 def main():
     load()
     lv = levels()
-    export('tray', tray(), 'as-installed', note='Lower shell, floor on the bed.')
-    export('carrier', shell(), 'as-installed', note='Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, removable from below.')
+    tray_solid, shell_solid = tray(), shell()
+    export('tray', tray_solid, 'as-installed', note='Lower shell, floor on the bed.')
+    export('carrier', shell_solid, 'as-installed', note='Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, none inside the nut pockets.')
     export('seed-slide-cover', seed_lid(), 'top-down', note='Required ventilated Seed lid, top face on the bed, no supports.')
     export('cv-cover-block', cv_block(), 'top-down', note='Optional CV/Gate block, top face on the bed, no supports.')
     export('control-cover-block', control_cover(), 'as-installed',
            note='OPTIONAL, CONDITIONAL RAISED GEOMETRY: top is %.1f mm above the 40 mm plane. Placeholder logo. Supports under rim and roof.' % (lv['cover_top'] - lv['roof_top']))
     export('audio-rear-panel', rear_plate(), 'rear-face-down', note='Captured audio jack panel, exterior rear face on the bed, no supports.')
+    for key, solid in coupons(tray_solid, shell_solid).items():
+        export(f'coupon-fastening-{key}', solid, 'as-installed', folder='coupon', role='coupon',
+               note=f"Fastening fit coupon: {key} corner at {COUPON['axis']}, cut from the full part (X {COUPON['x']}, Y {COUPON['y']}). Same print pose as the full part.")
     for name, solid in references().items():
         export(name, solid, 'as-installed', folder='reference-NOT-FOR-PRINT', role='reference-not-for-print',
                note='Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print.')
     data = dict(
         version=P5['version'], generated_at_utc=datetime.now(timezone.utc).isoformat(), hardware='NOT_MEASURED',
-        status='First design/fit prototype. Not a release, not a validated print job.',
+        status='Design/fit prototype under review. PRINT RELEASE ON HOLD (see V5.md). Not a release, not a validated print job.',
         units='mm', scale=1.0,
         source_commit=git('rev-parse', 'HEAD'), source_branch=git('rev-parse', '--abbrev-ref', 'HEAD'),
         frame='Installed RH frame: +X right/MIDI, +Y rear/audio, +Z up, Z=0 top of the main PCB. '
@@ -833,7 +882,7 @@ def main():
         if part['role'] != 'print':
             continue
         print(f"{name:22s} {part['print_size_mm']}  {part['volume_mm3'] / 1000:.1f} cm3  {part['triangles']} tris")
-    print('V5 proto1: six print STLs exported. Hardware NOT_MEASURED.')
+    print(f"V5 {P5['version']}: six print STLs and two coupon STLs exported. Hardware NOT_MEASURED. Print release on hold.")
 
 
 if __name__ == '__main__':

@@ -86,10 +86,11 @@ def main():
         levels = [(row['outside_bottom'], 'outside bottom'), (row['recess_ceiling'], f"screw head seat, recess {row['recess_depth']:.1f} deep"),
                   (row['pedestal_top'], f"pedestal top, {row['residual_under_head']:.1f} under the head"), (row['pcb_underside'], 'PCB underside = top of 8 mm post'),
                   (0.0, 'PCB top = shell contact pad'), (row['flange_top'], f"nut seat, flange {row['flange_thickness']:.1f}"),
-                  (row['stud_tip'], 'stud tip = nut pocket top'), (row['stud_relief_top'], 'stud relief top')]
+                  (row['stud_tip'], 'stud tip'), (row['stud_relief_top'], 'gable still 3.6 wide (stud relief)'), (row['nut_pocket_top'] + f('nut_roof')['rise'], 'gable ridge of the nut well')]
         notes = [f"Bottom screw M3x{f('screw_length'):.0f}: {row['screw_engagement_in_post']:.1f} mm in the post, head {row['screw_head_below_bottom']:.1f} below the bottom plane (head {f('screw_head_height')} ASSUMED).",
-                 f"Stud {f('post_stud'):.0f} - PCB 1.6 - flange {row['flange_thickness']:.1f} = {row['stud_above_flange']:.1f} above the nut seat: full {f('nut_height')} nut, tip clears the relief by {row['stud_tip_to_relief_top']:.1f}.",
-                 f"Nut slides in from {f('blocks')[row['axis']][4]}; horizontal axis: source Y, player to the right. Female depth of the post NOT_MEASURED (needs >= {f('female_depth_required')})."]
+                 f"Stud {f('post_stud'):.0f} - PCB 1.6 - flange {row['flange_thickness']:.1f} = {row['stud_above_flange']:.1f} above the nut seat: full {f('nut_height')} nut, tip {row['stud_tip_to_relief_top']:.1f} below the 3.6 mm wide part of the gable.",
+                 f"Nut slides in from {f('blocks')[row['axis']][4]}; well 0.5 deeper than the slot (nut trap, shell upside down); 45 degree gable, no support.",
+                 f"Horizontal axis: source Y, player to the right. Female depth of the post NOT_MEASURED (nominal screw intrusion 4.0, {f('female_depth_required')} with trial reserve)."]
         panels.append(panel(parts, refs, X_NORMAL, mx, my, (-15.6, 9.6), f"{row['axis']}  ({mx:g}, {my:g})   section X = {mx:g}", levels, notes))
     for row in axes['supports']:
         sx, sy = row['xy']
@@ -104,7 +105,7 @@ def main():
     rows = (len(panels) + cols - 1) // cols
     sheet = Image.new('RGB', (cols * cell_w + 30, rows * cell_h + 96), 'white')
     draw = ImageDraw.Draw(sheet)
-    draw.text((14, 10), 'Daisy Desktop V5 proto1: fastening sections cut from the exported STLs (mm, nominal, hardware NOT_MEASURED)', fill='#172d3d', font=font(24))
+    draw.text((14, 10), 'Daisy Desktop V5 proto2: fastening sections cut from the exported STLs (mm, nominal, hardware NOT_MEASURED)', fill='#172d3d', font=font(24))
     draw.text((14, 44), 'dark = tray, grey = upper shell, red = audio panel, green = PCB envelope, gold = metal post / nut / screw envelopes, cream = nylon support.  Z (height above outside bottom)',
               fill='#486272', font=font(16))
     for i, p in enumerate(panels):

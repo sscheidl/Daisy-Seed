@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-13T23:34:16.403413+00:00",
+ "generated_at_utc": "2026-12-14T01:42:44.433657+00:00",
  "hardware": "NOT_MEASURED",
  "meaning": "Bambu Studio CLI slicing of the actual V5 STLs and G-code inspection. No part was printed; no G-code is stored or released as a print job.",
  "bambu_studio": "02.09.02.65",
@@ -134,10 +134,11 @@
    "wall_generator": "classic",
    "variant": "default",
    "print_pose": "as-installed",
-   "stl_sha256": "b3fee2ef3cab61062ae605f2feb5679abad8b1fd6d5a35045320e3a2869485a9",
-   "estimated_time_s": 6569,
-   "filament_g": 87.08,
+   "stl_sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
+   "estimated_time_s": 6565,
+   "filament_g": 87.03,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 83,
    "print_height_mm": 16.6,
    "model_xy_on_bed_mm": [
@@ -149,20 +150,20 @@
    "bed_margin_mm": 16.5,
    "feature_length_mm": {
     "Bottom surface": 54783.2,
-    "Bridge": 57017.5,
+    "Bridge": 57013.5,
     "Floating vertical shell": 14169.9,
-    "Gap infill": 3338.4,
-    "Inner wall": 103840.9,
-    "Internal solid infill": 342817.6,
-    "Outer wall": 110325.9,
+    "Gap infill": 3318.2,
+    "Inner wall": 103679.5,
+    "Internal solid infill": 342817.9,
+    "Outer wall": 110108.6,
     "Overhang wall": 161.7,
     "Sparse infill": 108110.7,
     "Support": 1865.9,
     "Support interface": 380.5,
-    "Top surface": 70388.2
+    "Top surface": 70365.4
    },
    "support_extrusion_mm": 2246.4,
-   "bridge_extrusion_mm": 57017.5,
+   "bridge_extrusion_mm": 57013.5,
    "overhang_wall_mm": 161.7,
    "narrowest_model_extrusion": {
     "width_mm": 0.0894568,
@@ -176,10 +177,11 @@
    "wall_generator": "arachne",
    "variant": "default",
    "print_pose": "as-installed",
-   "stl_sha256": "b3fee2ef3cab61062ae605f2feb5679abad8b1fd6d5a35045320e3a2869485a9",
-   "estimated_time_s": 6783,
-   "filament_g": 86.53,
+   "stl_sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
+   "estimated_time_s": 6779,
+   "filament_g": 86.49,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 83,
    "print_height_mm": 16.6,
    "model_xy_on_bed_mm": [
@@ -192,16 +194,16 @@
    "feature_length_mm": {
     "Bottom surface": 54788.4,
     "Bridge": 56915.4,
-    "Floating vertical shell": 9216.7,
+    "Floating vertical shell": 9216.6,
     "Gap infill": 74.2,
-    "Inner wall": 106971.2,
-    "Internal solid infill": 336718.4,
-    "Outer wall": 110021.6,
+    "Inner wall": 106769.5,
+    "Internal solid infill": 336718.0,
+    "Outer wall": 109798.6,
     "Overhang wall": 161.3,
-    "Sparse infill": 114730.8,
+    "Sparse infill": 114730.3,
     "Support": 1865.9,
     "Support interface": 380.5,
-    "Top surface": 68029.6
+    "Top surface": 68029.7
    },
    "support_extrusion_mm": 2246.4,
    "bridge_extrusion_mm": 56915.4,
@@ -218,10 +220,11 @@
    "wall_generator": "arachne",
    "variant": "no-support",
    "print_pose": "as-installed",
-   "stl_sha256": "b3fee2ef3cab61062ae605f2feb5679abad8b1fd6d5a35045320e3a2869485a9",
-   "estimated_time_s": 6689,
-   "filament_g": 86.31,
+   "stl_sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
+   "estimated_time_s": 6685,
+   "filament_g": 86.27,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 83,
    "print_height_mm": 16.6,
    "model_xy_on_bed_mm": [
@@ -234,14 +237,14 @@
    "feature_length_mm": {
     "Bottom surface": 54788.4,
     "Bridge": 56915.4,
-    "Floating vertical shell": 9216.7,
+    "Floating vertical shell": 9216.6,
     "Gap infill": 74.2,
-    "Inner wall": 106971.2,
-    "Internal solid infill": 336718.4,
-    "Outer wall": 110021.6,
+    "Inner wall": 106769.5,
+    "Internal solid infill": 336718.0,
+    "Outer wall": 109798.6,
     "Overhang wall": 161.3,
-    "Sparse infill": 114730.8,
-    "Top surface": 68029.6
+    "Sparse infill": 114730.3,
+    "Top surface": 68029.7
    },
    "support_extrusion_mm": 0,
    "bridge_extrusion_mm": 56915.4,
@@ -258,10 +261,32 @@
    "wall_generator": "classic",
    "variant": "default",
    "print_pose": "as-installed",
-   "stl_sha256": "f53bf093f4a7a8da513f586d0b20f35d2bd398472f902a7a12da3e29a8c57074",
-   "estimated_time_s": 24388,
-   "filament_g": 134.4,
+   "stl_sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+   "estimated_time_s": 24292,
+   "filament_g": 134.16,
    "warning": "",
+   "nut_pocket_support": {
+    "H1": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H2": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H3": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H4": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    }
+   },
    "layers": 127,
    "print_height_mm": 25.4,
    "model_xy_on_bed_mm": [
@@ -273,37 +298,59 @@
    "bed_margin_mm": 16.5,
    "feature_length_mm": {
     "Bottom surface": 677.8,
-    "Bridge": 100784.7,
-    "Floating vertical shell": 8546.4,
-    "Gap infill": 10930.9,
-    "Inner wall": 161948.8,
-    "Internal solid infill": 282498.5,
-    "Outer wall": 167867.7,
-    "Overhang wall": 5546.4,
-    "Sparse infill": 83576.3,
-    "Support": 440700.0,
-    "Support interface": 58506.7,
-    "Top surface": 58552.0
+    "Bridge": 100443.3,
+    "Floating vertical shell": 8690.2,
+    "Gap infill": 10992.0,
+    "Inner wall": 162350.3,
+    "Internal solid infill": 282667.0,
+    "Outer wall": 168234.9,
+    "Overhang wall": 5403.4,
+    "Sparse infill": 84087.0,
+    "Support": 436078.0,
+    "Support interface": 59336.9,
+    "Top surface": 58552.1
    },
-   "support_extrusion_mm": 499206.7,
-   "bridge_extrusion_mm": 100784.7,
-   "overhang_wall_mm": 5546.4,
+   "support_extrusion_mm": 495414.8,
+   "bridge_extrusion_mm": 100443.3,
+   "overhang_wall_mm": 5403.4,
    "narrowest_model_extrusion": {
     "width_mm": 0.10141,
     "feature": "Gap infill",
     "print_z_mm": 10.0
    },
-   "model_extrusion_narrower_than_0_30_mm": 1006.7
+   "model_extrusion_narrower_than_0_30_mm": 1025.0
   },
   {
    "part": "carrier",
    "wall_generator": "arachne",
    "variant": "default",
    "print_pose": "as-installed",
-   "stl_sha256": "f53bf093f4a7a8da513f586d0b20f35d2bd398472f902a7a12da3e29a8c57074",
-   "estimated_time_s": 24313,
-   "filament_g": 134.07,
+   "stl_sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+   "estimated_time_s": 24238,
+   "filament_g": 133.88,
    "warning": "",
+   "nut_pocket_support": {
+    "H1": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H2": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H3": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    },
+    "H4": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    }
+   },
    "layers": 127,
    "print_height_mm": 25.4,
    "model_xy_on_bed_mm": [
@@ -315,27 +362,27 @@
    "bed_margin_mm": 16.5,
    "feature_length_mm": {
     "Bottom surface": 685.3,
-    "Bridge": 101166.0,
-    "Floating vertical shell": 7625.4,
-    "Gap infill": 62.6,
-    "Inner wall": 161310.6,
-    "Internal solid infill": 279617.4,
-    "Outer wall": 167430.6,
-    "Overhang wall": 5498.2,
-    "Sparse infill": 85945.4,
-    "Support": 440700.5,
-    "Support interface": 58506.8,
-    "Top surface": 57532.8
+    "Bridge": 100895.8,
+    "Floating vertical shell": 7758.6,
+    "Gap infill": 62.0,
+    "Inner wall": 161676.5,
+    "Internal solid infill": 279731.9,
+    "Outer wall": 167778.7,
+    "Overhang wall": 5354.0,
+    "Sparse infill": 86490.0,
+    "Support": 436816.3,
+    "Support interface": 59350.6,
+    "Top surface": 57533.0
    },
-   "support_extrusion_mm": 499207.3,
-   "bridge_extrusion_mm": 101166.0,
-   "overhang_wall_mm": 5498.2,
+   "support_extrusion_mm": 496166.9,
+   "bridge_extrusion_mm": 100895.8,
+   "overhang_wall_mm": 5354.0,
    "narrowest_model_extrusion": {
-    "width_mm": 0.104009,
+    "width_mm": 0.104023,
     "feature": "Gap infill",
     "print_z_mm": 1.6
    },
-   "model_extrusion_narrower_than_0_30_mm": 61.8
+   "model_extrusion_narrower_than_0_30_mm": 61.3
   },
   {
    "part": "seed-slide-cover",
@@ -346,6 +393,7 @@
    "estimated_time_s": 521,
    "filament_g": 2.56,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 53,
    "print_height_mm": 10.6,
    "model_xy_on_bed_mm": [
@@ -385,6 +433,7 @@
    "estimated_time_s": 507,
    "filament_g": 2.55,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 53,
    "print_height_mm": 10.6,
    "model_xy_on_bed_mm": [
@@ -424,6 +473,7 @@
    "estimated_time_s": 1089,
    "filament_g": 12.51,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 82,
    "print_height_mm": 16.4,
    "model_xy_on_bed_mm": [
@@ -463,6 +513,7 @@
    "estimated_time_s": 1145,
    "filament_g": 12.5,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 82,
    "print_height_mm": 16.4,
    "model_xy_on_bed_mm": [
@@ -502,6 +553,7 @@
    "estimated_time_s": 14718,
    "filament_g": 82.6,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 114,
    "print_height_mm": 22.8,
    "model_xy_on_bed_mm": [
@@ -543,6 +595,7 @@
    "estimated_time_s": 14681,
    "filament_g": 82.53,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 114,
    "print_height_mm": 22.8,
    "model_xy_on_bed_mm": [
@@ -584,6 +637,7 @@
    "estimated_time_s": 672,
    "filament_g": 6.05,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 10,
    "print_height_mm": 2.0,
    "model_xy_on_bed_mm": [
@@ -623,6 +677,7 @@
    "estimated_time_s": 688,
    "filament_g": 6.06,
    "warning": "",
+   "nut_pocket_support": null,
    "layers": 10,
    "print_height_mm": 2.0,
    "model_xy_on_bed_mm": [
@@ -652,9 +707,190 @@
     "print_z_mm": 2.0
    },
    "model_extrusion_narrower_than_0_30_mm": 14.0
+  },
+  {
+   "part": "coupon-fastening-upper",
+   "wall_generator": "classic",
+   "variant": "default",
+   "print_pose": "as-installed",
+   "stl_sha256": "bf734d795d8bcd6cde95f14108698c23ea5f494a755a73f917758236a2e43bc3",
+   "estimated_time_s": 345,
+   "filament_g": 1.64,
+   "warning": "Unsupported overhangs were detected. Model \"part.stl\" has 1 overhang region(s) that could not get support. Try adjusting the support settings or re-orienting the object.",
+   "nut_pocket_support": {
+    "H3": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    }
+   },
+   "layers": 50,
+   "print_height_mm": 10.0,
+   "model_xy_on_bed_mm": [
+    129.0,
+    119.0,
+    147.5,
+    137.0
+   ],
+   "bed_margin_mm": 108.5,
+   "feature_length_mm": {
+    "Bottom surface": 136.8,
+    "Bridge": 648.7,
+    "Floating vertical shell": 376.8,
+    "Gap infill": 126.6,
+    "Inner wall": 4009.1,
+    "Internal solid infill": 2887.0,
+    "Outer wall": 4362.9,
+    "Overhang wall": 45.9,
+    "Sparse infill": 2355.7,
+    "Top surface": 681.4
+   },
+   "support_extrusion_mm": 0,
+   "bridge_extrusion_mm": 648.7,
+   "overhang_wall_mm": 45.9,
+   "narrowest_model_extrusion": {
+    "width_mm": 0.142131,
+    "feature": "Gap infill",
+    "print_z_mm": 1.6
+   },
+   "model_extrusion_narrower_than_0_30_mm": 31.7
+  },
+  {
+   "part": "coupon-fastening-upper",
+   "wall_generator": "arachne",
+   "variant": "default",
+   "print_pose": "as-installed",
+   "stl_sha256": "bf734d795d8bcd6cde95f14108698c23ea5f494a755a73f917758236a2e43bc3",
+   "estimated_time_s": 349,
+   "filament_g": 1.61,
+   "warning": "Unsupported overhangs were detected. Model \"part.stl\" has 1 overhang region(s) that could not get support. Try adjusting the support settings or re-orienting the object.",
+   "nut_pocket_support": {
+    "H3": {
+     "pocket_and_slot_mm": 0.0,
+     "screw_hole_mm": 0.0,
+     "print_z_mm": null
+    }
+   },
+   "layers": 50,
+   "print_height_mm": 10.0,
+   "model_xy_on_bed_mm": [
+    129.0,
+    119.0,
+    147.5,
+    137.0
+   ],
+   "bed_margin_mm": 108.5,
+   "feature_length_mm": {
+    "Bottom surface": 140.3,
+    "Bridge": 664.2,
+    "Floating vertical shell": 407.4,
+    "Gap infill": 8.3,
+    "Inner wall": 4041.6,
+    "Internal solid infill": 2532.0,
+    "Outer wall": 4340.3,
+    "Overhang wall": 45.2,
+    "Sparse infill": 2539.4,
+    "Top surface": 619.2
+   },
+   "support_extrusion_mm": 0,
+   "bridge_extrusion_mm": 664.2,
+   "overhang_wall_mm": 45.2,
+   "narrowest_model_extrusion": {
+    "width_mm": 0.105968,
+    "feature": "Gap infill",
+    "print_z_mm": 9.0
+   },
+   "model_extrusion_narrower_than_0_30_mm": 8.3
+  },
+  {
+   "part": "coupon-fastening-lower",
+   "wall_generator": "classic",
+   "variant": "default",
+   "print_pose": "as-installed",
+   "stl_sha256": "095ea78ea4ca72ca5bac119ce1830d5b66bc5597a079aee893ffa76c04db5b6a",
+   "estimated_time_s": 519,
+   "filament_g": 2.6,
+   "warning": "",
+   "nut_pocket_support": null,
+   "layers": 83,
+   "print_height_mm": 16.6,
+   "model_xy_on_bed_mm": [
+    128.9,
+    115.8,
+    147.5,
+    140.2
+   ],
+   "bed_margin_mm": 108.4,
+   "feature_length_mm": {
+    "Bottom surface": 685.5,
+    "Bridge": 1019.1,
+    "Floating vertical shell": 1264.7,
+    "Gap infill": 124.0,
+    "Inner wall": 6409.9,
+    "Internal solid infill": 4652.3,
+    "Outer wall": 6830.2,
+    "Overhang wall": 27.0,
+    "Sparse infill": 2776.7,
+    "Support": 299.3,
+    "Support interface": 80.1,
+    "Top surface": 1119.4
+   },
+   "support_extrusion_mm": 379.4,
+   "bridge_extrusion_mm": 1019.1,
+   "overhang_wall_mm": 27.0,
+   "narrowest_model_extrusion": {
+    "width_mm": 0.163221,
+    "feature": "Gap infill",
+    "print_z_mm": 12.6
+   },
+   "model_extrusion_narrower_than_0_30_mm": 15.7
+  },
+  {
+   "part": "coupon-fastening-lower",
+   "wall_generator": "arachne",
+   "variant": "default",
+   "print_pose": "as-installed",
+   "stl_sha256": "095ea78ea4ca72ca5bac119ce1830d5b66bc5597a079aee893ffa76c04db5b6a",
+   "estimated_time_s": 524,
+   "filament_g": 2.55,
+   "warning": "",
+   "nut_pocket_support": null,
+   "layers": 83,
+   "print_height_mm": 16.6,
+   "model_xy_on_bed_mm": [
+    129.0,
+    115.8,
+    147.5,
+    140.2
+   ],
+   "bed_margin_mm": 108.5,
+   "feature_length_mm": {
+    "Bottom surface": 685.8,
+    "Bridge": 1022.1,
+    "Floating vertical shell": 865.7,
+    "Gap infill": 10.6,
+    "Inner wall": 6486.4,
+    "Internal solid infill": 4486.2,
+    "Outer wall": 6809.7,
+    "Overhang wall": 26.9,
+    "Sparse infill": 3026.7,
+    "Support": 299.3,
+    "Support interface": 80.1,
+    "Top surface": 987.1
+   },
+   "support_extrusion_mm": 379.4,
+   "bridge_extrusion_mm": 1022.1,
+   "overhang_wall_mm": 26.9,
+   "narrowest_model_extrusion": {
+    "width_mm": 0.105254,
+    "feature": "Gap infill",
+    "print_z_mm": 14.4
+   },
+   "model_extrusion_narrower_than_0_30_mm": 10.6
   }
  ],
  "preview": "images/v5-slicer-layers.png",
- "script_sha256": "7d1170ef054e16fb650741661fa7d2d11e7a9fe0c9415eb027b27f2d0715f175",
- "manifest_sha256": "db82669a832f427d7c4cd028ea2a4bba626cbb2169e4fd440bbfbea1bbff9fc4"
+ "script_sha256": "dc36c7adc638fe3036551e41d5525db8118732318fb7f7869f11c4b8d1e6e968",
+ "manifest_sha256": "8213f651360d3a88ddf63b0e0b3165d934ddda4bc5e53700f9a8e905cc5ef79b",
+ "nut_pocket_support_total_mm": 0.0
 }

@@ -105,6 +105,8 @@ SEED0 = B.seed_envelope(0.0)
 LIFT = b('envelopes', 'seed_lift_range')[1]
 SEED1 = B.seed_envelope(LIFT)
 METAL, NYLON = B.fastener_envelopes()
+POSTS = METAL ^ box(-50, -50, LV['mount_pedestal_top'] + 0.01, 300, 250, 30.0)       # posts, studs and nuts without the bottom screws
+NOSES = union([B.c.y_cyl(x, plane - 8.0, a('c1', 'axis_z'), q('audio_ferrule_diameter'), 8.0) for x, plane in zip(q('audio_axis_x'), q('audio_planes_y'))])
 KNOBS = B.knob_envelopes()
 POTS = a('full_board', 'pots')
 MOUNTS = dict(zip(['H1', 'H2', 'H3', 'H4'], a('full_board', 'mounts')))
@@ -137,7 +139,7 @@ def check_meshes(meshes):
                    transform_det=round(float(np.linalg.det(t[:3, :3])), 9),
                    transform_orthonormal=bool(np.allclose(t[:3, :3] @ t[:3, :3].T, np.eye(3), atol=1e-9)))
         table.append(row)
-        if part['role'] != 'print':
+        if part['role'] not in ('print', 'coupon'):
             continue
         good = (row['watertight'] and row['winding_consistent'] and row['outward'] and bodies == 1 and row['non_manifold_edges'] == 0
                 and row['on_bed'] and row['sha256_matches'] and abs(row['transform_det'] - 1) < 1e-9 and row['transform_orthonormal'])
@@ -235,34 +237,72 @@ def stack_case(post_body, stud, pcb, flange, nut, screw, residual, head, recess,
                upper_shell_positively_retained=retained, uses_top_fastener=top_fastener)
     fails = []
     if abs(out['pcb_underside_error']) > 0.05:
-        fails.append('post does not reach the PCB datum')
-    if out['nut_thread_engagement'] < 2.0:
+        fails.append('post top is %+.1f mm off the PCB underside datum' % out['pcb_underside_error'])
+    if retained and out['nut_thread_engagement'] < 2.0:
         fails.append('stud engagement in the nut below 2.0 mm')
-    if out['stud_tip_to_relief_top'] < 0.3:
+    if retained and out['stud_tip_to_relief_top'] < 0.3:
         fails.append('stud bottoms out in the shell')
     if out['screw_engagement_in_post'] < 3.0:
         fails.append('bottom screw engagement below one diameter')
     if out['screw_head_below_bottom'] < 0.0:
         fails.append('screw head proud of the bottom plane')
     if not retained:
-        fails.append('upper shell not positively retained')
+        out.update(stud_above_flange=None, nut_thread_engagement=None, stud_tip_to_relief_top=None, nut_free_play_in_pocket=None)
+        fails = [x for x in fails if 'nut' not in x and 'shell' not in x]
+        fails.append('no upper stud and nut: upper shell not positively retained')
     if top_fastener:
         fails.append('needs a top fastener (forbidden)')
     out['fails'] = fails
     return out
 
 
+SLOT_VEC = {'+y': (0, 1), '+x': (1, 0), '-x': (-1, 0)}
+
+
+def void_width(local, mx, my, direction, along, z):
+    """Free width across the nut slot (perpendicular to its axis) at height z, `along` mm from the mount axis."""
+    ux, uy = SLOT_VEC[direction]
+    cx, cy = mx + ux * along, my + uy * along
+    t, span = 0.04, 7.0          # stays inside the 1.15 mm ligament between the H3 pocket and the MIDI cut
+    strip = box(cx - (t / 2 if ux == 0 else 0) - (span / 2 if ux == 0 else t / 2), cy - (span / 2 if ux != 0 else t / 2), z - t / 2,
+                span if ux == 0 else t, span if ux != 0 else t, t)
+    return span - float((strip ^ local).volume()) / (t * t)
+
+
+def pocket_profile(carrier, mx, my, direction):
+    """Wall top, roof flat and gable angle of the nut well and of its entry slot, measured on the mesh."""
+    local = carrier ^ box(mx - 8, my - 8, -0.5, 16, 16, 12)
+    naf = b('fastening', 'nut_af') + b('fastening', 'nut_clearance')
+    out = {}
+    for key, along in (('well', 0.0), ('slot', 4.0)):
+        zs = np.round(np.arange(1.7, 8.0, 0.02), 3)
+        widths = np.array([void_width(local, mx, my, direction, along, z) for z in zs])
+        full = zs[widths > naf - 0.03]
+        open_ = zs[widths > 0.05]
+        wall_top, flat_top = float(full.max()) + 0.02, float(open_.max()) + 0.02
+        za, zc = wall_top + 0.5, wall_top + 1.5
+        wa, wc = (void_width(local, mx, my, direction, along, z) for z in (za, zc))
+        clear = zs[widths >= b('fastening', 'stud_relief_diameter') - 0.03]
+        out[key] = dict(wall_top=round(wall_top, 2), flat_top=round(flat_top, 2), stud_clear_top=round(float(clear.max()), 2), width_in_nut_zone=round(float(widths[zs <= 4.0].min()), 3),
+                        flat_width=round(void_width(local, mx, my, direction, along, flat_top - 0.1), 2),
+                        roof_angle_from_horizontal_deg=round(math.degrees(math.atan2(2 * (zc - za), wa - wc)), 1))
+    return out
+
+
 def check_fastening(P):
     f = lambda k: b('fastening', k)
     rows = []
+    profiles = {}
     for name, (mx, my) in MOUNTS.items():
+        direction = f('blocks')[name][4]
+        ux, uy = SLOT_VEC[direction]
         tray = spans(P['tray'], mx + 2.6, my)
-        shell = spans(P['carrier'], mx + 2.6, my)
+        shell = spans(P['carrier'], mx + 2.6 * abs(uy), my + 2.6 * abs(ux))        # column beside the axis, across the slot
         bottom, ceiling_lo, pedestal = LV['bottom'], tray[0][0], tray[0][1]
         flange_lo, flange_hi = shell[0]
-        pocket_top = shell[1][0]
-        axis = spans(P['carrier'], mx, my, 0.3)
-        relief_top = axis[0][0] if axis else float('nan')
+        prof = profiles[name] = pocket_profile(P['carrier'], mx, my, direction)
+        pocket_top = prof['well']['wall_top']
+        relief_top = prof['well']['stud_clear_top']
         row = dict(axis=name, xy=[mx, my], outside_bottom=bottom, recess_ceiling=ceiling_lo, recess_depth=round(ceiling_lo - bottom, 3),
                    residual_under_head=round(pedestal - ceiling_lo, 3), pedestal_top=pedestal,
                    post_top=round(pedestal + f('post_body'), 3), pcb_underside=LV['pcb_bottom'],
@@ -277,7 +317,15 @@ def check_fastening(P):
         rec('fastening', f'{name}: nominal stack closes (post reaches PCB, full nut engaged, screw >= 1 d in the post, head recessed)', len(res['fails']) == 0, True, 'true', '', 'stack',
             note='; '.join(res['fails']))
         rec('fastening', f'{name}: flange lower face sits on the PCB top (intended contact on the plated pad)', flange_lo, 0.0, '==', 'mm', 'contact')
+        for key in ('well', 'slot'):
+            pr = prof[key]
+            rec('print', f'{name}: nut {key} roof is a gable, angle from horizontal (print pose = installed pose; review B1)', pr['roof_angle_from_horizontal_deg'], 44.0, '>=', 'deg', 'print')
+            rec('print', f'{name}: nut {key} roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines)', pr['flat_width'], 0.8, '<=', 'mm', 'print')
+            rec('fastening', f'{name}: nut {key} keeps the full width for the nut below Z 4.0', pr['width_in_nut_zone'], f('nut_af') + 0.15, '>=', 'mm', 'stack')
+        rec('fastening', f'{name}: nut well is deeper than the entry slot (trap for upside-down assembly; review M1-F)', round(prof['well']['wall_top'] - prof['slot']['wall_top'], 2),
+            b('fastening', 'nut_trap')['depth'] - 0.05, '>=', 'mm', 'stack')
     TABLES['fastening_axes'] = rows
+    TABLES['nut_pockets'] = [dict(axis=name, slot_direction=f('blocks')[name][4], **{f'{key}_{k}': v for key, pr in prof.items() for k, v in pr.items()}) for name, prof in profiles.items()]
 
     # tolerance extremes, all four axes share the same nominal stack
     base = dict(post_body=f('post_body'), stud=f('post_stud'), pcb=a('board', 'thickness'), flange=f('flange'), nut=f('nut_height'),
@@ -307,7 +355,8 @@ def check_fastening(P):
     for label, change in negative.items():
         res = stack_case(**{**base, **change})
         neg.append(dict(case=label, **res))
-        rec('fastening', f'Negative control: invalid stack "{label}" must be rejected', len(res['fails']) == 0, True, 'true', '', expect_fail=True, note='; '.join(res['fails']))
+        declared = ' (declared property of the concept, not a geometric test)' if ('retained' in change or 'top_fastener' in change) else ''
+        rec('fastening', f'Negative control: invalid stack "{label}" must be rejected', len(res['fails']) == 0, True, 'true', '', expect_fail=True, note='; '.join(res['fails']) + declared)
     TABLES['fastening_negative_controls'] = neg
 
     # captive nut: insertion path and anti-rotation
@@ -316,8 +365,23 @@ def check_fastening(P):
         direction = f('blocks')[name][4]
         vec = {'+y': (0, 1), '+x': (1, 0), '-x': (-1, 0)}[direction]
         nut = B.hex_z(mx, my, f('flange') + 0.1, f('flange') + 0.1 + nut_h, af, 'y' if direction.endswith('x') else 'x')
-        worst = max(overlap(P['carrier'], moved(nut, vec[0] * s, vec[1] * s)) for s in np.arange(0, 14.01, 0.5))
-        rec('fastening', f'{name}: M3 nut slides sideways ({direction}) into its pocket without interference', worst, TOUCH, '<=', 'mm3', 'motion')
+        worst = max(overlap(P['carrier'], moved(nut, vec[0] * s, vec[1] * s)) for s in np.arange(0, 14.01, 0.25))
+        rec('fastening', f'{name}: M3 nut slides sideways ({direction}) into its pocket without interference (shell right side up, nut on the seat)', worst, TOUCH, '<=', 'mm3', 'motion')
+        rec('fastening', f'{name}: shell right side up, a loose nut can slide back out through its slot (stated, not prevented: assemble upside down)', worst <= TOUCH, None, unit='', kind='assembly',
+            note='Review M1-F. The trap below acts only with the shell upside down.')
+        # shell upside down: the nut lies on the roof side. Slot level first, then it drops into the well.
+        local = P['carrier'] ^ box(mx - 16, my - 16, -0.5, 32, 32, 12)
+        slot_top = profiles[name]['slot']['wall_top'] + (f('nut_af') + f('nut_clearance') - af) / 2
+        well_top = profiles[name]['well']['wall_top'] + (f('nut_af') + f('nut_clearance') - af) / 2
+        riding = B.hex_z(mx, my, slot_top - nut_h - 0.02, slot_top - 0.02, af, 'y' if direction.endswith('x') else 'x')
+        resting = B.hex_z(mx, my, well_top - nut_h - 0.02, well_top - 0.02, af, 'y' if direction.endswith('x') else 'x')
+        worst = max(overlap(local, moved(riding, vec[0] * s, vec[1] * s)) for s in np.arange(0, 14.01, 0.25))
+        rec('fastening', f'{name}: shell upside down, nut rides along the slot roof to the axis without interference', worst, TOUCH, '<=', 'mm3', 'motion')
+        rec('fastening', f'{name}: shell upside down, nut rests in the well on the gable (drop {well_top - slot_top:.2f} mm)', overlap(local, resting), TOUCH, '<=', 'mm3', 'motion')
+        back = min(overlap(local, moved(resting, vec[0] * s, vec[1] * s)) for s in (1.0, 2.0, 4.0))
+        rec('fastening', f'{name}: shell upside down, nut in the well cannot slide back into the slot (1, 2, 4 mm must be blocked)', back, TOUCH, '<=', 'mm3', expect_fail=True)
+        free = max(s for s in np.arange(0, 1.01, 0.05) if overlap(local, moved(resting, vec[0] * s, vec[1] * s)) <= TOUCH)
+        rec('fastening', f'{name}: free travel of the trapped nut toward the slot before the step stops it', float(free), 0.6, '<=', 'mm', 'stack')
         turned = B.hex_z(mx, my, f('flange') + 0.1, f('flange') + 0.1 + nut_h, af, 'x' if direction.endswith('x') else 'y')
         rec('fastening', f'{name}: pocket blocks nut rotation (nut turned 30 degrees must collide)', overlap(P['carrier'], turned), TOUCH, '<=', 'mm3', expect_fail=True)
         rec('fastening', f'{name}: nut cannot leave upward (pocket roof above the nut)', overlap(P['carrier'], moved(nut, dz=1.5)), TOUCH, '<=', 'mm3', expect_fail=True)
@@ -345,6 +409,22 @@ def check_fastening(P):
         note='Pad diameter NOMINAL from the Rev4 KiCad footprint; post across-flats 5.5 NOMINAL, not measured')
     rec('supports', 'Metal fasteners versus SMD boxes', gap(METAL, SMD_ALL), 1.0, '>=', 'mm')
     rec('supports', 'Nylon supports versus SMD boxes (underside parts)', gap(NYLON, SMD_ALL), 1.0, '>=', 'mm')
+
+
+def check_coupons(P):
+    """The fastening coupons must be the geometry of the full parts, cut by a box, and close on each other like them."""
+    cp = B.COUPON
+    (cx0, cx1), (cy0, cy1) = cp['x'], cp['y']
+    mx, my = MOUNTS[cp['axis']]
+    for key, parent, (z0, z1) in (('upper', 'carrier', cp['upper_z']), ('lower', 'tray', cp['lower_z'])):
+        coupon = P[f'coupon-fastening-{key}']
+        cut = P[parent] ^ box(cx0, cy0, z0, cx1 - cx0, cy1 - cy0, z1 - z0)
+        rec('coupon', f'Fastening coupon {key}: no material that the full {parent} does not have', float((coupon - P[parent]).volume()), TOUCH, '<=', 'mm3', 'mesh')
+        near = box(mx - 7.5, my - 7.5, z0, 15, 15, z1 - z0)
+        rec('coupon', f'Fastening coupon {key}: identical to the full {parent} within 7.5 mm of the {cp["axis"]} axis', float(((cut - coupon) ^ near).volume()), TOUCH, '<=', 'mm3', 'mesh')
+        rec('coupon', f'Fastening coupon {key}: share of the box cut that was dropped as loose fragments', round(1 - float(coupon.volume()) / float(cut.volume()), 4), 0.03, '<=', '', 'mesh')
+    rec('coupon', 'Fastening coupons: upper and lower piece do not interfere when stacked as in the case',
+        overlap(P['coupon-fastening-upper'], P['coupon-fastening-lower']), TOUCH, '<=', 'mm3', 'motion')
 
 
 # --------------------------------------------------------------------------
@@ -437,7 +517,16 @@ def check_motions(P):
     rec('motion', 'Seed lid closed: no interference with the detent ridge (ridge sits in the groove)', overlap(lid, shell), TOUCH, '<=', 'mm3', 'contact')
     slide = [(0, s, 0) for s in np.linspace(0, stroke, 12)]
     lift = [(0, stroke, z) for z in np.linspace(0, 30, 61)]
-    rec('motion', f'Seed lid: slide {stroke} mm toward the player, then lift 30 mm (Seed raised {LIFT} mm, toggles, knobs present)', sweep(lid, world, slide + lift), TOUCH, '<=', 'mm3', 'motion')
+    full_world = shell + SEED1 + THT['toggles'] + THT['pots'] + KNOBS
+    flat_path = [(0, s, 0) for s in np.arange(0, stroke + 1e-9, 0.05)] + [(0, stroke, z) for z in np.arange(0, 30.01, 0.05)]
+    rec('motion', f'Seed lid, flat path on the full meshes: slide {stroke} mm then lift (collides with the detent ridge; review M4-F)', sweep(lid, full_world, flat_path), None,
+        unit='mm3', kind='intended-interference', note='A rigid lid cannot follow this path. The removal motion is the cam path of the next row.')
+    rise = dn['height']
+    cam = ([(0, 0.5 * t, rise * t) for t in np.arange(0, 1.0001, 0.02)] + [(0, s, rise) for s in np.arange(0.5, stroke + 1e-9, 0.05)]
+           + [(0, stroke, z) for z in np.arange(rise, 30.01, 0.05)])
+    rec('motion', f'Seed lid, cam path on the full meshes: rise {rise} mm over the first 0.5 mm, slide to {stroke} mm, lift 30 mm (Seed raised {LIFT} mm, toggles, knobs; 0.05 mm steps)',
+        sweep(lid, full_world, cam), TOUCH, '<=', 'mm3', 'motion', note='Nominal rigid geometry with near-zero clearance at the ridge; flex, wear and feel NOT_MEASURED')
+    rec('motion', f'Seed lid with the detent ridge removed: slide {stroke} mm, then lift 30 mm (everything except the detent)', sweep(lid, world, slide + lift), TOUCH, '<=', 'mm3', 'motion')
     rec('motion', 'Seed lid retention: straight lift without sliding must be blocked', sweep(lid, shell, [(0, 0, z) for z in (0.6, 1.0, 1.5)]), TOUCH, '<=', 'mm3', expect_fail=True)
     rec('motion', 'Seed lid positive stop: sliding 1 mm past the open position must be blocked', overlap(moved(lid, 0, stroke + 1.0, 0), shell), TOUCH, '<=', 'mm3', expect_fail=True)
     rec('motion', 'Seed lid positive stop: sliding 0.6 mm rearward past the closed position must be blocked', overlap(moved(lid, 0, -0.6, 0), shell), TOUCH, '<=', 'mm3', expect_fail=True)
@@ -462,8 +551,12 @@ def check_motions(P):
     populated = BOARD + SMD_ALL + union(THT.values()) + SEED1 + plate
     rec('motion', 'Shell closes vertically over populated PCB, raised Seed and rear panel (30 mm approach)', sweep(shell, populated - pads_keepout(), up[:61]), TOUCH, '<=', 'mm3', 'motion')
     rec('motion', 'Tray closes vertically from below over PCB, posts and supports (20 mm approach)',
-        sweep(tray, BOARD + SMD_ALL + SEED0 + union(THT.values()) + shell, [(0, 0, -z) for z in np.linspace(0, 20, 41)]), TOUCH, '<=', 'mm3', 'motion')
-    rec('motion', 'Rear panel: axial installation over the four jack noses, 12 mm rearward travel, shell absent', sweep(plate, BOARD + SMD_ALL + THT['cv_jacks'] + THT['midi'], [(0, -s, 0) for s in np.linspace(0, 12, 25)]), TOUCH, '<=', 'mm3', 'motion')
+        sweep(tray + NYLON, BOARD + SMD_ALL + SEED0 + union(THT.values()) + shell + POSTS, [(0, 0, -z) for z in np.linspace(0, 20, 41)]), TOUCH, '<=', 'mm3', 'motion',
+        note='Moving: tray with both nylon supports. Fixed: PCB, parts, shell and the four metal posts with their nuts (bottom screws not yet fitted).')
+    rec('motion', 'Rear panel: axial installation over the four jack noses, 12 mm rearward travel, shell absent', sweep(plate, BOARD + SMD_ALL + THT['cv_jacks'] + THT['midi'] + NOSES, [(0, -s, 0) for s in np.linspace(0, 12, 25)]), TOUCH, '<=', 'mm3', 'motion',
+        note='Includes four jack noses as %.1f mm cylinders (V4 audio_ferrule_diameter, NOMINAL); nuts and washers are fitted afterwards' % q('audio_ferrule_diameter'))
+    rec('motion', 'Rear panel: free play toward and away from the player before the shell takes load (review M3-F)', b('plate', 'gap'), None, unit='mm', kind='deviation',
+        note='Within this play the panel is held only by the four jack noses and their solder joints. Vertical location is by the jacks; the shell stops upward motion only.')
     for label, vec in (('rearward (plug extraction)', (0, -0.6, 0)), ('toward the player (plug insertion)', (0, 0.6, 0)), ('+X', (0.8, 0, 0)), ('-X', (-0.8, 0, 0)), ('up', (0, 0, 0.6))):
         rec('motion', f'Rear panel capture: 0.6-0.8 mm shift {label} must be blocked by the shell', overlap(moved(plate, *vec), shell), TOUCH, '<=', 'mm3', expect_fail=True)
 
@@ -500,6 +593,18 @@ def check_motions(P):
     probe = box(X0 - 1, sy + 0.2, lo + 0.2, 4 - X0 * 0 + 1.5, sd - 0.4, hi - lo - 0.4)
     rec('access', 'microSD opening free from the outer wall face to the card edge', overlap(body, probe), TOUCH, '<=', 'mm3', 'landmark')
     (ya, yb), (za, zb) = b('ports', 'seed_usb_y'), b('ports', 'seed_usb_z')
+    # review M6-F: rigid fingertip pushed straight in along X, and the Seed USB plug on a raised Seed
+    finger_probe = B.c.x_cyl(-8.0, 94.0, 2.0, tip, 8.0)
+    rec('access', f'microSD: rigid {tip:g} mm fingertip pushed straight in along X at Y 94, Z 2.0 (X -8..0) clips the opening by', overlap(body, finger_probe), None, unit='mm3', kind='deviation',
+        note='Review M6-F. The 17.3 mm throat and the 9.0 mm height do not admit a rigid 14 mm cylinder; nail and soft fingertip access NOT_MEASURED (deviation D4).')
+    usb_rows = []
+    for lift in (0.0, 1.5, 3.0, 3.5, 4.0):
+        usb_rows.append(dict(seed_lift_mm=lift, plug_to_opening_mm=round(gap(pl['usb_seed'].translate((0, 0, lift)), body), 3),
+                             overlap_mm3=round(overlap(pl['usb_seed'].translate((0, 0, lift)), body), 3)))
+    TABLES['seed_usb_plug_versus_seed_lift'] = dict(note='Assumed 12 x 6.5 overmould moved up with the Seed. Seed seating height and the real plug are NOT_MEASURED.', rows=usb_rows)
+    first_clash = next((r['seed_lift_mm'] for r in usb_rows if r['overlap_mm3'] > TOUCH), None)
+    rec('access', 'Seed USB: smallest sampled Seed lift at which the assumed plug hits the upper edge of the opening (0, 1.5, 3, 3.5, 4 mm)', first_clash, None, unit='mm', kind='deviation',
+        note='Review M6-F. See tables.seed_usb_plug_versus_seed_lift')
     rec('access', 'Seed USB opening: 18.0 wide, Z 6.8..17.0, free through the wall', overlap(body, box(X0 - 1, ya + 0.1, za + 0.1, 2.4 + 2, yb - ya - 0.2, zb - za - 0.2)), TOUCH, '<=', 'mm3', 'landmark')
     _, jy, _ = a('c4', 'j7_center')
     jz = q('usb_j7_window_z')
@@ -511,17 +616,19 @@ def check_motions(P):
     finger = b('envelopes', 'finger')
     k = b('cover', 'knob')
     rows = []
-    obstacles = shell + lid + cvb
+    everything = shell + lid + cvb
     for i, (x, y) in enumerate(POTS):
         others = union([cyl(px, py, k['bottom'], k['diameter'], k['top'] - k['bottom']) for j, (px, py) in enumerate(POTS) if j != i])
+        obstacles = everything ^ box(x - 40, y - 40, 5, 80, 80, 60)
+        near = (obstacles + others) ^ box(x - 24, y - 24, 10, 48, 48, 55)
         entry = dict(pot=i + 1)
         for z0 in (14.0, 18.0, 22.0):
             free = 0
-            for deg in range(0, 360, 10):
+            for deg in range(0, 360):
                 r = k['diameter'] / 2 + finger / 2 + 0.5
                 probe = cyl(x + r * math.cos(math.radians(deg)), y + r * math.sin(math.radians(deg)), z0, finger, 60 - z0)
-                free += overlap(probe, obstacles + others) < TOUCH
-            entry[f'free_finger_arc_deg_from_z{z0:g}'] = free * 10
+                free += overlap(probe, near) < TOUCH
+            entry[f'free_finger_arc_deg_from_z{z0:g}'] = free
         radial = []
         for deg in range(0, 360, 15):
             best = 0.0
@@ -641,10 +748,10 @@ def check_v4_controls(P):
     v5 = P['carrier'] + P['seed-slide-cover']
 
     def radial(body, z):
-        slab = body ^ box(POTS[0][0] - 40, POTS[0][1] - 40, z - 0.1, 80, 80, 0.2)
+        slab = body ^ box(POTS[0][0] - 40, POTS[0][1] - 40, z - 0.002, 80, 80, 0.004)
         if slab.is_empty():
             return None
-        d = float(cyl(POTS[0][0], POTS[0][1], z - 0.1, 0.1, 0.2).min_gap(slab, 45.0))
+        d = float(cyl(POTS[0][0], POTS[0][1], z - 0.002, 0.1, 0.004).min_gap(slab, 45.0))
         return None if d >= 44.9 else round(d + 0.05, 2)
 
     profile = [dict(z=z, v42_radius=radial(old, z), v5_radius=radial(v5, z)) for z in (10, 12, 14, 16, 18, 19, 20, 22, 24, 25.3)]
@@ -698,12 +805,19 @@ def write_report(data):
           '## Meshes', '']
     L += md_table(T['meshes'], [('part', 'part'), ('role', 'role'), ('watertight', 'watertight'), ('bodies', 'bodies'), ('non-manifold edges', 'non_manifold_edges'),
                                 ('volume cm3', 'volume_cm3'), ('print size mm', 'print_size_mm'), ('det', 'transform_det'), ('hash ok', 'sha256_matches')])
-    L += ['', 'Reference envelopes consist of several separate boxes by design; only the six `print` parts must be single bodies.', '',
+    L += ['', 'Reference envelopes consist of several separate boxes by design; only the six `print` parts and the two `coupon` parts must be single bodies.', '',
           '## Four mount axes, measured on the meshes (Z relative to PCB top)', '']
     L += md_table(T['fastening_axes'], [('axis', 'axis'), ('recess depth', 'recess_depth'), ('residual under head', 'residual_under_head'), ('pedestal top', 'pedestal_top'),
-                                        ('post top', 'post_top'), ('flange', lambda r: f"{r['flange_bottom']}..{r['flange_top']}"), ('nut pocket top', 'nut_pocket_top'),
-                                        ('stud tip', 'stud_tip'), ('relief top', 'stud_relief_top'), ('nut engagement', 'nut_thread_engagement'),
+                                        ('post top', 'post_top'), ('flange', lambda r: f"{r['flange_bottom']}..{r['flange_top']}"), ('nut well wall top', 'nut_pocket_top'),
+                                        ('stud tip', 'stud_tip'), ('gable 3.6 wide up to', 'stud_relief_top'), ('nut engagement', 'nut_thread_engagement'),
                                         ('screw in post', 'screw_engagement_in_post'), ('head below bottom', 'screw_head_below_bottom')])
+    L += ['', '### Captive-nut pockets (print pose = installed pose)', '',
+          'Free width across the slot axis, sampled every 0.02 mm in Z on the carrier mesh: at the mount axis (`well`) and 4 mm along the entry slot (`slot`). '
+          'The roof is a 45 degree gable; the well walls are taller than the slot walls, which traps the nut when the shell lies upside down. '
+          'Whether the printed pocket is clean enough for the nut is NOT_MEASURED (fastening coupon).', '']
+    L += md_table(T['nut_pockets'], [('axis', 'axis'), ('slot from', 'slot_direction'), ('well wall top', 'well_wall_top'), ('well ridge', 'well_flat_top'), ('well roof angle', 'well_roof_angle_from_horizontal_deg'),
+                                     ('well width below Z 4', 'well_width_in_nut_zone'), ('slot wall top', 'slot_wall_top'), ('slot ridge', 'slot_flat_top'), ('slot roof angle', 'slot_roof_angle_from_horizontal_deg'),
+                                     ('3.6 wide up to (well)', 'well_stud_clear_top')])
     cols = [('case', 'case'), ('PCB datum error', 'pcb_underside_error'), ('nut engagement', 'nut_thread_engagement'), ('tip to relief', 'stud_tip_to_relief_top'),
             ('screw in post', 'screw_engagement_in_post'), ('head below bottom', 'screw_head_below_bottom'), ('rejected because', lambda r: '; '.join(r['fails']) or '-')]
     L += ['', '### Tolerance cases (assumed ranges, not measured)', ''] + md_table(T['fastening_tolerance_cases'], cols)
@@ -713,6 +827,8 @@ def write_report(data):
                                                                  ('stud end inside bottom plane', 'stud_end_inside_bottom_plane')])
     L += ['', '## Minimum clearances by region (mm)', ''] + md_table(T['clearances'], [('region', 'region'), ('min clearance', 'min_clearance_mm'), ('limit', 'limit_mm'), ('note', 'note')])
     L += ['', '## Plug envelopes', ''] + md_table(T['plugs'], [('plug', 'plug'), ('min clearance mm', 'min_clearance_mm'), ('note', 'note')])
+    L += ['', '### Seed USB plug versus Seed lift', '', T['seed_usb_plug_versus_seed_lift']['note'], '']
+    L += md_table(T['seed_usb_plug_versus_seed_lift']['rows'], [('Seed lift mm', 'seed_lift_mm'), ('plug to opening mm', 'plug_to_opening_mm'), ('overlap mm3', 'overlap_mm3')])
     L += ['', '## Pot 1 niche: free radius from the pot axis (mm)', '', T['pot1_free_radius_from_axis']['note'], '']
     L += md_table(T['pot1_free_radius_from_axis']['rows'], [('Z', 'z'), ('V4.2', 'v42_radius'), ('V5', 'v5_radius')])
     L += ['', '## Fingertip approach around the knobs', '', T['knob_finger_access']['assumptions'], '']
@@ -746,6 +862,7 @@ def main():
     check_landmarks(P)
     check_apertures(P)
     check_fastening(P)
+    check_coupons(P)
     check_clearances(P)
     check_motions(P)
     check_thin(meshes)

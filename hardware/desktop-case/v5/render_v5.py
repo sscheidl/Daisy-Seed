@@ -28,6 +28,7 @@ COLORS = {
     'pcb-board': (0.02, 0.22, 0.08), 'pcb-smd-boxes': (0.30, 0.30, 0.30), 'pcb-tht-nominal': (0.035, 0.035, 0.04),
     'seed-module': (0.75, 0.62, 0.08), 'fasteners-metal': (0.80, 0.80, 0.82), 'supports-nylon': (0.92, 0.92, 0.86),
     'knobs-ASSUMED': (0.25, 0.25, 0.60), 'plugs-rear-side-ASSUMED': (0.55, 0.50, 0.12), 'plugs-cv-ASSUMED': (0.60, 0.20, 0.45),
+    'coupon-fastening-upper': (0.42, 0.45, 0.50), 'coupon-fastening-lower': (0.20, 0.22, 0.26),
 }
 STROKE = json.loads((ROOT / 'v5-parameters.json').read_text(encoding='utf8'))['lid']['stroke']['value']
 METAL = {'fasteners-metal'}
@@ -41,6 +42,8 @@ MODES = {
     'developer-plugs': CASE + REFS + ['knobs-ASSUMED', 'plugs-rear-side-ASSUMED', 'plugs-cv-ASSUMED'],
     'closed-plugs': CASE + ['cv-cover-block', 'control-cover-block'] + REFS + ['plugs-rear-side-ASSUMED'],
     'printed': CASE + ['cv-cover-block', 'control-cover-block'],
+    'coupon': ['coupon-fastening-upper', 'coupon-fastening-lower'],
+    'coupon-upper': ['coupon-fastening-upper'],
 }
 # installed frame: +X right, +Y rear, +Z up; source Y of the PCB = -installed Y
 EXPLODE = {'tray': (0, 0, -32), 'carrier': (0, 0, 18), 'seed-slide-cover': (0, -14, 52), 'cv-cover-block': (0, 0, 52),
@@ -87,6 +90,9 @@ VIEWS = [
     ('30-section-seed-long-x27', 'closed', (-1, 0, 0), {'cut': ('x', 27.0, 1)}),
     ('31-section-cover-x112', 'closed', (-1, 0, 0), {'cut': ('x', 112.3, 1)}),
     ('32-section-lid-tab-y76', 'play', (0, -1, 0), {'cut': ('y', -76.0, 1), 'focus': ((-6, -76, 4), (60, -70, 28))}),
+    ('39-fastening-coupon-pair', 'coupon', (-0.60, -0.70, 0.55), {'move': {'coupon-fastening-upper': (0, 0, 12)}}),
+    ('40-fastening-coupon-upper-underside', 'coupon-upper', (-0.55, -0.50, -0.75), {}),
+    ('41-fastening-coupon-section-x192', 'coupon', (-1, 0, 0), {'cut': ('x', 192.0, 1)}),
     ('33-section-closed-iso-y56', 'closed', (-0.45, -0.85, 0.55), {'cut': ('y', -56.0, 1)}),
 ]
 

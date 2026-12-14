@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "5.0-proto1",
+  "version": "5.0-proto2",
   "date": "2026-12-13",
   "hardware": "NOT_MEASURED",
   "evidence_classes": [
@@ -228,10 +228,10 @@
       "source": "Clearance above the nut for the stud tip"
     },
     "stud_relief_top": {
-      "value": 5.8,
+      "value": 5.95,
       "unit": "mm",
       "status": "DESIGN_TARGET",
-      "source": "Stud tip nominal Z+4.4, 1.4 mm reserve"
+      "source": "Proto2: height up to which the pocket gable is at least stud_relief_diameter (3.6) wide: Z 1.6 + 2.8 + 0.5 + (5.7 - 3.6) / 2. Gable ridge at Z 7.75. Nominal stud tip Z 4.4. Replaces the separate relief bore of proto1 (top 5.8)"
     },
     "hole": {
       "value": 3.5,
@@ -267,13 +267,13 @@
       "value": 3.0,
       "unit": "mm",
       "status": "DESIGN_TARGET",
-      "source": "Screw head 2.4 (assumed) stays 0.6 below the bottom plane; 0.1 with one 0.5 mm washer"
+      "source": "Screw head 2.4 (assumed) stays 0.6 below the bottom plane; 0.1 with ONE 0.5 mm washer. Two washers would leave the assumed head 0.4 proud and are not an option"
     },
     "female_depth_required": {
       "value": 4.5,
       "unit": "mm",
       "status": "DIGITALLY_VERIFIED",
-      "source": "M3x6 minus 2.0 residual tray thickness = 4.0 engagement, plus 0.5 run-out margin. Actual usable female depth of the 8+6 post is NOT_MEASURED"
+      "source": "Nominal screw intrusion 4.0 (6.0 under head minus 2.0 tray) plus 0.5 trial reserve. Not a derived minimum: it moves with the real under-head length, tray thickness and screw. Actual usable female depth of the post NOT_MEASURED"
     },
     "blocks": {
       "value": {
@@ -314,7 +314,7 @@
       "value": 6.6,
       "unit": "mm",
       "status": "DESIGN_TARGET",
-      "source": "Blocks end at the deck underside"
+      "source": "H2 and H4 blocks end at the deck underside; the pocket gable enters the 2.4 mm deck by 1.15 mm as a 45 degree V groove (1.25 mm skin left above the ridge)"
     },
     "pedestal_base_diameter": {
       "value": 14.0,
@@ -327,6 +327,30 @@
       "unit": "mm",
       "status": "NOMINAL",
       "source": "Plated mounting pad of the Rev4 KiCad footprint (7.0 pad, 3.5 drill); shell flange bears on it only"
+    },
+    "nut_roof": {
+      "value": {
+        "rise": 2.85,
+        "flat": 0.0
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding B1: nut pocket and entry slot end in a 45 degree gable with a sharp ridge instead of a flat 5.7 mm ceiling, so that the as-installed print pose needs no support inside the pockets. Slicer history: a 1.7 mm ridge flat still received tree support at H2; a 0.5 mm flat left one \"unsupported overhang\" warning (0.45 mm step per side against the 0.35 mm allowed by the 30 degree threshold at 0.2 mm layers)"
+    },
+    "nut_trap": {
+      "value": {
+        "depth": 0.5,
+        "extent": 0.4
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding M1-F: the pocket walls are 0.5 mm taller than the slot walls over the nut footprint plus 0.4 mm. With the shell upside down the nut drops into this well and cannot slide back into the slot. Assembly aid only, NOT_MEASURED"
+    },
+    "block_top_rear": {
+      "value": 9.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2: H1 and H3 blocks stand free under the rear band and are raised to cover the pocket gable (ridge at Z 7.75) with 1.25 mm"
     }
   },
   "supports": {
@@ -454,6 +478,12 @@
       "unit": "mm",
       "status": "DESIGN_TARGET",
       "source": "45 degree lead-in on both Y sides of the microSD wall opening, outer 1.6 mm of the 2.4 mm wall; fingertip approach"
+    },
+    "wheel_buttress_top": {
+      "value": -3.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding M6-F: the buttress ends at the lower edge of the wheel window (V4 wheel_window_z) and the 0.4 mm wall skin that V4 left between Z -3.0 and -2.0 under the PCB edge is removed, so that nothing is added inside the tested V4.2 wheel access envelope and no single-line feature remains. Proto1 ended at Z -2.0"
     }
   },
   "cv": {
@@ -941,6 +971,17 @@
       "item": "Shell seating on the PCB",
       "v4": "carrier bosses on posts",
       "v5": "four 7 mm annular pads on the PCB top at H1..H4; everything else 0.4 above the PCB"
+    }
+  ],
+  "revisions": [
+    {
+      "version": "5.0-proto1",
+      "commit": "af6b2ad",
+      "note": "First parametric prototype."
+    },
+    {
+      "version": "5.0-proto2",
+      "note": "Response to the independent review (CODEX_REVIEW.md): self-supporting nut pocket roofs (B1), nut trap for upside-down assembly (M1-F), wheel buttress lowered (M6-F), fastening coupon added. Print release on hold. No other geometry changed."
     }
   ]
 }

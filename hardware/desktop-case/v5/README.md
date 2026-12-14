@@ -1,7 +1,8 @@
 # Daisy Desktop V5 "Monolith"
 
-**5.0-proto1 — first parametric prototype. Hardware NOT_MEASURED: nothing was printed, assembled or
-tested. Not a release and not a validated print job.**
+**5.0-proto2 — parametric prototype under review. PRINT RELEASE ON HOLD (owner decision,
+2026-12-14). Hardware NOT_MEASURED: nothing was printed, assembled or tested. Not a release and not a
+validated print job.**
 
 | Read | For |
 |---|---|
@@ -10,12 +11,16 @@ tested. Not a release and not a validated print job.**
 | [SLICER.md](SLICER.md) | Bambu Studio X2D slicing results |
 | [DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md](DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) | the engineering brief |
 | [CODEX_REVIEW_REQUEST.md](CODEX_REVIEW_REQUEST.md) | request for an independent review of this prototype |
+| [CODEX_REVIEW.md](CODEX_REVIEW.md) | the independent review of 5.0-proto1 |
+| [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) | what proto2 changed in response, and what stays open |
 
 Six print parts are in `print/`: `tray`, `carrier`, `seed-slide-cover`, `cv-cover-block`,
-`control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. The meshes in
-`reference-NOT-FOR-PRINT/` are simplified envelopes for checks and renders only.
+`control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. `coupon/` holds a
+two-piece fastening coupon cut from the real tray and shell at H3; it is the only print proposed
+while the hold lasts, and only on the owner's decision. The meshes in `reference-NOT-FOR-PRINT/` are
+simplified envelopes for checks and renders only.
 
-Before anything is printed the owner decides on the deviations in [V5.md §7](V5.md#7-deviations-and-decisions-for-the-owner)
+Before any full part is printed the owner lifts the hold, decides on the deviations in [V5.md §7](V5.md#7-deviations-and-decisions-for-the-owner)
 and supplies the few fastener measurements in [V5.md §9](V5.md#9-not-measured-and-the-few-measurements-that-change-a-decision).
 
 V4, V4.1 and V4.2 are unchanged in `../v4/`.

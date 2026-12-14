@@ -1,13 +1,13 @@
 # Daisy Desktop V5 — validation report
 
-Version `5.0-proto1` · generated 2026-12-13T23:38:52Z by `validate_v5.py` · **hardware: NOT_MEASURED**
+Version `5.0-proto2` · generated 2026-12-14T01:42:01Z by `validate_v5.py` · **hardware: NOT_MEASURED**
 
 Every number below is a nominal digital result computed on the exported print-pose STL files placed with the transforms of `manifest.json`. PCB, component, Seed, fastener, knob and plug shapes are simplified envelopes from the parameter files, not exact CAD and not measurements. No part was printed, assembled or tested. Coordinates are PCB source coordinates (X right/MIDI, Y toward the player, Z up, Z=0 PCB top).
 
 ## Summary
 
-- INFO: 10
-- PASS: 194
+- INFO: 18
+- PASS: 250
 
 `PASS` on a negative control means the deliberately wrong case was rejected: its value violates the stated requirement (interference volumes in mm3 for blocked motions). `INFO` rows carry a value without a requirement.
 
@@ -15,12 +15,14 @@ Every number below is a nominal digital result computed on the exported print-po
 
 | part | role | watertight | bodies | non-manifold edges | volume cm3 | print size mm | det | hash ok |
 |---|---|---|---|---|---|---|---|---|
-| tray | print | True | 1 | 0 | 102.301 | [203.0, 128.6, 16.6] | 1.0 | True |
-| carrier | print | True | 1 | 0 | 88.309 | [203.0, 128.6, 25.4] | 1.0 | True |
+| tray | print | True | 1 | 0 | 102.267 | [203.0, 128.6, 16.6] | 1.0 | True |
+| carrier | print | True | 1 | 0 | 88.784 | [203.0, 128.6, 25.4] | 1.0 | True |
 | seed-slide-cover | print | True | 1 | 0 | 2.095 | [59.7, 23.9, 10.5] | 1.0 | True |
 | cv-cover-block | print | True | 1 | 0 | 11.618 | [53.6, 49.8, 16.4] | 1.0 | True |
 | control-cover-block | print | True | 1 | 0 | 45.238 | [203.0, 81.8, 22.7] | 1.0 | True |
 | audio-rear-panel | print | True | 1 | 0 | 5.351 | [178.4, 23.2, 2.035] | 1.0 | True |
+| coupon-fastening-upper | coupon | True | 1 | 0 | 2.004 | [19.0, 18.4, 10.0] | 1.0 | True |
+| coupon-fastening-lower | coupon | True | 1 | 0 | 2.582 | [19.0, 24.8, 16.6] | 1.0 | True |
 | pcb-board | reference-not-for-print | True | 1 | 0 | 34.926 | [197.0, 111.0, 1.6] | 1.0 | True |
 | pcb-smd-boxes | reference-not-for-print | True | 186 | 0 | 7.013 | [178.88, 94.295, 11.0] | 1.0 | True |
 | pcb-tht-nominal | reference-not-for-print | True | 41 | 0 | 72.29 | [168.791, 110.7, 25.0] | 1.0 | True |
@@ -31,37 +33,48 @@ Every number below is a nominal digital result computed on the exported print-po
 | plugs-rear-side-ASSUMED | reference-not-for-print | True | 10 | 0 | 63.744 | [257.1, 187.5, 23.0] | 1.0 | True |
 | plugs-cv-ASSUMED | reference-not-for-print | True | 6 | 0 | 12.746 | [49.9, 25.1, 30.0] | 1.0 | True |
 
-Reference envelopes consist of several separate boxes by design; only the six `print` parts must be single bodies.
+Reference envelopes consist of several separate boxes by design; only the six `print` parts and the two `coupon` parts must be single bodies.
 
 ## Four mount axes, measured on the meshes (Z relative to PCB top)
 
-| axis | recess depth | residual under head | pedestal top | post top | flange | nut pocket top | stud tip | relief top | nut engagement | screw in post | head below bottom |
+| axis | recess depth | residual under head | pedestal top | post top | flange | nut well wall top | stud tip | gable 3.6 wide up to | nut engagement | screw in post | head below bottom |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| H1 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.4 | 4.4 | 5.8 | 2.4 | 4.0 | 0.6 |
-| H2 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.4 | 4.4 | 5.8 | 2.4 | 4.0 | 0.6 |
-| H3 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.4 | 4.4 | 5.8 | 2.4 | 4.0 | 0.6 |
-| H4 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.4 | 4.4 | 5.8 | 2.4 | 4.0 | 0.6 |
+| H1 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.92 | 4.4 | 5.96 | 2.4 | 4.0 | 0.6 |
+| H2 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.92 | 4.4 | 5.96 | 2.4 | 4.0 | 0.6 |
+| H3 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.92 | 4.4 | 5.96 | 2.4 | 4.0 | 0.6 |
+| H4 | 3.0 | 2.0 | -9.6 | -1.6 | 0.0..1.6 | 4.92 | 4.4 | 5.96 | 2.4 | 4.0 | 0.6 |
+
+### Captive-nut pockets (print pose = installed pose)
+
+Free width across the slot axis, sampled every 0.02 mm in Z on the carrier mesh: at the mount axis (`well`) and 4 mm along the entry slot (`slot`). The roof is a 45 degree gable; the well walls are taller than the slot walls, which traps the nut when the shell lies upside down. Whether the printed pocket is clean enough for the nut is NOT_MEASURED (fastening coupon).
+
+| axis | slot from | well wall top | well ridge | well roof angle | well width below Z 4 | slot wall top | slot ridge | slot roof angle | 3.6 wide up to (well) |
+|---|---|---|---|---|---|---|---|---|---|
+| H1 | +y | 4.92 | 7.74 | 45.0 | 5.7 | 4.42 | 7.24 | 45.0 | 5.96 |
+| H2 | +x | 4.92 | 7.74 | 45.0 | 5.7 | 4.42 | 7.24 | 45.0 | 5.96 |
+| H3 | +y | 4.92 | 7.74 | 45.0 | 5.7 | 4.42 | 7.24 | 45.0 | 5.96 |
+| H4 | -x | 4.92 | 7.74 | 45.0 | 5.7 | 4.42 | 7.24 | 45.0 | 5.96 |
 
 ### Tolerance cases (assumed ranges, not measured)
 
 | case | PCB datum error | nut engagement | tip to relief | screw in post | head below bottom | rejected because |
 |---|---|---|---|---|---|---|
-| nominal | 0.0 | 2.4 | 1.4 | 4.0 | 0.6 | - |
-| short stud 5.5, thick PCB 1.7, flange printed 1.8 | 0.0 | 2.0 | 2.2 | 4.0 | 0.6 | - |
-| long stud 6.5, thin PCB 1.5, flange printed 1.4, thin nut 2.2 | 0.0 | 2.2 | 0.6 | 4.0 | 0.6 | - |
-| one stock washer 0.5 under the bottom screw head | 0.0 | 2.4 | 1.4 | 3.5 | 0.1 | - |
-| screw head 3.0 high (socket-cap style) | 0.0 | 2.4 | 1.4 | 4.0 | 0.0 | - |
-| tray residual printed 2.3 thick | 0.0 | 2.4 | 1.4 | 3.7 | 0.6 | - |
+| nominal | 0.0 | 2.4 | 1.55 | 4.0 | 0.6 | - |
+| short stud 5.5, thick PCB 1.7, flange printed 1.8 | 0.0 | 2.0 | 2.35 | 4.0 | 0.6 | - |
+| long stud 6.5, thin PCB 1.5, flange printed 1.4, thin nut 2.2 | 0.0 | 2.2 | 0.75 | 4.0 | 0.6 | - |
+| one stock washer 0.5 under the bottom screw head | 0.0 | 2.4 | 1.55 | 3.5 | 0.1 | - |
+| screw head 3.0 high (socket-cap style) | 0.0 | 2.4 | 1.55 | 4.0 | 0.0 | - |
+| tray residual printed 2.3 thick | 0.0 | 2.4 | 1.55 | 3.7 | 0.6 | - |
 
 ### Negative controls (must be rejected)
 
 | case | PCB datum error | nut engagement | tip to relief | screw in post | head below bottom | rejected because |
 |---|---|---|---|---|---|---|
-| V4 lower post 10 mm on the V5 pedestal | 2.0 | 2.4 | 1.4 | 4.0 | 0.6 | post does not reach the PCB datum |
-| flange 4.0 mm thick with the 6 mm stud | 0.0 | 0.4 | 3.8 | 4.0 | 0.6 | stud engagement in the nut below 2.0 mm |
-| V4 bottom recess 1.8 mm in the 5 mm V5 pedestal stack | 0.0 | 2.4 | 1.4 | 2.8 | -0.6 | bottom screw engagement below one diameter; screw head proud of the bottom plane |
-| F/F post with bottom screw only, no captive upper element | 0.0 | 2.4 | 1.4 | 4.0 | 0.6 | upper shell not positively retained |
-| PreenFM style top screws into M/F spacers | 0.0 | 2.4 | 1.4 | 4.0 | 0.6 | needs a top fastener (forbidden) |
+| V4 lower post 10 mm on the V5 pedestal | 2.0 | 2.4 | 1.55 | 4.0 | 0.6 | post top is +2.0 mm off the PCB underside datum |
+| flange 4.0 mm thick with the 6 mm stud | 0.0 | 0.4 | 3.95 | 4.0 | 0.6 | stud engagement in the nut below 2.0 mm |
+| V4 bottom recess 1.8 mm in the 5 mm V5 pedestal stack | 0.0 | 2.4 | 1.55 | 2.8 | -0.6 | bottom screw engagement below one diameter; screw head proud of the bottom plane |
+| F/F post with bottom screw only, no captive upper element | 0.0 | None | None | 4.0 | 0.6 | no upper stud and nut: upper shell not positively retained |
+| PreenFM style top screws into M/F spacers | 0.0 | 2.4 | 1.55 | 4.0 | 0.6 | needs a top fastener (forbidden) |
 
 ## Middle supports
 
@@ -128,6 +141,18 @@ Reference envelopes consist of several separate boxes by design; only the six `p
 | midi | 1.0 | 21 mm DIN plug in the 23 mm shared opening |
 | six eurorack plugs, CV block removed | 1.85 | 9.5 x 30 barrels, ASSUMED_NOT_MEASURED |
 
+### Seed USB plug versus Seed lift
+
+Assumed 12 x 6.5 overmould moved up with the Seed. Seed seating height and the real plug are NOT_MEASURED.
+
+| Seed lift mm | plug to opening mm | overlap mm3 |
+|---|---|---|
+| 0.0 | 0.267 | 0.0 |
+| 1.5 | 1.767 | 0.0 |
+| 3.0 | 0.433 | 0.0 |
+| 3.5 | 0.0 | 1.944 |
+| 4.0 | 0.0 | 16.344 |
+
 ## Pot 1 niche: free radius from the pot axis (mm)
 
 Horizontal distance from the pot 1 axis to the nearest body surface at each height; null = nothing within 45 mm. V4.2 Seed hood top was Z 19.2; V5 is 6.2 mm higher, as required.
@@ -137,13 +162,13 @@ Horizontal distance from the pot 1 axis to the nearest body surface at each heig
 | 10 | 6.06 | 8.4 |
 | 12 | 6.06 | 8.4 |
 | 14 | 6.06 | 8.4 |
-| 16 | 6.06 | 9.88 |
-| 18 | 6.06 | 12.01 |
-| 19 | 6.06 | 13.08 |
-| 20 | 20.0 | 14.14 |
+| 16 | 6.06 | 9.99 |
+| 18 | 6.06 | 12.12 |
+| 19 | 6.06 | 13.18 |
+| 20 | 20.0 | 14.24 |
 | 22 | None | 15.0 |
 | 24 | None | 15.0 |
-| 25.3 | None | 16.0 |
+| 25.3 | None | 16.1 |
 
 ## Fingertip approach around the knobs
 
@@ -151,14 +176,14 @@ knob 14.0 mm (ASSUMED_NOT_MEASURED), fingertip cylinder 14.0 mm placed 0.5 mm of
 
 | pot | free arc from Z14 (deg) | from Z18 | from Z22 | knob to fixed body, Z20..25 (mm) |
 |---|---|---|---|---|
-| 1 | 30 | 30 | 30 | 7.0 |
-| 2 | 70 | 70 | 70 | 8.0 |
-| 3 | 70 | 70 | 70 | 8.0 |
-| 4 | 70 | 70 | 70 | 8.0 |
-| 5 | 70 | 70 | 70 | 8.0 |
-| 6 | 70 | 70 | 70 | 8.0 |
-| 7 | 70 | 70 | 70 | 8.0 |
-| 8 | 50 | 50 | 50 | 4.0 |
+| 1 | 27 | 28 | 30 | 7.0 |
+| 2 | 69 | 69 | 69 | 8.0 |
+| 3 | 69 | 69 | 69 | 8.0 |
+| 4 | 69 | 69 | 69 | 8.0 |
+| 5 | 69 | 69 | 69 | 8.0 |
+| 6 | 69 | 69 | 69 | 8.0 |
+| 7 | 69 | 69 | 69 | 8.0 |
+| 8 | 52 | 52 | 52 | 4.0 |
 
 ## microSD, vents, CV block grip
 
@@ -239,6 +264,8 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | mesh | cv-cover-block: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
 | PASS | mesh | control-cover-block: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
 | PASS | mesh | audio-rear-panel: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
+| PASS | mesh | coupon-fastening-upper: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
+| PASS | mesh | coupon-fastening-lower: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
 
 ### print
 
@@ -250,6 +277,24 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | print | cv-cover-block: fits the X2D bed 256 mm with 8 mm margin per side | 53.6 | <= 240.0 | mm |  |
 | PASS | print | control-cover-block: fits the X2D bed 256 mm with 8 mm margin per side | 203.0 | <= 240.0 | mm |  |
 | PASS | print | audio-rear-panel: fits the X2D bed 256 mm with 8 mm margin per side | 178.4 | <= 240.0 | mm |  |
+| PASS | print | coupon-fastening-upper: fits the X2D bed 256 mm with 8 mm margin per side | 19.0 | <= 240.0 | mm |  |
+| PASS | print | coupon-fastening-lower: fits the X2D bed 256 mm with 8 mm margin per side | 24.8 | <= 240.0 | mm |  |
+| PASS | print | H1: nut well roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H1: nut well roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H1: nut slot roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H1: nut slot roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H2: nut well roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H2: nut well roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H2: nut slot roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H2: nut slot roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H3: nut well roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H3: nut well roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H3: nut slot roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H3: nut slot roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H4: nut well roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H4: nut well roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
+| PASS | print | H4: nut slot roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
+| PASS | print | H4: nut slot roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
 | PASS | print | tray: features thinner than one 0.45 mm line persisting over 3 or more layers (layer-count sum) | 0 | == 0 | layers |  |
 | INFO | print | tray: locations thinner than two lines (0.85 mm), listed for review | 0 |  | clusters |  |
 | PASS | print | carrier: features thinner than one 0.45 mm line persisting over 3 or more layers (layer-count sum) | 0 | == 0 | layers |  |
@@ -311,35 +356,67 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | landmark | H4: one free M3 axis from the outside bottom to the stud relief at the PCB hole centre | True | true True |  |  |
 | PASS | stack | H1: nominal stack closes (post reaches PCB, full nut engaged, screw >= 1 d in the post, head recessed) | True | true True |  |  |
 | PASS | contact | H1: flange lower face sits on the PCB top (intended contact on the plated pad) | 0.0 | == 0.0 | mm |  |
+| PASS | stack | H1: nut well keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H1: nut slot keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H1: nut well is deeper than the entry slot (trap for upside-down assembly; review M1-F) | 0.5 | >= 0.45 | mm |  |
 | PASS | stack | H2: nominal stack closes (post reaches PCB, full nut engaged, screw >= 1 d in the post, head recessed) | True | true True |  |  |
 | PASS | contact | H2: flange lower face sits on the PCB top (intended contact on the plated pad) | 0.0 | == 0.0 | mm |  |
+| PASS | stack | H2: nut well keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H2: nut slot keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H2: nut well is deeper than the entry slot (trap for upside-down assembly; review M1-F) | 0.5 | >= 0.45 | mm |  |
 | PASS | stack | H3: nominal stack closes (post reaches PCB, full nut engaged, screw >= 1 d in the post, head recessed) | True | true True |  |  |
 | PASS | contact | H3: flange lower face sits on the PCB top (intended contact on the plated pad) | 0.0 | == 0.0 | mm |  |
+| PASS | stack | H3: nut well keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H3: nut slot keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H3: nut well is deeper than the entry slot (trap for upside-down assembly; review M1-F) | 0.5 | >= 0.45 | mm |  |
 | PASS | stack | H4: nominal stack closes (post reaches PCB, full nut engaged, screw >= 1 d in the post, head recessed) | True | true True |  |  |
 | PASS | contact | H4: flange lower face sits on the PCB top (intended contact on the plated pad) | 0.0 | == 0.0 | mm |  |
+| PASS | stack | H4: nut well keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H4: nut slot keeps the full width for the nut below Z 4.0 | 5.7 | >= 5.65 | mm |  |
+| PASS | stack | H4: nut well is deeper than the entry slot (trap for upside-down assembly; review M1-F) | 0.5 | >= 0.45 | mm |  |
 | PASS | stack | Tolerance case "nominal" | True | true True |  |  |
 | PASS | stack | Tolerance case "short stud 5.5, thick PCB 1.7, flange printed 1.8" | True | true True |  |  |
 | PASS | stack | Tolerance case "long stud 6.5, thin PCB 1.5, flange printed 1.4, thin nut 2.2" | True | true True |  |  |
 | PASS | stack | Tolerance case "one stock washer 0.5 under the bottom screw head" | True | true True |  |  |
 | PASS | stack | Tolerance case "screw head 3.0 high (socket-cap style)" | True | true True |  |  |
 | PASS | stack | Tolerance case "tray residual printed 2.3 thick" | True | true True |  |  |
-| PASS | negative-control | Negative control: invalid stack "V4 lower post 10 mm on the V5 pedestal" must be rejected | False | must violate: true True |  | post does not reach the PCB datum |
+| PASS | negative-control | Negative control: invalid stack "V4 lower post 10 mm on the V5 pedestal" must be rejected | False | must violate: true True |  | post top is +2.0 mm off the PCB underside datum |
 | PASS | negative-control | Negative control: invalid stack "flange 4.0 mm thick with the 6 mm stud" must be rejected | False | must violate: true True |  | stud engagement in the nut below 2.0 mm |
 | PASS | negative-control | Negative control: invalid stack "V4 bottom recess 1.8 mm in the 5 mm V5 pedestal stack" must be rejected | False | must violate: true True |  | bottom screw engagement below one diameter; screw head proud of the bottom plane |
-| PASS | negative-control | Negative control: invalid stack "F/F post with bottom screw only, no captive upper element" must be rejected | False | must violate: true True |  | upper shell not positively retained |
-| PASS | negative-control | Negative control: invalid stack "PreenFM style top screws into M/F spacers" must be rejected | False | must violate: true True |  | needs a top fastener (forbidden) |
-| PASS | motion | H1: M3 nut slides sideways (+y) into its pocket without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | Negative control: invalid stack "F/F post with bottom screw only, no captive upper element" must be rejected | False | must violate: true True |  | no upper stud and nut: upper shell not positively retained (declared property of the concept, not a geometric test) |
+| PASS | negative-control | Negative control: invalid stack "PreenFM style top screws into M/F spacers" must be rejected | False | must violate: true True |  | needs a top fastener (forbidden) (declared property of the concept, not a geometric test) |
+| PASS | motion | H1: M3 nut slides sideways (+y) into its pocket without interference (shell right side up, nut on the seat) | 0.0 | <= 0.02 | mm3 |  |
+| INFO | assembly | H1: shell right side up, a loose nut can slide back out through its slot (stated, not prevented: assemble upside down) | True |  |  | Review M1-F. The trap below acts only with the shell upside down. |
+| PASS | motion | H1: shell upside down, nut rides along the slot roof to the axis without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | motion | H1: shell upside down, nut rests in the well on the gable (drop 0.50 mm) | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H1: shell upside down, nut in the well cannot slide back into the slot (1, 2, 4 mm must be blocked) | 0.2211 | must violate: <= 0.02 | mm3 |  |
+| PASS | stack | H1: free travel of the trapped nut toward the slot before the step stops it | 0.15 | <= 0.6 | mm |  |
 | PASS | negative-control | H1: pocket blocks nut rotation (nut turned 30 degrees must collide) | 1.7609 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | H1: nut cannot leave upward (pocket roof above the nut) | 19.2348 | must violate: <= 0.02 | mm3 |  |
-| PASS | motion | H2: M3 nut slides sideways (+x) into its pocket without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H1: nut cannot leave upward (pocket roof above the nut) | 1.2319 | must violate: <= 0.02 | mm3 |  |
+| PASS | motion | H2: M3 nut slides sideways (+x) into its pocket without interference (shell right side up, nut on the seat) | 0.0 | <= 0.02 | mm3 |  |
+| INFO | assembly | H2: shell right side up, a loose nut can slide back out through its slot (stated, not prevented: assemble upside down) | True |  |  | Review M1-F. The trap below acts only with the shell upside down. |
+| PASS | motion | H2: shell upside down, nut rides along the slot roof to the axis without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | motion | H2: shell upside down, nut rests in the well on the gable (drop 0.50 mm) | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H2: shell upside down, nut in the well cannot slide back into the slot (1, 2, 4 mm must be blocked) | 0.2211 | must violate: <= 0.02 | mm3 |  |
+| PASS | stack | H2: free travel of the trapped nut toward the slot before the step stops it | 0.15 | <= 0.6 | mm |  |
 | PASS | negative-control | H2: pocket blocks nut rotation (nut turned 30 degrees must collide) | 1.7609 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | H2: nut cannot leave upward (pocket roof above the nut) | 19.2348 | must violate: <= 0.02 | mm3 |  |
-| PASS | motion | H3: M3 nut slides sideways (+y) into its pocket without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H2: nut cannot leave upward (pocket roof above the nut) | 1.2319 | must violate: <= 0.02 | mm3 |  |
+| PASS | motion | H3: M3 nut slides sideways (+y) into its pocket without interference (shell right side up, nut on the seat) | 0.0 | <= 0.02 | mm3 |  |
+| INFO | assembly | H3: shell right side up, a loose nut can slide back out through its slot (stated, not prevented: assemble upside down) | True |  |  | Review M1-F. The trap below acts only with the shell upside down. |
+| PASS | motion | H3: shell upside down, nut rides along the slot roof to the axis without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | motion | H3: shell upside down, nut rests in the well on the gable (drop 0.50 mm) | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H3: shell upside down, nut in the well cannot slide back into the slot (1, 2, 4 mm must be blocked) | 0.2211 | must violate: <= 0.02 | mm3 |  |
+| PASS | stack | H3: free travel of the trapped nut toward the slot before the step stops it | 0.15 | <= 0.6 | mm |  |
 | PASS | negative-control | H3: pocket blocks nut rotation (nut turned 30 degrees must collide) | 1.7609 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | H3: nut cannot leave upward (pocket roof above the nut) | 19.2348 | must violate: <= 0.02 | mm3 |  |
-| PASS | motion | H4: M3 nut slides sideways (-x) into its pocket without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H3: nut cannot leave upward (pocket roof above the nut) | 1.2318 | must violate: <= 0.02 | mm3 |  |
+| PASS | motion | H4: M3 nut slides sideways (-x) into its pocket without interference (shell right side up, nut on the seat) | 0.0 | <= 0.02 | mm3 |  |
+| INFO | assembly | H4: shell right side up, a loose nut can slide back out through its slot (stated, not prevented: assemble upside down) | True |  |  | Review M1-F. The trap below acts only with the shell upside down. |
+| PASS | motion | H4: shell upside down, nut rides along the slot roof to the axis without interference | 0.0 | <= 0.02 | mm3 |  |
+| PASS | motion | H4: shell upside down, nut rests in the well on the gable (drop 0.50 mm) | 0.0 | <= 0.02 | mm3 |  |
+| PASS | negative-control | H4: shell upside down, nut in the well cannot slide back into the slot (1, 2, 4 mm must be blocked) | 0.2211 | must violate: <= 0.02 | mm3 |  |
+| PASS | stack | H4: free travel of the trapped nut toward the slot before the step stops it | 0.15 | <= 0.6 | mm |  |
 | PASS | negative-control | H4: pocket blocks nut rotation (nut turned 30 degrees must collide) | 1.7609 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | H4: nut cannot leave upward (pocket roof above the nut) | 19.2348 | must violate: <= 0.02 | mm3 |  |
+| PASS | negative-control | H4: nut cannot leave upward (pocket roof above the nut) | 1.2319 | must violate: <= 0.02 | mm3 |  |
 | PASS | stack | Metal post hexagon (across corners) stays inside the 7.0 mm plated PCB pad, radial margin | 0.3246 | >= 0.2 | mm | Pad diameter NOMINAL from the Rev4 KiCad footprint; post across-flats 5.5 NOMINAL, not measured |
 | PASS | landmark | V5 shell: top skin closed at the four former auxiliary top-screw axes (no top screws) | 4 | == 4 | count |  |
 
@@ -357,6 +434,18 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | landmark | S2: free M3 axis through pedestal and floor | True | true True |  |  |
 | PASS | clearance | Metal fasteners versus SMD boxes | 2.3696 | >= 1.0 | mm |  |
 | PASS | clearance | Nylon supports versus SMD boxes (underside parts) | 1.795 | >= 1.0 | mm |  |
+
+### coupon
+
+| status | kind | check | value | requirement | unit | note |
+|---|---|---|---|---|---|---|
+| PASS | mesh | Fastening coupon upper: no material that the full carrier does not have | 0.0001 | <= 0.02 | mm3 |  |
+| PASS | mesh | Fastening coupon upper: identical to the full carrier within 7.5 mm of the H3 axis | 0.0001 | <= 0.02 | mm3 |  |
+| PASS | mesh | Fastening coupon upper: share of the box cut that was dropped as loose fragments | 0.0 | <= 0.03 |  |  |
+| PASS | mesh | Fastening coupon lower: no material that the full tray does not have | 0.0002 | <= 0.02 | mm3 |  |
+| PASS | mesh | Fastening coupon lower: identical to the full tray within 7.5 mm of the H3 axis | 0.0 | <= 0.02 | mm3 |  |
+| PASS | mesh | Fastening coupon lower: share of the box cut that was dropped as loose fragments | 0.0 | <= 0.03 |  |  |
+| PASS | motion | Fastening coupons: upper and lower piece do not interfere when stacked as in the case | 0.0 | <= 0.02 | mm3 |  |
 
 ### clearance
 
@@ -412,7 +501,9 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 |---|---|---|---|---|---|---|
 | INFO | intended-interference | Seed lid detent: lid sliding over the 0.3 mm ridge interferes by design (snap, needs the 0.4 mm tab play); volume | 2.3657 |  | mm3 | Only intended elastic interference in the design; fit and feel NOT_MEASURED |
 | PASS | contact | Seed lid closed: no interference with the detent ridge (ridge sits in the groove) | 0.0 | <= 0.02 | mm3 |  |
-| PASS | motion | Seed lid: slide 4.6 mm toward the player, then lift 30 mm (Seed raised 1.5 mm, toggles, knobs present) | 0.011 | <= 0.02 | mm3 |  |
+| INFO | intended-interference | Seed lid, flat path on the full meshes: slide 4.6 mm then lift (collides with the detent ridge; review M4-F) | 2.3657 |  | mm3 | A rigid lid cannot follow this path. The removal motion is the cam path of the next row. |
+| PASS | motion | Seed lid, cam path on the full meshes: rise 0.3 mm over the first 0.5 mm, slide to 4.6 mm, lift 30 mm (Seed raised 1.5 mm, toggles, knobs; 0.05 mm steps) | 0.0 | <= 0.02 | mm3 | Nominal rigid geometry with near-zero clearance at the ridge; flex, wear and feel NOT_MEASURED |
+| PASS | motion | Seed lid with the detent ridge removed: slide 4.6 mm, then lift 30 mm (everything except the detent) | 0.011 | <= 0.02 | mm3 |  |
 | PASS | negative-control | Seed lid retention: straight lift without sliding must be blocked | 19.5388 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Seed lid positive stop: sliding 1 mm past the open position must be blocked | 8.0669 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Seed lid positive stop: sliding 0.6 mm rearward past the closed position must be blocked | 39.6407 | must violate: <= 0.02 | mm3 |  |
@@ -435,12 +526,13 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | negative-control | Control cover seat: 0.5 mm further down must be blocked | 335.1675 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | CV block can be removed while the control cover is installed (must be blocked: cover first) | 498.7801 | must violate: <= 0.02 | mm3 | Removal order: control cover, then CV block or Seed lid. |
 | PASS | motion | Shell closes vertically over populated PCB, raised Seed and rear panel (30 mm approach) | 0.0 | <= 0.02 | mm3 |  |
-| PASS | motion | Tray closes vertically from below over PCB, posts and supports (20 mm approach) | 0.0 | <= 0.02 | mm3 |  |
-| PASS | motion | Rear panel: axial installation over the four jack noses, 12 mm rearward travel, shell absent | 0.0 | <= 0.02 | mm3 |  |
+| PASS | motion | Tray closes vertically from below over PCB, posts and supports (20 mm approach) | 0.0 | <= 0.02 | mm3 | Moving: tray with both nylon supports. Fixed: PCB, parts, shell and the four metal posts with their nuts (bottom screws not yet fitted). |
+| PASS | motion | Rear panel: axial installation over the four jack noses, 12 mm rearward travel, shell absent | 0.0 | <= 0.02 | mm3 | Includes four jack noses as 9.5 mm cylinders (V4 audio_ferrule_diameter, NOMINAL); nuts and washers are fitted afterwards |
+| INFO | deviation | Rear panel: free play toward and away from the player before the shell takes load (review M3-F) | 0.25 |  | mm | Within this play the panel is held only by the four jack noses and their solder joints. Vertical location is by the jacks; the shell stops upward motion only. |
 | PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift rearward (plug extraction) must be blocked by the shell | 108.1349 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift toward the player (plug insertion) must be blocked by the shell | 107.1294 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift +X must be blocked by the shell | 20.9501 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift -X must be blocked by the shell | 20.9503 | must violate: <= 0.02 | mm3 |  |
+| PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift +X must be blocked by the shell | 23.5901 | must violate: <= 0.02 | mm3 |  |
+| PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift -X must be blocked by the shell | 23.5903 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Rear panel capture: 0.6-0.8 mm shift up must be blocked by the shell | 96.9782 | must violate: <= 0.02 | mm3 |  |
 
 ### access
@@ -460,6 +552,8 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | datum | microSD opening upper edge unchanged from V4 | 6.5 | == 6.5 | mm |  |
 | PASS | clearance | microSD opening outer width versus assumed 14 mm fingertip | 6.5 | >= 3.0 | mm | ASSUMED fingertip |
 | PASS | landmark | microSD opening free from the outer wall face to the card edge | 0.0 | <= 0.02 | mm3 |  |
+| INFO | deviation | microSD: rigid 14 mm fingertip pushed straight in along X at Y 94, Z 2.0 (X -8..0) clips the opening by | 117.2354 |  | mm3 | Review M6-F. The 17.3 mm throat and the 9.0 mm height do not admit a rigid 14 mm cylinder; nail and soft fingertip access NOT_MEASURED (deviation D4). |
+| INFO | deviation | Seed USB: smallest sampled Seed lift at which the assumed plug hits the upper edge of the opening (0, 1.5, 3, 3.5, 4 mm) | 3.5 |  | mm | Review M6-F. See tables.seed_usb_plug_versus_seed_lift |
 | PASS | landmark | Seed USB opening: 18.0 wide, Z 6.8..17.0, free through the wall | 0.0 | <= 0.02 | mm3 |  |
 | PASS | landmark | J7 opening unchanged: 16.0 wide, Z -2.5..6.0, free through the wall | 0.0 | <= 0.02 | mm3 |  |
 | PASS | landmark | J7 opening not enlarged (wall solid 0.3 mm outside each edge) | True | true True |  |  |
@@ -468,7 +562,7 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 
 | status | kind | check | value | requirement | unit | note |
 |---|---|---|---|---|---|---|
-| INFO | ergonomics | Pot 1: fingertip arc from Z 22 (degrees) versus the worst other pot (reported, not a requirement) | 30 |  | deg | worst other pot: 50 deg; rigid 14 mm cylinder 0.5 mm off an assumed 14 mm knob; see tables.knob_finger_access |
+| INFO | ergonomics | Pot 1: fingertip arc from Z 22 (degrees) versus the worst other pot (reported, not a requirement) | 30 |  | deg | worst other pot: 52 deg; rigid 14 mm cylinder 0.5 mm off an assumed 14 mm knob; see tables.knob_finger_access |
 | PASS | motion | Pot 1: assumed knob can be pushed on and pulled off vertically (14 mm column above the deck, lid fitted) | 0.0 | <= 0.02 | mm3 |  |
 | INFO | ergonomics | Pot 1: largest knob diameter that still clears the niche cylinder by 0.3 mm | 16.2 |  | mm |  |
 | PASS | clearance | Pot 8: assumed knob, upper part from Z 20, to the MIDI band wall | 4.3235 | >= 4.0 | mm |  |
