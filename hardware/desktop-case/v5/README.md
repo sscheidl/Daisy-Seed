@@ -12,8 +12,9 @@ everything else is NOT_MEASURED. Not a release and not a validated print job.**
 | [DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md](DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) | the engineering brief |
 | [CODEX_REVIEW_REQUEST.md](CODEX_REVIEW_REQUEST.md) | request for the first independent review (5.0-proto1) |
 | [CODEX_REVIEW.md](CODEX_REVIEW.md) | the independent review of 5.0-proto1 |
-| [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) | what proto2 changed in response, the coupon result, proto3, proto4, and what stays open |
-| [CODEX_REVIEW_REQUEST_PROTO4.md](CODEX_REVIEW_REQUEST_PROTO4.md) | request for a second independent review (5.0-proto4); not yet carried out |
+| [REVIEW_RESPONSE.md](REVIEW_RESPONSE.md) | what proto2 changed in response, the coupon result, proto3, proto4, the response to the second review, and what stays open |
+| [CODEX_REVIEW_REQUEST_PROTO4.md](CODEX_REVIEW_REQUEST_PROTO4.md) | request for the second independent review (5.0-proto4) |
+| [CODEX_REVIEW_PROTO4.md](CODEX_REVIEW_PROTO4.md) | the second independent review, with print advice per part |
 
 Six print parts are in `print/`: `tray`, `carrier`, `seed-slide-cover`, `cv-cover-block`,
 `control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. `coupon/` holds a

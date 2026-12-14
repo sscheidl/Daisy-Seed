@@ -3,7 +3,8 @@
 Review: [CODEX_REVIEW.md](CODEX_REVIEW.md), of 5.0-proto1 (geometry commit `af6b2ad`). This file says
 what proto2 changed, what was only re-stated, and what stays open. **Print release is on hold** by
 owner decision of 2026-12-14. Everything below is a digital result on nominal geometry; hardware is
-NOT_MEASURED and nothing was printed.
+NOT_MEASURED and nothing was printed (state of proto2; the coupon and the second review follow in
+the addenda at the end).
 
 Status words: **CHANGED** = geometry or check changed and re-verified digitally; **RESTATED** = the
 claim in the documents was corrected, geometry unchanged; **OPEN** = not resolved, needs the owner, a
@@ -74,7 +75,8 @@ taken place.
 The 0.4 mm relief between each corner block and the PCB, around the contact pad, is printed as a
 bridge two layers above the bed (about 66…77 mm² per corner). The slicer flags it on the upper
 coupon. If it sags fully, the block touches the PCB beside the plated pad. This was already so in
-proto1. The coupon shows it; no change was made.
+proto1. The slicer warning on the coupon shows the bridge; no change was made. (The printed coupon
+was later reported clean; sag was not measured.)
 
 ## Addendum 2026-12-14: fastening coupon printed
 
@@ -93,7 +95,7 @@ five print STLs and both coupon STLs are byte-identical to proto2.
 | Finding | Status | Proto3 |
 |---|---|---|
 | **M6-F** J7 lost its V4 restraint pads (D15) | **CHANGED** | Top pad, two rear stops and two side stops restored from the V4 parameters. The validator compares them with the archived V4.2 carrier below Z 6.55: symmetric difference 0.0 mm³, 0.5 mm to the nominal connector shell and tab keep-out. They hang from a new block on the left wall above the J7 window, from the V4 deck underside (Z 6.6) up into the shoulder roof. A first version with a thin shelf left a roof region above it without support in the slicer; the full-height block slices without warning. The block underside and the pads need support in the print pose; real fit is NOT_MEASURED. |
-| **M3-F** Rear panel: play, no lower stop (D14) | **RESTATED**, OPEN | A lower stop was examined and is not possible: the panel stands over the PCB, the shell comes down over it from above, the tray is below the board. The 0.25 mm gap is kept until a fit test (reasoning in V5.md §6). |
+| **M3-F** Rear panel: play, no lower stop (D14) | **RESTATED**, OPEN | A fixed lower stop was examined and does not fit the assembly sequence (wording corrected after the second review): the panel stands over the PCB, the shell comes down over it from above, the tray is below the board. The 0.25 mm gap is kept until a fit test (reasoning in V5.md §6). |
 
 Proto3 was not reviewed independently and is superseded by proto4.
 
@@ -106,4 +108,22 @@ to the proto2 shell; the other five print STLs and both coupon STLs are unchange
 |---|---|---|
 | **M6-F** J7 lost its V4 restraint pads (D15) | **RESTATED**, OWNER_DECISION | No pads and no block. Reasons given to the owner: with the V4 0.5 mm gap the pads touch the connector only after it has already moved, so they do not protect its solder joints; their benefit in V4 was never measured; the block needs support material right at the J7 window. Whether J7 moves on plug insertion is NOT_MEASURED and is to be checked on the assembled unit. The proto3 guide stays available in commit `8eca80f`. |
 
-Proto4 has not been reviewed independently.
+The second independent review followed the same day; see the next addendum.
+
+## Addendum 2026-12-14: response to the second review (proto4)
+
+Review: [CODEX_REVIEW_PROTO4.md](CODEX_REVIEW_PROTO4.md), geometry `a9770a3`. No geometry was
+changed in response. The reviewer rebuilt all eight STLs byte for byte and found no support in any
+nut well, slot or bore in fresh slices of the upper shell.
+
+| Review point | Status | Response |
+|---|---|---|
+| BLOCKER for tray and upper shell: screw engagement and non-destructive release undemonstrated | **OPEN** (D13, §9 item 1) | Accepted for the engagement: 5.5 turns (about 2.75 mm) against about 4 mm protrusion leaves about 1.25 mm unexplained; V5.md §3 now says so instead of explaining it away. The screw is to be measured alone in the post. The release test on a multi-axis assembly cannot be done without printing the two parts; whether that risk is taken for a prototype is the owner's decision. |
+| MAJOR: the nut-pocket support test admitted false zeros | **CHANGED** by the reviewer in `2b47873` | The midpoint test could miss a support path crossing a cavity. The reviewer replaced it by clipping each segment with its bead width and added `test_slicer_check_v5.py` (6 tests, passing). That commit went beyond the review-only assignment; the change is kept because it is correct. `slicer-check.json` and `SLICER.md` were regenerated with it. |
+| MAJOR: "a lower stop is not possible" was too absolute | **RESTATED** | V5.md §6 and D14 now say that a fixed stop does not fit the present assembly sequence and that a post-installed part is possible but not designed. The 0.25 mm gap stays for the first fit, as the review also advises. |
+| J7 (D15): "the pads do not protect" was too strong; J7 is surface-mounted with four shell tabs | **RESTATED**, OPEN | D15 corrected. The removal stays an owner decision and, per the review, does not block a fit print. Connector movement on plug insertion is to be checked on the board and on the assembled unit. |
+| MINOR: 3.9 mm intrusion with a 1.5 mm PCB is wrong | **RESTATED** | §9 corrected: intrusion stays 4.0 mm, the nominal seam becomes 0.2 mm. |
+| MINOR: seam reading | **RESTATED** | §3 no longer calls 0.5 mm "within uncertainty"; it is about 0.3 mm above the prediction for a 1.5 mm stand-in and is to be re-checked. |
+| MINOR: bridge sag, "nothing measured" and "nothing printed" statements | **RESTATED** | Corrected in V5.md §1, §8, §9 and at the top of this file. |
+| MINOR: validator controls with limited coverage (escape paths, V4.2 top-hole negative, Seed USB strips) and numerical differences of 0.02 mm | **OPEN**, not changed | Agreed as limits of the validator; the labels were not reworked and no control was rewritten. |
+| Print advice | owner decision | Lid, rear panel and CV block: print. Tray and upper shell: after the joint checks. Control cover: not yet. Copied into V5.md §9. |

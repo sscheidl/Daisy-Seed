@@ -1,6 +1,6 @@
 # Daisy Desktop V5 — slicer check
 
-Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-14T19:12:27Z by `slicer_check_v5.py`
+Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-14T21:50:34Z by `slicer_check_v5.py`
 
 **Digital result only.** Bambu Studio CLI slicing of the actual V5 STLs and G-code inspection. No part was printed; no G-code is stored or released as a print job. Slicing assumption for a dimensional trial only. Final polymer and profile are an owner decision.
 
@@ -13,8 +13,8 @@ Extra runs: tray arachne `no-support` with `enable_support=0`.
 | tray | as-installed | classic | default | 1.82 | 87.03 | 83 | 16.6 | 16.5 | 2246.4 | 57013.5 | 161.7 | 300.7 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | default | 1.88 | 86.49 | 83 | 16.6 | 16.5 | 2246.4 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | no-support | 1.86 | 86.27 | 83 | 16.6 | 16.5 | 0 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
-| carrier | as-installed | classic | default | 6.76 | 134.26 | 127 | 25.4 | 16.5 | 496444.3 | 100443.3 | 5403.4 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
-| carrier | as-installed | arachne | default | 6.73 | 133.9 | 127 | 25.4 | 16.5 | 496444.3 | 100868.5 | 5354.0 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
+| carrier | as-installed | classic | default | 6.76 | 134.23 | 127 | 25.4 | 16.5 | 496166.5 | 100443.3 | 5403.4 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
+| carrier | as-installed | arachne | default | 6.73 | 133.87 | 127 | 25.4 | 16.5 | 496115.4 | 100894.3 | 5354.0 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
 | seed-slide-cover | top-down | classic | default | 0.14 | 2.56 | 53 | 10.6 | 88.1 | 0 | 944.0 | 0 | 302.8 | 0.219501 (Gap infill, Z 0.2) | - |
 | seed-slide-cover | top-down | arachne | default | 0.14 | 2.55 | 53 | 10.6 | 88.1 | 0 | 995.4 | 0 | 1.9 | 0.349536 (Gap infill, Z 1.6) | - |
 | cv-cover-block | top-down | classic | default | 0.30 | 12.51 | 82 | 16.4 | 91.2 | 0 | 5577.3 | 0 | 180.5 | 0.15516 (Gap infill, Z 3.8) | - |
@@ -32,22 +32,22 @@ The warning on `coupon-fastening-upper` concerns the 0.4 mm relief between the c
 
 ## Support inside the captive-nut pockets
 
-Review finding B1: proto1 received tree support in all four nut pockets and entry slots. This table sums the support extrusion whose path midpoint lies inside a nut well, its entry slot (up to the gable flat) or the screw hole below it, per mount axis. The G-code is registered to the STL by the bounding-box centres; the regions are grown by 0.3 mm except at the open slot mouth, which borders the intentionally supported deck underside. The script fails if the total is not zero.
+Review finding B1: proto1 received tree support in all four nut pockets and entry slots. For each axis this table sums the clipped length of supports and support interfaces that reach the well, slot or screw bore. It uses each line width and the widest section within its G-code layer. The slot ends at the physical block face, where the intentional deck support begins. The G-code is registered to the centered STL by the XY bounding boxes. The script checks the unrounded total against a 1e-06 mm numerical tolerance.
 
 | part | walls | variant | axis | support in pocket and slot (mm) | support in screw hole (mm) | print Z of that support |
 |---|---|---|---|---|---|---|
-| carrier | classic | default | H1 | 0.0 | 0.0 | - |
-| carrier | classic | default | H2 | 0.0 | 0.0 | - |
-| carrier | classic | default | H3 | 0.0 | 0.0 | - |
-| carrier | classic | default | H4 | 0.0 | 0.0 | - |
-| carrier | arachne | default | H1 | 0.0 | 0.0 | - |
-| carrier | arachne | default | H2 | 0.0 | 0.0 | - |
-| carrier | arachne | default | H3 | 0.0 | 0.0 | - |
-| carrier | arachne | default | H4 | 0.0 | 0.0 | - |
-| coupon-fastening-upper | classic | default | H3 | 0.0 | 0.0 | - |
-| coupon-fastening-upper | arachne | default | H3 | 0.0 | 0.0 | - |
+| carrier | classic | default | H1 | 0 | 0 | - |
+| carrier | classic | default | H2 | 0 | 0 | - |
+| carrier | classic | default | H3 | 0 | 0 | - |
+| carrier | classic | default | H4 | 0 | 0 | - |
+| carrier | arachne | default | H1 | 0 | 0 | - |
+| carrier | arachne | default | H2 | 0 | 0 | - |
+| carrier | arachne | default | H3 | 0 | 0 | - |
+| carrier | arachne | default | H4 | 0 | 0 | - |
+| coupon-fastening-upper | classic | default | H3 | 0 | 0 | - |
+| coupon-fastening-upper | arachne | default | H3 | 0 | 0 | - |
 
-Total: **0.0 mm**. Digital slicer result for this profile only; surface quality of the 45 degree gable and the cleanliness of the printed pocket are NOT_MEASURED and are what the fastening coupon is for.
+Total: **0 mm**. Digital slicer result for this profile only; surface quality of the 45 degree gable and the cleanliness of the printed pocket are NOT_MEASURED and are what the fastening coupon is for.
 
 Lengths are summed G-code extrusion path lengths per feature type; the slicer labels solid layers over sparse infill as Bridge as well, so that column is not only free-air bridging. Time and filament are the slicer estimates including supports. Support length 0 means the slicer generated no support for that part in that pose. The bed margin is the smallest distance of model extrusion to the edge of the area both nozzles reach, as placed by the slicer; skirt, brim and purge structures are not included.
 

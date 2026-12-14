@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-14T19:12:27.690156+00:00",
+ "generated_at_utc": "2026-12-14T21:50:34.805894+00:00",
  "hardware": "NOT_MEASURED",
  "meaning": "Bambu Studio CLI slicing of the actual V5 STLs and G-code inspection. No part was printed; no G-code is stored or released as a print job.",
  "bambu_studio": "02.09.02.65",
@@ -178,7 +178,7 @@
    "variant": "default",
    "print_pose": "as-installed",
    "stl_sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
-   "estimated_time_s": 6779,
+   "estimated_time_s": 6778,
    "filament_g": 86.49,
    "warning": "",
    "nut_pocket_support": null,
@@ -221,7 +221,7 @@
    "variant": "no-support",
    "print_pose": "as-installed",
    "stl_sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
-   "estimated_time_s": 6684,
+   "estimated_time_s": 6685,
    "filament_g": 86.27,
    "warning": "",
    "nut_pocket_support": null,
@@ -262,8 +262,8 @@
    "variant": "default",
    "print_pose": "as-installed",
    "stl_sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
-   "estimated_time_s": 24327,
-   "filament_g": 134.26,
+   "estimated_time_s": 24321,
+   "filament_g": 134.23,
    "warning": "",
    "nut_pocket_support": {
     "H1": {
@@ -306,11 +306,11 @@
     "Outer wall": 168234.9,
     "Overhang wall": 5403.4,
     "Sparse infill": 84087.0,
-    "Support": 437108.2,
-    "Support interface": 59336.0,
+    "Support": 436811.1,
+    "Support interface": 59355.4,
     "Top surface": 58552.1
    },
-   "support_extrusion_mm": 496444.3,
+   "support_extrusion_mm": 496166.5,
    "bridge_extrusion_mm": 100443.3,
    "overhang_wall_mm": 5403.4,
    "narrowest_model_extrusion": {
@@ -326,8 +326,8 @@
    "variant": "default",
    "print_pose": "as-installed",
    "stl_sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
-   "estimated_time_s": 24234,
-   "filament_g": 133.9,
+   "estimated_time_s": 24217,
+   "filament_g": 133.87,
    "warning": "",
    "nut_pocket_support": {
     "H1": {
@@ -362,20 +362,20 @@
    "bed_margin_mm": 16.5,
    "feature_length_mm": {
     "Bottom surface": 685.3,
-    "Bridge": 100868.5,
-    "Floating vertical shell": 7785.4,
+    "Bridge": 100894.3,
+    "Floating vertical shell": 7757.7,
     "Gap infill": 62.0,
     "Inner wall": 161676.5,
     "Internal solid infill": 279731.9,
     "Outer wall": 167778.7,
     "Overhang wall": 5354.0,
     "Sparse infill": 86490.0,
-    "Support": 437108.2,
-    "Support interface": 59336.0,
+    "Support": 436744.1,
+    "Support interface": 59371.4,
     "Top surface": 57533.0
    },
-   "support_extrusion_mm": 496444.3,
-   "bridge_extrusion_mm": 100868.5,
+   "support_extrusion_mm": 496115.4,
+   "bridge_extrusion_mm": 100894.3,
    "overhang_wall_mm": 5354.0,
    "narrowest_model_extrusion": {
     "width_mm": 0.104023,
@@ -634,7 +634,7 @@
    "variant": "default",
    "print_pose": "rear-face-down",
    "stl_sha256": "ac14b86ea78579658dd813cd59131454562ee81f575925481d692acde528b647",
-   "estimated_time_s": 672,
+   "estimated_time_s": 679,
    "filament_g": 6.05,
    "warning": "",
    "nut_pocket_support": null,
@@ -890,7 +890,7 @@
   }
  ],
  "preview": "images/v5-slicer-layers.png",
- "script_sha256": "dc36c7adc638fe3036551e41d5525db8118732318fb7f7869f11c4b8d1e6e968",
+ "script_sha256": "a40b2f1b3477fd07803dbb1b4270be432ba3d61b5d560e9f2410454d88cc20fe",
  "manifest_sha256": "77ad2b9489c2afa78625956ee2925d36787bb6c7a5f58db63b5c20b1990892cf",
  "nut_pocket_support_total_mm": 0.0
 }
