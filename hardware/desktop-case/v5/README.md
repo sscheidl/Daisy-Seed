@@ -1,8 +1,9 @@
 # Daisy Desktop V5 "Monolith"
 
-**5.0-proto4 — parametric prototype under review. PRINT RELEASE ON HOLD for tray, upper shell and
-control cover (owner decision, 2026-12-14). Seed lid, rear panel and CV block are released as fit
-trials (owner decision, 2026-12-14); no result reported yet. Only the fastening coupon has been
+**5.0-proto4 — parametric prototype under review. Seed lid, rear panel and CV block (owner decision,
+2026-12-14) and tray and upper shell (owner decision, 2026-12-15, with the open joint checks
+accepted as a risk) are released as fit trials; no result reported yet. PRINT RELEASE ON HOLD for
+the control cover. Only the fastening coupon has been
 printed and assembled so far, and everything else is NOT_MEASURED. Not a release and not a validated print job.**
 
 | Read | For |
