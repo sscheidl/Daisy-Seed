@@ -9,6 +9,7 @@ tested. Not a release and not a validated print job.**
 | [VALIDATION.md](VALIDATION.md) | every check on the exported meshes, clearance tables, negative controls |
 | [SLICER.md](SLICER.md) | Bambu Studio X2D slicing results |
 | [DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md](DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) | the engineering brief |
+| [CODEX_REVIEW_REQUEST.md](CODEX_REVIEW_REQUEST.md) | request for an independent review of this prototype |
 
 Six print parts are in `print/`: `tray`, `carrier`, `seed-slide-cover`, `cv-cover-block`,
 `control-cover-block` (optional, raised, conditional) and `audio-rear-panel`. The meshes in
