@@ -1,0 +1,193 @@
+{
+  "hardware": "NOT_MEASURED",
+  "bambu_studio": "02.09.02.65",
+  "machine": "Bambu Lab X2D 0.4 nozzle",
+  "process": "0.20mm Standard @BBL X2D",
+  "filament": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
+  "frame": {
+    "sha256": "9d07a47e0b83f24a63623c0b5883b14c723cafdefd776580fc17affe14ff55c5",
+    "estimated_time_s": 8036,
+    "material_g": [
+      56.62,
+      1.66
+    ],
+    "warning": "",
+    "nut_pocket_support": {
+      "rear": {
+        "pocket_and_slot_mm": 0.0,
+        "screw_hole_mm": 0.0,
+        "print_z_mm": null
+      },
+      "front_35": {
+        "pocket_and_slot_mm": 0.0,
+        "screw_hole_mm": 0.0,
+        "print_z_mm": null
+      },
+      "front_160": {
+        "pocket_and_slot_mm": 0.0,
+        "screw_hole_mm": 0.0,
+        "print_z_mm": null
+      }
+    },
+    "layers": 143,
+    "print_height_mm": 28.6,
+    "model_xy_on_bed_mm": [
+      37.0,
+      52.7,
+      239.5,
+      181.1
+    ],
+    "bed_margin_mm": 16.5,
+    "feature_length_mm": {
+      "Bottom surface": 228.8,
+      "Bridge": 3420.9,
+      "Floating vertical shell": 7942.3,
+      "Gap infill": 39.8,
+      "Inner wall": 189739.2,
+      "Internal solid infill": 18534.8,
+      "Outer wall": 197331.6,
+      "Overhang wall": 1421.1,
+      "Sparse infill": 76750.7,
+      "Support": 23346.4,
+      "Support interface": 2304.6,
+      "Top surface": 6236.8
+    },
+    "support_extrusion_mm": 25651.0,
+    "bridge_extrusion_mm": 3420.9,
+    "overhang_wall_mm": 1421.1,
+    "narrowest_model_extrusion": {
+      "width_mm": 0.196387,
+      "feature": "Gap infill",
+      "print_z_mm": 28.6
+    },
+    "model_extrusion_narrower_than_0_30_mm": 32.7,
+    "insert_layers": {
+      "pocket_floor_z_mm": [
+        25.6,
+        25.6,
+        25.6,
+        25.6
+      ],
+      "landing_z_mm": [
+        28.0,
+        28.0,
+        28.0,
+        28.0
+      ],
+      "perimeter_z_mm": [
+        28.6,
+        28.6,
+        28.6,
+        28.6
+      ],
+      "measured_toolpath_depth_mm": 2.4
+    }
+  },
+  "lid": {
+    "sha256": "a86833897061e0949d119ec721e2426cd97b9d6b3327a7c7707acff3cca3e693",
+    "estimated_time_s": 4958,
+    "material_g": [
+      55.13,
+      1.41
+    ],
+    "warning": "",
+    "nut_pocket_support": null,
+    "layers": 22,
+    "print_height_mm": 4.4,
+    "model_xy_on_bed_mm": [
+      37.0,
+      52.9,
+      239.5,
+      181.1
+    ],
+    "bed_margin_mm": 16.5,
+    "feature_length_mm": {
+      "Bottom surface": 50005.5,
+      "Bridge": 52848.2,
+      "Floating vertical shell": 918.7,
+      "Gap infill": 41.1,
+      "Inner wall": 15941.1,
+      "Internal solid infill": 315289.0,
+      "Outer wall": 16734.9,
+      "Sparse infill": 35848.6,
+      "Top surface": 64926.8
+    },
+    "support_extrusion_mm": 0,
+    "bridge_extrusion_mm": 52848.2,
+    "overhang_wall_mm": 0,
+    "narrowest_model_extrusion": {
+      "width_mm": 0.0995555,
+      "feature": "Gap infill",
+      "print_z_mm": 2.4
+    },
+    "model_extrusion_narrower_than_0_30_mm": 41.9,
+    "grille_rail_support": {
+      "open_channel_support_mm": 0.0,
+      "guide_support_mm": 0.0,
+      "open_channel_support_interface_mm": 0.0
+    },
+    "logo_components_on_first_layer": 15,
+    "insert_layers": {
+      "pocket_floor_z_mm": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "landing_z_mm": [
+        3.4,
+        3.4,
+        3.4,
+        3.4
+      ],
+      "perimeter_z_mm": [
+        2.4,
+        2.4,
+        2.4,
+        2.4
+      ],
+      "measured_toolpath_depth_mm": 2.2
+    }
+  },
+  "base": {
+    "sha256": "f967f18365a71fed0763822ba81537f77fba270a13592a3dd21f74ab7d400c2a",
+    "estimated_time_s": 7160,
+    "material_g": [
+      87.01
+    ],
+    "warning": "",
+    "nut_pocket_support": null,
+    "layers": 83,
+    "print_height_mm": 16.6,
+    "model_xy_on_bed_mm": [
+      37.0,
+      63.9,
+      239.5,
+      192.1
+    ],
+    "bed_margin_mm": 16.5,
+    "feature_length_mm": {
+      "Bottom surface": 54439.9,
+      "Bridge": 57898.7,
+      "Floating vertical shell": 8927.1,
+      "Gap infill": 95.0,
+      "Inner wall": 110294.9,
+      "Internal solid infill": 335210.9,
+      "Outer wall": 113925.9,
+      "Overhang wall": 242.0,
+      "Sparse infill": 115465.2,
+      "Top surface": 67910.0
+    },
+    "support_extrusion_mm": 0,
+    "bridge_extrusion_mm": 57898.7,
+    "overhang_wall_mm": 242.0,
+    "narrowest_model_extrusion": {
+      "width_mm": 0.0894568,
+      "feature": "Gap infill",
+      "print_z_mm": 3.0
+    },
+    "model_extrusion_narrower_than_0_30_mm": 87.2
+  },
+  "nominal_gap_from_toolpath_layers_mm": 0.4,
+  "perimeter_clearance_from_toolpath_layers_mm": 0.4
+}

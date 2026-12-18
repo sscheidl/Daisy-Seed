@@ -1,0 +1,65 @@
+{
+  "assembly_mm3": {
+    "upper_vertical_mount": 1e-06,
+    "nominal_upper_to_tray": 0.0,
+    "grille_insertion": 0.0
+  },
+  "grille_blocked_motion_mm3": [
+    18.91689,
+    34.29485,
+    18.05996
+  ],
+  "upper_screw_axes": "PASS",
+  "rear_screw": {
+    "screw": "M3x6, no washer",
+    "under_head_stack_mm": 3.2,
+    "full_nut_height_mm": 2.4,
+    "nominal_protrusion_mm": 0.4,
+    "overlap_at_2mm_open_mm": 0.8,
+    "driver_reach_from_base_mm": 10.4,
+    "max_path_interference_mm3": 0.0,
+    "nut_insertion_interference_mm3": 0.0,
+    "nut_clamping_motion_interference_mm3": 0.0,
+    "nut_trap_and_anti_rotation": "PASS"
+  },
+  "plug_clearance_mm": {
+    "audio": 0.999,
+    "midi": 1.0,
+    "headphone": 0.5,
+    "usb_j7": 0.93,
+    "usb_seed": 0.268
+  },
+  "knob_roof_clearance_mm": 1.0,
+  "grille_free_area_mm2": 342.558,
+  "roof_bed_contact_mm2": 24909.725,
+  "grille_rail_play_per_side_mm": 0.25,
+  "hardware": "NOT_MEASURED",
+  "project_sha256": "b4bb685b5e2dee393d4b86d8f937fdfa71ccc2915e10b31da5483fbdb9d1c53e",
+  "grille_sha256": "ecf6894d074e76bba3b0fb372b319f8eb7731e1a47f0aa82c0f7361a0909a8e9",
+  "print_from_source": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      1.0,
+      -1.2246467991473532e-16,
+      8.8
+    ],
+    [
+      0.0,
+      -1.2246467991473532e-16,
+      -1.0,
+      31.4
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

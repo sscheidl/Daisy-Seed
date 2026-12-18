@@ -1,0 +1,103 @@
+{
+  "hardware": "NOT_MEASURED",
+  "status": "DIGITALLY_VERIFIED",
+  "manifest_sha256": "98696c9042b2279814d30e6f98924cdcd5a8d0d0570890f547abb154f4a0f60a",
+  "mesh_and_original_geometry": "PASS",
+  "clearance_mm": {
+    "PCB": 0.35,
+    "rear_panel": 1.466,
+    "jack_bodies_and_noses": 10.246,
+    "nylon_supports": 89.7928
+  },
+  "landing_area_mm2": 72.149,
+  "motion_interference_mm3": {
+    "lower_shell_seated_interference_mm3": 0.0,
+    "shell_straight_down_mm3": 0.0,
+    "tray_straight_up_to_contact_mm3": 1e-06,
+    "lower_shell_nylon_support_interference_mm3": 0.0,
+    "local_closure_thin_PCB_mm3": 0.0,
+    "rear_panel_rearward_play_interference_mm3": 0.0
+  },
+  "fastener": {
+    "screw": "M3x6, no washer",
+    "under_head_stack_mm": 3.2,
+    "full_nut_height_mm": 2.4,
+    "nominal_protrusion_mm": 0.4,
+    "overlap_at_2mm_open_mm": 0.8,
+    "driver_reach_from_base_mm": 10.4,
+    "max_path_interference_mm3": 0.0,
+    "nut_insertion_interference_mm3": 0.0,
+    "nut_clamping_motion_interference_mm3": 0.0,
+    "nut_trap_and_anti_rotation": "PASS"
+  },
+  "wall_gauges": {
+    "tray rear access wall": "PASS",
+    "tray inside access wall": "PASS",
+    "tray head-seat web": "PASS",
+    "shell exterior nut wall": "PASS",
+    "shell slot cheek": "PASS",
+    "shell pocket roof": "PASS"
+  },
+  "combined_cover_original": {
+    "status": "DIGITALLY_VERIFIED / PHYSICAL FIT NOT_MEASURED",
+    "mm3_contact_tolerance": 0.02,
+    "obstacles": {
+      "carrier": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 3.4e-05
+      },
+      "seed-slide-cover": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "audio-rear-panel": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "cv_jacks": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "pots": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "keys": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "toggles": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "knobs": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "audio plug barrels": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      }
+    },
+    "blocked_shifts_mm3": {
+      "right": 241.09826,
+      "left": 241.103859,
+      "front": 35.322339,
+      "rear": 35.928372,
+      "past_depth_stop": 261.053386
+    },
+    "cv_guide_region_volume_difference_mm3": 0.0,
+    "front_locator_region_volume_difference_mm3": 0.0,
+    "bed_contact_mm2": {
+      "total": 15590.772,
+      "flower": 1162.772
+    },
+    "wordmark_width_mm": 58.376,
+    "stl_size_mm": [
+      203.0,
+      128.6,
+      22.4
+    ]
+  },
+  "shell_addition_in_combined_cover_vertical_path_volume_mm3": 0.0
+}

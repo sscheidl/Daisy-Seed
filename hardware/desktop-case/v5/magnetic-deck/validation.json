@@ -1,0 +1,203 @@
+{
+  "clearance_mm3": {
+    "frame_onto_populated_base": 2e-06,
+    "lid_onto_fixed_frame": 0.0,
+    "clamped_frame": 1.8e-05,
+    "clamped_lid": 0.0,
+    "side_entry_grille": 0.0
+  },
+  "frame_to_base_fasteners": {
+    "rear": {
+      "screw": "M3x6, no washer",
+      "under_head_stack_mm": 3.2,
+      "full_nut_height_mm": 2.4,
+      "nominal_protrusion_mm": 0.4,
+      "overlap_at_2mm_open_mm": 0.8,
+      "driver_reach_from_base_mm": 10.4,
+      "max_path_interference_mm3": 0.0,
+      "nut_insertion_interference_mm3": 0.0,
+      "nut_clamping_motion_interference_mm3": 0.0,
+      "nut_trap_and_anti_rotation": "PASS"
+    },
+    "front_35": {
+      "screw": "M3x6, no washer",
+      "under_head_stack_mm": 3.2,
+      "full_nut_height_mm": 2.4,
+      "nominal_protrusion_mm": 0.4,
+      "overlap_at_2mm_open_mm": 0.8,
+      "driver_reach_from_base_mm": 10.4,
+      "max_path_interference_mm3": 0.0,
+      "nut_insertion_interference_mm3": 0.0,
+      "nut_clamping_motion_interference_mm3": 0.0,
+      "nut_trap_and_anti_rotation": "PASS"
+    },
+    "front_160": {
+      "screw": "M3x6, no washer",
+      "under_head_stack_mm": 3.2,
+      "full_nut_height_mm": 2.4,
+      "nominal_protrusion_mm": 0.4,
+      "overlap_at_2mm_open_mm": 0.8,
+      "driver_reach_from_base_mm": 10.4,
+      "max_path_interference_mm3": 0.0,
+      "nut_insertion_interference_mm3": 0.0,
+      "nut_clamping_motion_interference_mm3": 0.0,
+      "nut_trap_and_anti_rotation": "PASS"
+    }
+  },
+  "pcb": {
+    "pcb_axis_count": 4,
+    "pcb_free_stud_mm": 4.4,
+    "pcb_fasteners_to_frame_mm": 1.55,
+    "pcb_vertical_insertion_mm3": 6.6e-05,
+    "lower_screws": [
+      {
+        "xy_mm": [
+          5.0,
+          5.0
+        ],
+        "intrusion_mm": 4.0,
+        "head_below_base_mm": 0.6,
+        "trial_female_depth_with_reserve_mm": 4.5
+      },
+      {
+        "xy_mm": [
+          5.0,
+          106.0
+        ],
+        "intrusion_mm": 4.0,
+        "head_below_base_mm": 0.6,
+        "trial_female_depth_with_reserve_mm": 4.5
+      },
+      {
+        "xy_mm": [
+          192.0,
+          5.0
+        ],
+        "intrusion_mm": 4.0,
+        "head_below_base_mm": 0.6,
+        "trial_female_depth_with_reserve_mm": 4.5
+      },
+      {
+        "xy_mm": [
+          192.0,
+          106.0
+        ],
+        "intrusion_mm": 4.0,
+        "head_below_base_mm": 0.6,
+        "trial_female_depth_with_reserve_mm": 4.5
+      }
+    ],
+    "post_female_depth": "NOT_MEASURED"
+  },
+  "lid_datum": {
+    "landing_z_mm": 28.0,
+    "perimeter_clearance_mm": 0.4,
+    "contact_area_per_pad_mm2": [
+      65.595,
+      65.595,
+      65.595,
+      65.595
+    ],
+    "outside_landing_overlap_mm3": 0.0
+  },
+  "station_wall_gauges": "PASS",
+  "plug_clearance_at_contact_mm": {
+    "audio": 0.799,
+    "midi": 0.8,
+    "headphone": 0.3,
+    "usb_j7": 0.87,
+    "usb_seed": 0.467
+  },
+  "knob_clearance_at_contact_mm": 0.8,
+  "sd_card_path_interference_mm3": 0.0,
+  "audio_tool_path_interference_mm3": 0.0,
+  "grille_stop_overlap_mm3": [
+    18.9169,
+    28.83685,
+    18.05996
+  ],
+  "magnet_sites_mm": [
+    [
+      20.0,
+      1.2
+    ],
+    [
+      20.0,
+      109.8
+    ],
+    [
+      175.0,
+      1.2
+    ],
+    [
+      175.0,
+      109.8
+    ]
+  ],
+  "magnet_pocket_diameter_mm": 8.6,
+  "target_pocket_diameter_mm": 10.6,
+  "magnet_pocket_depth_mm": 2.4,
+  "target_pocket_depth_mm": 2.2,
+  "magnet_bond_line_mm": 0.2,
+  "nominal_magnetic_gap_mm": 0.4,
+  "minimum_gap_with_maximum_material_mm": 0.2,
+  "hold_force": "NOT_MEASURED",
+  "hardware": "NOT_MEASURED",
+  "frame_sha256": "9d07a47e0b83f24a63623c0b5883b14c723cafdefd776580fc17affe14ff55c5",
+  "lid_sha256": "a86833897061e0949d119ec721e2426cd97b9d6b3327a7c7707acff3cca3e693",
+  "flower_lid_sha256": "8757d37651b6d462829cb630128e4a93ae3ee2d98d3836fd90bf704e73097970",
+  "grille_sha256": "ecf6894d074e76bba3b0fb372b319f8eb7731e1a47f0aa82c0f7361a0909a8e9",
+  "base_sha256": "f967f18365a71fed0763822ba81537f77fba270a13592a3dd21f74ab7d400c2a",
+  "frame_print_from_source": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      119.80000305175781
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "lid_print_from_source": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      1.0,
+      -1.2246467991473532e-16,
+      8.800000190734867
+    ],
+    [
+      0.0,
+      -1.2246467991473532e-16,
+      -1.0,
+      31.399999618530288
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

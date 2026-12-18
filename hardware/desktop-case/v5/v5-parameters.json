@@ -1,0 +1,1001 @@
+{
+  "schema": 1,
+  "version": "5.0-proto5",
+  "date": "2026-12-13",
+  "hardware": "NOT_MEASURED",
+  "evidence_classes": [
+    "MEASURED",
+    "OBSERVED",
+    "OWNER_ESTIMATE",
+    "OWNER_DECISION",
+    "NOMINAL",
+    "DESIGN_TARGET",
+    "ASSUMED_NOT_MEASURED",
+    "DIGITALLY_VERIFIED",
+    "NOT_MEASURED"
+  ],
+  "frame": "Model/source frame: PCB X right (MIDI), Y toward player, Z up, Z=0 PCB top. Export reflects Y exactly once -> installed RH frame +X right, +Y rear, +Z up. Print STLs are stored in print pose; manifest.json holds the proper rigid print->installed transform (determinant +1).",
+  "inherits": {
+    "file": "../v4/v4-parameters.json",
+    "git_blob": "6ec32cc9c08afd48e371b7281f7101ef126f8127",
+    "sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
+    "use": "All PCB, control, connector and component-box master data (board, full_board, case port baselines, modeled_component_boxes, seed_model_boxes) are read from this file unchanged. V5 never edits electronic coordinates."
+  },
+  "stack": {
+    "case_height": {
+      "value": 40.0,
+      "unit": "mm",
+      "status": "OWNER_DECISION",
+      "source": "V5 brief 2026-12-13 (DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) section 4: raised shell height above outside bottom"
+    },
+    "floor": {
+      "value": 3.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 c5.floor, unchanged"
+    },
+    "pcb_top_above_bottom": {
+      "value": 14.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "V4 stack kept: 3 floor + 10 standoff space + 1.6 PCB"
+    },
+    "deck_top": {
+      "value": 9.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 low control deck top, kept as baseline"
+    },
+    "deck_skin": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.skin"
+    },
+    "roof_skin": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Same as wall"
+    },
+    "split_z": {
+      "value": 0.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "V5: shell/tray split moved from Z+6.6 to the PCB top plane so the clamped corner flanges and the shell rim print flat on the bed"
+    },
+    "seam_gap": {
+      "value": 0.3,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Nominal vertical shadow gap tray rim to shell rim; the four metal posts are the vertical datum, the rim must never bottom out first"
+    }
+  },
+  "body": {
+    "corner_radius": {
+      "value": 4.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Outer plan radius (V4: 3)"
+    },
+    "inner_radius": {
+      "value": 3.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Plan radius of raised-frame corners facing the deck"
+    },
+    "wall": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.wall"
+    },
+    "top_chamfer": {
+      "value": 1.2,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Common 45 degree top-edge chamfer of all 40 mm surfaces; equals six 0.2 mm layers"
+    },
+    "band_front_y": {
+      "value": 41.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Front face of the continuous rear band (V4 audio hoods ended at 36). 15.0 mm from the pot axes at Y56"
+    },
+    "shoulder_x": {
+      "value": 39.1,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Right face of the left shoulder = pot 1 axis 59.1235 minus niche top radius 20; the shoulder stays outside the conical niche"
+    },
+    "shoulder_y": {
+      "value": [
+        30.0,
+        62.4
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Shoulder roof extent; ends at the Seed lid rear lip"
+    },
+    "seed_hood": {
+      "value": [
+        -4,
+        61,
+        59.7,
+        25.5
+      ],
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.seed_hood footprint kept"
+    },
+    "midi_band": {
+      "value": [
+        177.4,
+        -8.8,
+        21.6,
+        90.5
+      ],
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.midi_hood X range and front end Y81.7, joined to the rear band"
+    },
+    "midi_left_wall": {
+      "value": 2.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.midi_left_wall"
+    },
+    "relief_extra": {
+      "value": {
+        "C41": [
+          1.5,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Extra underside relief [x-, y-, x+, y+] around named SMD boxes where the standard 0.45 mm relief would leave a sub-0.1 mm skin"
+    }
+  },
+  "fastening": {
+    "concept": "Bottom-only: metal M3 M/F post below the PCB with its stud UP through the PCB and a 1.6 mm shell flange into a captive M3 nut in the upper shell. M3x6 from below through the tray into the female end of the same post. No top screws, no inserts, no FDM threads.",
+    "post_body": {
+      "value": 8.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Package label photographed by owner 2026-12-13; nominal size, not measured: metal M3 male/female 8+6, 25 pcs"
+    },
+    "post_stud": {
+      "value": 6.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Package label photographed by owner 2026-12-13; nominal size, not measured"
+    },
+    "post_af": {
+      "value": 5.5,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 c5.post_af design value; not measured on this stock"
+    },
+    "pedestal_height": {
+      "value": 2.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Printed tray pedestal under each post: 2 + 8 = 10 mm standoff space, PCB height unchanged"
+    },
+    "pedestal_diameter": {
+      "value": 11.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Covers hex across corners 6.35 plus margin"
+    },
+    "flange": {
+      "value": 1.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Shell corner flange clamped between PCB top and nut: eight 0.2 mm layers"
+    },
+    "nut_height": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "V4 screw.nut_height design value; stock nut NOT_MEASURED"
+    },
+    "nut_af": {
+      "value": 5.5,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "V4 screw.nut_af; stock nut NOT_MEASURED"
+    },
+    "nut_clearance": {
+      "value": 0.2,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Across flats, total"
+    },
+    "nut_pocket_height": {
+      "value": 2.8,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Nut 2.4 + 0.4 play"
+    },
+    "stud_relief_diameter": {
+      "value": 3.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Clearance above the nut for the stud tip"
+    },
+    "stud_relief_top": {
+      "value": 5.95,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2: height up to which the pocket gable is at least stud_relief_diameter (3.6) wide: Z 1.6 + 2.8 + 0.5 + (5.7 - 3.6) / 2. Gable ridge at Z 7.75. Nominal stud tip Z 4.4. Replaces the separate relief bore of proto1 (top 5.8)"
+    },
+    "hole": {
+      "value": 3.5,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Flange and tray clearance hole; equals PCB mount hole"
+    },
+    "screw_length": {
+      "value": 6.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Package label photographed by owner 2026-12-13; nominal size, not measured: M3x6, 160 pcs"
+    },
+    "screw_head_diameter": {
+      "value": 5.7,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "V4 screw.head_diameter (ISO 7380); stock screw looks like a cross-recessed pan head, NOT_MEASURED"
+    },
+    "screw_head_height": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Conservative pan-head height (ISO 7045 k=2.4); stock NOT_MEASURED"
+    },
+    "recess_diameter": {
+      "value": 7.4,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Bottom recess; admits the assumed 5.7 mm screw head and an optional stock M3 washer (V4 nominal OD 7.0, NOT_MEASURED)"
+    },
+    "recess_depth": {
+      "value": 3.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Screw head 2.4 (assumed) stays 0.6 below the bottom plane; 0.1 with ONE 0.5 mm washer. Two washers would leave the assumed head 0.4 proud and are not an option"
+    },
+    "female_depth_required": {
+      "value": 4.5,
+      "unit": "mm",
+      "status": "DIGITALLY_VERIFIED",
+      "source": "Nominal screw intrusion 4.0 (6.0 under head minus 2.0 tray) plus 0.5 trial reserve. Not a derived minimum: it moves with the real under-head length, tray thickness and screw. Actual usable female depth of the post NOT_MEASURED"
+    },
+    "blocks": {
+      "value": {
+        "H1": [
+          -1.6,
+          -6.4,
+          10.5,
+          10.5,
+          "+y"
+        ],
+        "H2": [
+          -1.6,
+          101.5,
+          10.5,
+          117.4,
+          "+x"
+        ],
+        "H3": [
+          186.5,
+          -6.4,
+          196.6,
+          9.6,
+          "+y"
+        ],
+        "H4": [
+          186.5,
+          101.5,
+          196.6,
+          117.4,
+          "-x"
+        ]
+      },
+      "unit": "mixed",
+      "status": "DESIGN_TARGET",
+      "source": "Shell corner blocks x0,y0,x1,y1 and the direction from the nut seat to the open end of its insertion slot"
+    },
+    "block_top": {
+      "value": 6.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "H2 and H4 blocks end at the deck underside; the pocket gable enters the 2.4 mm deck by 1.15 mm as a 45 degree V groove (1.25 mm skin left above the ridge)"
+    },
+    "pedestal_base_diameter": {
+      "value": 14.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Conical pedestal foot: enlarges the layer-bond annulus around the bottom recess"
+    },
+    "contact_pad_diameter": {
+      "value": 7.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Plated mounting pad of the Rev4 KiCad footprint (7.0 pad, 3.5 drill); shell flange bears on it only"
+    },
+    "nut_roof": {
+      "value": {
+        "rise": 2.85,
+        "flat": 0.0
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding B1: nut pocket and entry slot end in a 45 degree gable with a sharp ridge instead of a flat 5.7 mm ceiling, so that the as-installed print pose needs no support inside the pockets. Slicer history: a 1.7 mm ridge flat still received tree support at H2; a 0.5 mm flat left one \"unsupported overhang\" warning (0.45 mm step per side against the 0.35 mm allowed by the 30 degree threshold at 0.2 mm layers)"
+    },
+    "nut_trap": {
+      "value": {
+        "depth": 0.5,
+        "extent": 0.4
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding M1-F: the pocket walls are 0.5 mm taller than the slot walls over the nut footprint plus 0.4 mm. With the shell upside down the nut drops into this well and cannot slide back into the slot. Assembly aid only, NOT_MEASURED"
+    },
+    "block_top_rear": {
+      "value": 9.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2: H1 and H3 blocks stand free under the rear band and are raised to cover the pocket gable (ridge at Z 7.75) with 1.25 mm"
+    }
+  },
+  "supports": {
+    "concept": "Nylon M3 M/F 5+6 post, stud DOWN through a printed pedestal into a captive nylon nut in a blind hex pocket; flat female end up as the insulating contact.",
+    "post_body": {
+      "value": 5.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Package label photographed by owner 2026-12-13; nominal size, not measured: nylon M3 male/female 5+6, 20 pcs"
+    },
+    "post_stud": {
+      "value": 6.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "Package label photographed by owner 2026-12-13; nominal size, not measured"
+    },
+    "gap_under_pcb": {
+      "value": 0.2,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Nominal air under the PCB: never taller than the corner mounts"
+    },
+    "pedestal_diameter": {
+      "value": 11.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "As corner pedestals"
+    },
+    "nut_height": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Nylon M3 nut NOT_MEASURED"
+    },
+    "xy": {
+      "value": [
+        [
+          87,
+          93
+        ],
+        [
+          137,
+          93
+        ]
+      ],
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.nylon_supports"
+    }
+  },
+  "pot1": {
+    "concept": "Conical niche coaxial with pot 1: vertical cylinder at the Seed PCB corner, opening to the band/shoulder distance at the roof.",
+    "r_low": {
+      "value": 8.4,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Seed PCB corner is 10.9 mm from the pot 1 axis: 10.9 - 0.7 clearance - 1.8 wall"
+    },
+    "z_cone": {
+      "value": 14.5,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Cylinder below, cone above. Chosen so that the lid skirt (starts 0.4 above) clears the Seed header end even with the module 3.5 mm above nominal (owner estimate of missing hood height)"
+    },
+    "r_top": {
+      "value": 20.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Niche radius at the 40 mm plane: 13 mm radial room around an assumed 14 mm knob at the top; limited by the vent area of the Seed lid"
+    },
+    "wall": {
+      "value": 1.8,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Horizontal wall of the niche"
+    }
+  },
+  "ports": {
+    "seed_usb_y": {
+      "value": [
+        64.7,
+        82.7
+      ],
+      "unit": "mm",
+      "status": "OWNER_DECISION",
+      "source": "V5 brief 2026-12-13 (DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) section 4: +1 mm each side vs V4 65.7..81.7"
+    },
+    "seed_usb_z": {
+      "value": [
+        6.8,
+        17.0
+      ],
+      "unit": "mm",
+      "status": "OWNER_DECISION",
+      "source": "V5 brief 2026-12-13 (DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) section 4: top +3 mm vs V4 14.0"
+    },
+    "sd_window": {
+      "value": [
+        -5,
+        84.2,
+        7,
+        17.3
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "V4 (-5,83,7,22). Y start 83->84.2 keeps a 1.5 mm web to the widened Seed opening; Y end 105->101.5 keeps the H2 nut block solid. Card spans Y88.5..99.5"
+    },
+    "sd_window_z": {
+      "value": [
+        -2.5,
+        6.5
+      ],
+      "unit": "mm",
+      "status": "OWNER_DECISION",
+      "source": "V5 brief 2026-12-13 (DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) section 4: lower boundary -2 mm, upper unchanged"
+    },
+    "wheel_buttress": {
+      "value": 1.2,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Inward thickening of the tray wall below the wheel niche; replaces the 0.45 mm V4 lip"
+    },
+    "sd_lead_in": {
+      "value": 1.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "45 degree lead-in on both Y sides of the microSD wall opening, outer 1.6 mm of the 2.4 mm wall; fingertip approach"
+    },
+    "wheel_buttress_top": {
+      "value": -3.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Proto2, review finding M6-F: the buttress ends at the lower edge of the wheel window (V4 wheel_window_z) and the 0.4 mm wall skin that V4 left between Z -3.0 and -2.0 under the PCB edge is removed, so that nothing is added inside the tested V4.2 wheel access envelope and no single-line feature remains. Proto1 ended at Z -2.0"
+    }
+  },
+  "cv": {
+    "pocket_x": {
+      "value": [
+        74.8,
+        129.0
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "V4 gap between audio hoods was 77..128"
+    },
+    "partition": {
+      "value": [
+        2.4,
+        1.6
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Left/right partition wall thickness"
+    },
+    "block_gap": {
+      "value": 0.3,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "V5 brief 2026-12-13 (DAISY_DESKTOP_V5_CLAUDE_HANDOVER.md) section 8.3 start value 0.25-0.35 per side"
+    },
+    "block_wall": {
+      "value": [
+        1.6,
+        2.0
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Side walls / front and rear walls"
+    },
+    "guide": {
+      "value": {
+        "proud": 1.2,
+        "top": 21.0,
+        "groove_extra": 0.3,
+        "flare": 0.25,
+        "flare_height": 3.0,
+        "ys": [
+          [
+            1.0,
+            5.0
+          ],
+          [
+            37.3,
+            39.3
+          ]
+        ],
+        "body_relief": 1.5
+      },
+      "unit": "mixed",
+      "status": "DESIGN_TARGET",
+      "source": "Vertical guide rib on each partition, between the two jack rows Two guide pairs placed clear of the six jack bodies; the block underside is relieved 1.5 mm above every jack body pocket so that it never rests on a jack."
+    }
+  },
+  "lid": {
+    "thickness": {
+      "value": 2.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Seed lid plate"
+    },
+    "rear_y": {
+      "value": 62.4,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Rear rebate / roof lip line"
+    },
+    "lip": {
+      "value": 1.1,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "45 degree rear lip overhang"
+    },
+    "gap": {
+      "value": 0.2,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Running clearance"
+    },
+    "stroke": {
+      "value": 4.6,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Slide toward the player before lifting"
+    },
+    "tab": {
+      "value": {
+        "y": [
+          75.0,
+          79.0
+        ],
+        "thickness": 1.6,
+        "tooth": 1.0,
+        "z": [
+          19.9,
+          21.3
+        ]
+      },
+      "unit": "mixed",
+      "status": "DESIGN_TARGET",
+      "source": "Two bayonet tabs under the lid, teeth run in L slots of both side walls"
+    },
+    "vent_x": {
+      "value": [
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        49
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Slot centres; V4 exhaust was X33..49 only. Slots inside the pot 1 niche keep-out are shortened or dropped by the generator"
+    },
+    "vent_y": {
+      "value": [
+        66.0,
+        81.0
+      ],
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.seed_roof_vent_y"
+    },
+    "vent_width": {
+      "value": 2.0,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.vent_slot_width; below the 2.5 mm probe"
+    },
+    "detent": {
+      "value": {
+        "x": [
+          20.0,
+          32.0
+        ],
+        "ridge_y": [
+          0.4,
+          1.4
+        ],
+        "ridge_top_y": [
+          0.7,
+          1.1
+        ],
+        "height": 0.3,
+        "groove_y": [
+          0.2,
+          1.6
+        ],
+        "groove_depth": 0.45
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Low ridge on the top of the bay front wall (Y offsets from the wall inner face) and a groove in the lid underside: light closed-position detent. Leaves a 0.8 mm lid edge in front of the groove"
+    }
+  },
+  "plate": {
+    "x": {
+      "value": [
+        9.3,
+        187.7
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Ends enter the H1/H3 corner blocks by 1.2 mm; the capture slot keeps a 1.2 mm wall to the nut pockets. Constant width over the full height so the shell can be lowered over the panel"
+    },
+    "bottom": {
+      "value": 0.8,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 case.rear_plate_bottom"
+    },
+    "top": {
+      "value": 24.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "1.0 mm into the roof groove"
+    },
+    "neck_x": {
+      "value": [
+        72.0,
+        131.0
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Low bridge under the CV pocket deck"
+    },
+    "neck_top": {
+      "value": 6.3,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "0.3 below the deck underside"
+    },
+    "gap": {
+      "value": 0.25,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Each side in grooves and against ribs"
+    },
+    "ribs_x": {
+      "value": [
+        [
+          26.0,
+          28.0
+        ],
+        [
+          50.15,
+          52.15
+        ],
+        [
+          150.6,
+          152.6
+        ],
+        [
+          174.5,
+          176.5
+        ]
+      ],
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Rear buttress ribs between the jack access holes"
+    },
+    "gusset": {
+      "value": {
+        "foot": 3.0,
+        "depth": 12.0
+      },
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Front buttress fins hanging from the band roof at the rear-rib X positions; take plug insertion load off the solder joints"
+    }
+  },
+  "cover": {
+    "status": "CONDITIONAL_RAISED: nominal bare pot shaft top Z25.0 is above the Z23.0 ceiling of a flush 40 mm cover. Flush is impossible with nominal data; this cover is 6.0 mm above the 40 mm plane.",
+    "knob": {
+      "value": {
+        "diameter": 14.0,
+        "bottom": 11.5,
+        "top": 28.0
+      },
+      "unit": "mixed",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Representative knob envelope for all clearance checks. Real knob NOT_MEASURED"
+    },
+    "ceiling": {
+      "value": 29.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Assumed knob top 28.0 + 1.0"
+    },
+    "roof": {
+      "value": 2.4,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Cover roof"
+    },
+    "wall": {
+      "value": 2.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Cover walls"
+    },
+    "overlap": {
+      "value": 3.0,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "Rim resting on the fixed 40 mm frame"
+    },
+    "gap": {
+      "value": 0.3,
+      "unit": "mm",
+      "status": "DESIGN_TARGET",
+      "source": "To frame faces"
+    },
+    "logo": {
+      "value": {
+        "diameter": 46.0,
+        "inlay_depth": 0.6,
+        "petals": 12,
+        "placeholder": true
+      },
+      "unit": "mixed",
+      "status": "DESIGN_TARGET",
+      "source": "Placeholder flower. Owner chose a flush exterior. Inlay depth is a three-layer starting point at 0.20 mm."
+    }
+  },
+  "tray": {
+    "tongue": {
+      "value": {
+        "height": 2.0,
+        "thickness": 1.2,
+        "gap": 0.25,
+        "rear": [
+          [
+            10.75,
+            25.5
+          ],
+          [
+            76.0,
+            126.5
+          ],
+          [
+            177.0,
+            186.25
+          ]
+        ],
+        "front": [
+          [
+            10.75,
+            165.5
+          ],
+          [
+            181.7,
+            186.25
+          ]
+        ]
+      },
+      "unit": "mixed",
+      "status": "DESIGN_TARGET",
+      "source": "Locating tongue on front and rear tray walls, inside the shell wall"
+    }
+  },
+  "envelopes": {
+    "toggle_tip_z": {
+      "value": 23.63,
+      "unit": "mm",
+      "status": "NOMINAL",
+      "source": "V4 toggle bushing top 14.23 + lever 9.4; not a measured tip height"
+    },
+    "finger": {
+      "value": 14.0,
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Conservative fingertip diameter for approach checks"
+    },
+    "eurorack_plug": {
+      "value": {
+        "diameter": 9.5,
+        "length": 30.0
+      },
+      "unit": "mixed",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Straight 3.5 mm patch plug barrel, representative"
+    },
+    "usb_plug": {
+      "value": {
+        "width": 12.0,
+        "height": 6.5,
+        "length": 30.0
+      },
+      "unit": "mixed",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "USB plug overmould, representative; V4 c4 used 12 x 6"
+    },
+    "seed_lift_range": {
+      "value": [
+        0.0,
+        1.5
+      ],
+      "unit": "mm",
+      "status": "ASSUMED_NOT_MEASURED",
+      "source": "Seed seating height tolerance tested: nominal and +1.5 mm"
+    }
+  },
+  "changes_from_v4": [
+    {
+      "item": "Case height of raised surfaces above bottom",
+      "v4": "MIDI 39.0 / audio 35.5 / Seed 33.8",
+      "v5": "40.0 common"
+    },
+    {
+      "item": "Shell split plane, installed Z",
+      "v4": 6.6,
+      "v5": 0.0
+    },
+    {
+      "item": "Outer footprint",
+      "v4": [
+        203,
+        128.6
+      ],
+      "v5": [
+        203,
+        128.6
+      ]
+    },
+    {
+      "item": "Shell fastening",
+      "v4": "4 x M3x12 from the top into heat-set inserts at (5,-4.5) (192,-4.5) (5,115.5) (192,115.5)",
+      "v5": "4 PCB axes, bottom screws only, captive nuts"
+    },
+    {
+      "item": "Lower post",
+      "v4": "10 mm F/F on 3 mm floor, recess 1.8, residual 1.2",
+      "v5": "8+6 M/F stud up on 2 mm pedestal (cone foot 14 to 11 mm), recess 7.4 x 3.0, residual 2.0 under the head"
+    },
+    {
+      "item": "Middle supports",
+      "v4": "7.4 mm printed boss + nylon screw head + internal nut pocket",
+      "v5": "nylon 5+6 M/F stud down, captive nut from below"
+    },
+    {
+      "item": "Seed side opening Y / Z",
+      "v4": "65.7..81.7 / 6.8..14.0",
+      "v5": "64.7..82.7 / 6.8..17.0"
+    },
+    {
+      "item": "microSD opening Z",
+      "v4": "-0.5..6.5",
+      "v5": "-2.5..6.5"
+    },
+    {
+      "item": "microSD opening Y",
+      "v4": "83..105",
+      "v5": "84.2..101.5 (20.5 wide at the outer face through 1.6 mm lead-in chamfers)"
+    },
+    {
+      "item": "Seed inner roof",
+      "v4": 16.8,
+      "v5": "23.4 (lid underside)"
+    },
+    {
+      "item": "Rear panel fastening",
+      "v4": "2 x M3x8 + nuts at X80.5/124.5 Z16",
+      "v5": "none: roof groove, rear ribs, partition buttresses, H1/H3 corner blocks, four front gusset fins"
+    },
+    {
+      "item": "CV pocket X",
+      "v4": "77..128",
+      "v5": "74.8..129.0"
+    },
+    {
+      "item": "Rear band front face Y",
+      "v4": 36.0,
+      "v5": 41.0
+    },
+    {
+      "item": "Removed",
+      "v4": "Seed USB pillars, service bosses, J7/MIDI/audio internal pads and saddles, rear-panel bosses, 4 auxiliary domes, Ruthex inserts",
+      "v5": "none of these exist"
+    },
+    {
+      "item": "Pot 1 niche: free radius from the pot axis",
+      "v4": "6.06 up to Z 19 (Seed hood wall)",
+      "v5": "8.4 cylinder to Z 14.5, 46.8 degree cone to 20.0 at Z 25.4"
+    },
+    {
+      "item": "Left shoulder / Seed hood",
+      "v4": "separate Seed hood, lower than the MIDI hood",
+      "v5": "continuous 40 mm frame: rear band + MIDI band + left shoulder (x <= 39.1) + Seed bay with removable lid"
+    },
+    {
+      "item": "Seed access",
+      "v4": "closed hood; Seed removal needs the carrier off",
+      "v5": "lid slides 4.6 mm toward the player, then lifts; Seed and both headers accessible from above"
+    },
+    {
+      "item": "CV section",
+      "v4": "open deck pocket",
+      "v5": "removable flush cover block on two guide pairs, six jacks reachable with the block removed"
+    },
+    {
+      "item": "Rear panel X extent",
+      "v4": "8.5..188.5 with two screw bosses",
+      "v5": "9.3..187.7, constant width so the shell lowers over it"
+    },
+    {
+      "item": "Control cover",
+      "v4": "none",
+      "v5": "optional raised transport cover, top Z 31.4 (+6.0 over the 40 mm plane) with a flush flower color region; conditional"
+    },
+    {
+      "item": "Shell seating on the PCB",
+      "v4": "carrier bosses on posts",
+      "v5": "four 7 mm annular pads on the PCB top at H1..H4; everything else 0.4 above the PCB"
+    }
+  ],
+  "revisions": [
+    {
+      "version": "5.0-proto1",
+      "commit": "af6b2ad",
+      "note": "First parametric prototype."
+    },
+    {
+      "version": "5.0-proto2",
+      "note": "Response to the independent review (CODEX_REVIEW.md): self-supporting nut pocket roofs (B1), nut trap for upside-down assembly (M1-F), wheel buttress lowered (M6-F), fastening coupon added. Print release on hold. No other geometry changed.",
+      "commit": "933a9a0"
+    },
+    {
+      "version": "5.0-proto3",
+      "note": "After the fastening coupon (printed 2026-12-14, results in V5.md §3): J7 guide pads restored under a block on the left wall (D15). No other geometry changed; the rear panel is unchanged because a lower stop is not possible above the PCB (D14, V5.md §6). Print release of the six parts still on hold.",
+      "commit": "8eca80f"
+    },
+    {
+      "version": "5.0-proto4",
+      "note": "Owner decision 2026-12-14 (D15): the J7 guide pads and their carrier block of proto3 are left out again. Reasons: with the 0.5 mm gap they do not load or protect the connector, their benefit in V4 was never measured, and the block needs support material right at the J7 window. The upper shell is the proto2 shell again; nothing else changed. Print release of the six parts still on hold."
+    },
+    {
+      "version": "5.0-proto5",
+      "note": "The optional control cover prints flat on its outside face. The placeholder flower is a flush second color volume in the 3MF. Its mating geometry and the other print parts are unchanged."
+    }
+  ]
+}

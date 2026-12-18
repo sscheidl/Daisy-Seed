@@ -1,0 +1,742 @@
+{
+  "version": "5.0-proto5",
+  "generated_at_utc": "2026-12-17T18:36:18.950944+00:00",
+  "hardware": "NOT_MEASURED",
+  "status": "Design/fit prototype under review. PRINT RELEASE ON HOLD (see V5.md). Not a release, not a validated print job.",
+  "units": "mm",
+  "scale": 1.0,
+  "source_commit": "6a1f6dbc25960a95554c5efb1f6683424a64efbe",
+  "source_branch": "hardware/desktop-case-v5",
+  "frame": "Installed RH frame: +X right/MIDI, +Y rear/audio, +Z up, Z=0 top of the main PCB. installed = print_to_installed @ [x, y, z, 1] for every vertex of the print-pose STL. All transforms are proper rotations plus translation; never mirror.",
+  "parameters": {
+    "file": "v5-parameters.json",
+    "sha256": "655c1c2cdd0c10e1b3e61b60591890c84c1b9c8d358f318e96ade7e4a8cafef7"
+  },
+  "inherited_parameters": {
+    "file": "../v4/v4-parameters.json",
+    "sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
+    "git_blob": "6ec32cc9c08afd48e371b7281f7101ef126f8127"
+  },
+  "generator_sha256": "6e7cd68e1b6a57618f42bbcbc31989155d23ccc3f309e6c81e17df4252252cab",
+  "cover_3mf_writer_sha256": "49a06819abb906c721f8685d2e89dea19fa06dba0268603ade5be1e92a799840",
+  "geometry_helper": {
+    "file": "../v4/build_v4_coupons.py",
+    "sha256": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456"
+  },
+  "levels_pcb_relative": {
+    "bottom": -14.6,
+    "floor_top": -11.6,
+    "pcb_bottom": -1.6,
+    "split": 0.0,
+    "tray_rim": -0.3,
+    "deck_bottom": 6.6,
+    "deck_top": 9.0,
+    "roof_top": 25.4,
+    "roof_inner": 23.0,
+    "lid_bottom": 23.4,
+    "mount_pedestal_top": -9.6,
+    "support_pedestal_top": -6.8,
+    "cover_top": 31.4
+  },
+  "levels_above_bottom": {
+    "bottom": 0.0,
+    "floor_top": 3.0,
+    "pcb_bottom": 13.0,
+    "split": 14.6,
+    "tray_rim": 14.3,
+    "deck_bottom": 21.2,
+    "deck_top": 23.6,
+    "roof_top": 40.0,
+    "roof_inner": 37.6,
+    "lid_bottom": 38.0,
+    "mount_pedestal_top": 5.0,
+    "support_pedestal_top": 7.8,
+    "cover_top": 46.0
+  },
+  "parts": {
+    "tray": {
+      "file": "print/tray.stl",
+      "role": "print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        203.0,
+        128.6,
+        16.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -119.800003052
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 102267.15,
+      "triangles": 6782,
+      "sha256": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
+      "note": "Lower shell, floor on the bed."
+    },
+    "carrier": {
+      "file": "print/carrier.stl",
+      "role": "print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        203.0,
+        128.6,
+        25.4
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -119.800003052
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 88784.12,
+      "triangles": 16692,
+      "sha256": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+      "note": "Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, none inside the nut pockets."
+    },
+    "seed-slide-cover": {
+      "file": "print/seed-slide-cover.stl",
+      "role": "print",
+      "print_pose": "top-down",
+      "print_size_mm": [
+        59.7,
+        23.9,
+        10.5
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          -0.0,
+          -1.0,
+          0.0,
+          -62.599998474
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0,
+          25.399999619
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 2095.3,
+      "triangles": 794,
+      "sha256": "8599dc1a647b1ba9e3f023c382e171834910a9eb4c7a32fb419cb74be38a9352",
+      "note": "Required ventilated Seed lid, top face on the bed, no supports."
+    },
+    "cv-cover-block": {
+      "file": "print/cv-cover-block.stl",
+      "role": "print",
+      "print_pose": "top-down",
+      "print_size_mm": [
+        53.6,
+        49.8,
+        16.4
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          75.099998474
+        ],
+        [
+          -0.0,
+          -1.0,
+          0.0,
+          8.800000191
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0,
+          25.399999619
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 11618.27,
+      "triangles": 218,
+      "sha256": "7c064dd383ef3e6855011cd46b670e2d480408c27d236ed2029de3897ac8f9a6",
+      "note": "Optional CV/Gate block, top face on the bed, no supports."
+    },
+    "control-cover-block": {
+      "file": "print/control-cover-block.stl",
+      "role": "print",
+      "print_pose": "top-down",
+      "print_size_mm": [
+        203.0,
+        81.8,
+        22.2
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          -0.0,
+          -1.0,
+          0.0,
+          -38.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          -1.0,
+          31.399999619
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 44656.53,
+      "triangles": 5754,
+      "sha256": "81e0f380173ac4934721881189e169d121dffae5e2e96aa2d7ef5039121bddeb",
+      "note": "Optional raised control cover, flat outside face on the bed. The flower is a second flush color region in the 3MF.",
+      "two_color_model": {
+        "file": "print/control-cover-block-flush-flower.3mf",
+        "sha256": "ec4f3945dc8f127330d62525ded1f1ad3a4f5761a258a1480272a86bee2221b7"
+      }
+    },
+    "audio-rear-panel": {
+      "file": "print/audio-rear-panel.stl",
+      "role": "print",
+      "print_pose": "rear-face-down",
+      "print_size_mm": [
+        178.4,
+        23.2,
+        2.035
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          9.300000191
+        ],
+        [
+          -0.0,
+          0.0,
+          -1.0,
+          -1.5
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.800000012
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 5351.07,
+      "triangles": 1364,
+      "sha256": "ac14b86ea78579658dd813cd59131454562ee81f575925481d692acde528b647",
+      "note": "Captured audio jack panel, exterior rear face on the bed, no supports."
+    },
+    "coupon-fastening-upper": {
+      "file": "coupon/coupon-fastening-upper.stl",
+      "role": "coupon",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        19.0,
+        18.4,
+        10.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          180.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -9.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 2003.7,
+      "triangles": 1368,
+      "sha256": "bf734d795d8bcd6cde95f14108698c23ea5f494a755a73f917758236a2e43bc3",
+      "note": "Fastening fit coupon: upper corner at H3, cut from the full part (X (180.0, 200.0), Y (-9.0, 16.0)). Same print pose as the full part."
+    },
+    "coupon-fastening-lower": {
+      "file": "coupon/coupon-fastening-lower.stl",
+      "role": "coupon",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        19.0,
+        24.8,
+        16.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          180.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -16.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 2581.73,
+      "triangles": 1246,
+      "sha256": "095ea78ea4ca72ca5bac119ce1830d5b66bc5597a079aee893ffa76c04db5b6a",
+      "note": "Fastening fit coupon: lower corner at H3, cut from the full part (X (180.0, 200.0), Y (-9.0, 16.0)). Same print pose as the full part."
+    },
+    "pcb-board": {
+      "file": "reference-NOT-FOR-PRINT/pcb-board.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        197.0,
+        111.0,
+        1.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -111.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -1.600000024
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 34925.69,
+      "triangles": 1308,
+      "sha256": "a8ce4021502325edcba28bc9384b64083e8cef83e47aeb37a6bbbe8c3e4550a4",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "pcb-smd-boxes": {
+      "file": "reference-NOT-FOR-PRINT/pcb-smd-boxes.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        178.88,
+        94.295,
+        11.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.280000001
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -108.044998169
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -3.305000067
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 7012.59,
+      "triangles": 2232,
+      "sha256": "3bd869dc35d4fe19a1e56b4d126275d2342a213a16098b4c6cdbe25213529df2",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "pcb-tht-nominal": {
+      "file": "reference-NOT-FOR-PRINT/pcb-tht-nominal.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        168.7912,
+        110.7,
+        25.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          29.533750534
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -108.199996948
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 72289.96,
+      "triangles": 7652,
+      "sha256": "2ca5257d7a802ef05d6c50916ea7982ddf256ec3ab6eca286f07b456654f1a06",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "seed-module": {
+      "file": "reference-NOT-FOR-PRINT/seed-module.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        52.43,
+        18.0,
+        12.4162
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.119999915
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -82.700004578
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.156004637
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 4346.62,
+      "triangles": 7538,
+      "sha256": "4f157a4d44467236f1d1041024ca291de34d9ed9b0462b95b660399419f87306",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "fasteners-metal": {
+      "file": "reference-NOT-FOR-PRINT/fasteners-metal.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        193.3509,
+        107.3508,
+        18.4
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.824573517
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -109.175422668
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 1492.7,
+      "triangles": 5296,
+      "sha256": "456c619547fe57552b7511b90e74983911c5c1f4303170fb407569bf317e91d7",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "supports-nylon": {
+      "file": "reference-NOT-FOR-PRINT/supports-nylon.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        55.5,
+        6.3508,
+        11.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          84.25
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -96.175422668
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -12.800000191
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 438.56,
+      "triangles": 728,
+      "sha256": "c7e9c7bb6266ee90efb817008c72cb52d9fcabc9bc4cb190122e063886a5367b",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "knobs-ASSUMED": {
+      "file": "reference-NOT-FOR-PRINT/knobs-ASSUMED.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        120.953,
+        14.0,
+        16.5
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          52.123500824
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -63.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          11.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 20298.94,
+      "triangles": 2528,
+      "sha256": "ac5d383e1978db1dde24021f64a49c2126a2a6dab2c211ee4e4157029cc49842",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "plugs-rear-side-ASSUMED": {
+      "file": "reference-NOT-FOR-PRINT/plugs-rear-side-ASSUMED.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        257.1,
+        187.5,
+        23.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -34.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -148.699996948
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -2.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 63744.32,
+      "triangles": 2552,
+      "sha256": "35b42b61819d6df7affcfe052fb2bec989557a3262503d47c53c5d2f3015a425",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    },
+    "plugs-cv-ASSUMED": {
+      "file": "reference-NOT-FOR-PRINT/plugs-cv-ASSUMED.stl",
+      "role": "reference-not-for-print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        49.9,
+        25.1,
+        30.0
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          77.25
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -36.150001526
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          13.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 12745.68,
+      "triangles": 1896,
+      "sha256": "bad35036b9bf6460b91b9c5d7ddb9406d7d396307e31e2b6a66e8185d6db32dc",
+      "note": "Simplified nominal envelope for visual and clearance checks. Not exact CAD, not measured, never print."
+    }
+  }
+}
