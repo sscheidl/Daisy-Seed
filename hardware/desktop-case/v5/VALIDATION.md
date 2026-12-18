@@ -1,13 +1,13 @@
 # Daisy Desktop V5 — validation report
 
-Version `5.0-proto4` · generated 2026-12-14T19:06:29Z by `validate_v5.py` · **hardware: NOT_MEASURED**
+Version `5.0-proto5` · generated 2026-12-17T18:40:06Z by `validate_v5.py` · **hardware: NOT_MEASURED**
 
 Every number below is a nominal digital result computed on the exported print-pose STL files placed with the transforms of `manifest.json`. PCB, component, Seed, fastener, knob and plug shapes are simplified envelopes from the parameter files, not exact CAD and not measurements. No part was printed, assembled or tested. Coordinates are PCB source coordinates (X right/MIDI, Y toward the player, Z up, Z=0 PCB top).
 
 ## Summary
 
 - INFO: 18
-- PASS: 250
+- PASS: 259
 
 `PASS` on a negative control means the deliberately wrong case was rejected: its value violates the stated requirement (interference volumes in mm3 for blocked motions). `INFO` rows carry a value without a requirement.
 
@@ -19,7 +19,7 @@ Every number below is a nominal digital result computed on the exported print-po
 | carrier | print | True | 1 | 0 | 88.784 | [203.0, 128.6, 25.4] | 1.0 | True |
 | seed-slide-cover | print | True | 1 | 0 | 2.095 | [59.7, 23.9, 10.5] | 1.0 | True |
 | cv-cover-block | print | True | 1 | 0 | 11.618 | [53.6, 49.8, 16.4] | 1.0 | True |
-| control-cover-block | print | True | 1 | 0 | 45.238 | [203.0, 81.8, 22.7] | 1.0 | True |
+| control-cover-block | print | True | 1 | 0 | 44.657 | [203.0, 81.8, 22.2] | 1.0 | True |
 | audio-rear-panel | print | True | 1 | 0 | 5.351 | [178.4, 23.2, 2.035] | 1.0 | True |
 | coupon-fastening-upper | coupon | True | 1 | 0 | 2.004 | [19.0, 18.4, 10.0] | 1.0 | True |
 | coupon-fastening-lower | coupon | True | 1 | 0 | 2.582 | [19.0, 24.8, 16.6] | 1.0 | True |
@@ -266,6 +266,12 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | mesh | audio-rear-panel: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
 | PASS | mesh | coupon-fastening-upper: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
 | PASS | mesh | coupon-fastening-lower: watertight, consistent outward winding, one body, no non-manifold edge, hash and rigid transform | True | true True |  |  |
+| PASS | mesh | Two-color control cover 3MF archive hash | True | true True |  |  |
+| PASS | mesh | Cover is watertight and starts on the bed | True | true True |  |  |
+| PASS | mesh | Flower is watertight and starts on the bed | True | true True |  |  |
+| PASS | mesh | Cover and flower share one print placement and use two filament slots | True | true True |  |  |
+| PASS | mesh | Control cover material volumes do not overlap | 0.0 | <= 0.02 | mm3 |  |
+| PASS | mesh | Union of the colored volumes reproduces the cover STL | 0.0141 | <= 0.02 | mm3 |  |
 
 ### print
 
@@ -279,6 +285,7 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | print | audio-rear-panel: fits the X2D bed 256 mm with 8 mm margin per side | 178.4 | <= 240.0 | mm |  |
 | PASS | print | coupon-fastening-upper: fits the X2D bed 256 mm with 8 mm margin per side | 19.0 | <= 240.0 | mm |  |
 | PASS | print | coupon-fastening-lower: fits the X2D bed 256 mm with 8 mm margin per side | 24.8 | <= 240.0 | mm |  |
+| PASS | print | Planar outside surface of the single-color cover on the bed | 13185.2516 | >= 12000.0 | mm2 |  |
 | PASS | print | H1: nut well roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
 | PASS | print | H1: nut well roof ridge flat width, measured 0.1 mm below the ridge (no bridge wider than two lines) | 0.22 | <= 0.8 | mm |  |
 | PASS | print | H1: nut slot roof is a gable, angle from horizontal (print pose = installed pose; review B1) | 45.0 | >= 44.0 | deg |  |
@@ -318,8 +325,10 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | datum | Footprint Y | 128.6 | == 128.6 | mm |  |
 | PASS | datum | seed-slide-cover: top flush with the 40 mm plane | 25.4 | == 25.4 | mm |  |
 | PASS | datum | cv-cover-block: top flush with the 40 mm plane | 25.4 | == 25.4 | mm |  |
-| INFO | deviation | control-cover-block: top above the 40 mm plane (CONDITIONAL RAISED cover, incl. 0.5 mm placeholder relief) | 6.5 |  | mm | Flush is impossible with the nominal bare pot shaft top Z=25 against a 23.0 inner ceiling. Owner decision required. |
+| PASS | datum | Control cover outside face at its nominal height, with flush flower | 31.4 | == 31.4 | mm |  |
+| INFO | deviation | control-cover-block: top above the 40 mm plane (CONDITIONAL RAISED cover) | 6.0 |  | mm | Flush is impossible with the nominal bare pot shaft top Z=25 against a 23.0 inner ceiling. Owner decision required. |
 | PASS | datum | Seam gap between shell rim and tray rim (posts are the vertical datum) | 0.3 | == 0.3 | mm |  |
+| PASS | datum | Flower color volume extends inward from the bed only | 0.6 | == 0.6 | mm |  |
 
 ### orientation
 
@@ -521,10 +530,10 @@ Cross-sections of the print-pose meshes every 0.2 mm, eroded by half the stated 
 | PASS | motion | Control cover without the CV block: extraction 40 mm | 0.0 | <= 0.02 | mm3 |  |
 | PASS | negative-control | Control cover location: 1 mm shift +X must be blocked | 2.4852 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Control cover location: 1 mm shift -X must be blocked | 2.4852 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | Control cover location: 1 mm shift toward the player must be blocked | 43.2123 | must violate: <= 0.02 | mm3 |  |
+| PASS | negative-control | Control cover location: 1 mm shift toward the player must be blocked | 43.2124 | must violate: <= 0.02 | mm3 |  |
 | PASS | negative-control | Control cover location: 1 mm shift rearward must be blocked | 51.3627 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | Control cover seat: 0.5 mm further down must be blocked | 335.1675 | must violate: <= 0.02 | mm3 |  |
-| PASS | negative-control | CV block can be removed while the control cover is installed (must be blocked: cover first) | 498.7801 | must violate: <= 0.02 | mm3 | Removal order: control cover, then CV block or Seed lid. |
+| PASS | negative-control | Control cover seat: 0.5 mm further down must be blocked | 335.168 | must violate: <= 0.02 | mm3 |  |
+| PASS | negative-control | CV block can be removed while the control cover is installed (must be blocked: cover first) | 498.7799 | must violate: <= 0.02 | mm3 | Removal order: control cover, then CV block or Seed lid. |
 | PASS | motion | Shell closes vertically over populated PCB, raised Seed and rear panel (30 mm approach) | 0.0 | <= 0.02 | mm3 |  |
 | PASS | motion | Tray closes vertically from below over PCB, posts and supports (20 mm approach) | 0.0 | <= 0.02 | mm3 | Moving: tray with both nylon supports. Fixed: PCB, parts, shell and the four metal posts with their nuts (bottom screws not yet fitted). |
 | PASS | motion | Rear panel: axial installation over the four jack noses, 12 mm rearward travel, shell absent | 0.0 | <= 0.02 | mm3 | Includes four jack noses as 9.5 mm cylinders (V4 audio_ferrule_diameter, NOMINAL); nuts and washers are fitted afterwards |

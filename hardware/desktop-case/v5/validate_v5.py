@@ -22,6 +22,8 @@ import json
 import math
 from pathlib import Path
 import sys
+import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 import manifold3d as m
 import numpy as np
@@ -159,10 +161,53 @@ def check_envelope(P):
     for name in ('seed-slide-cover', 'cv-cover-block'):
         rec('datum', f'{name}: top flush with the 40 mm plane', float(P[name].bounding_box()[5]), LV['roof_top'], '==', 'mm', 'datum')
     top = float(P['control-cover-block'].bounding_box()[5])
-    rec('datum', 'control-cover-block: top above the 40 mm plane (CONDITIONAL RAISED cover, incl. 0.5 mm placeholder relief)', top - LV['roof_top'], None, unit='mm', kind='deviation',
+    rec('datum', 'Control cover outside face at its nominal height, with flush flower', top, LV['cover_top'], '==', 'mm', 'datum')
+    rec('datum', 'control-cover-block: top above the 40 mm plane (CONDITIONAL RAISED cover)', top - LV['roof_top'], None, unit='mm', kind='deviation',
         note='Flush is impossible with the nominal bare pot shaft top Z=25 against a 23.0 inner ceiling. Owner decision required.')
     seam = float(P['carrier'].bounding_box()[2]) - (LV['tray_rim'])
     rec('datum', 'Seam gap between shell rim and tray rim (posts are the vertical datum)', seam, b('stack', 'seam_gap'), '==', 'mm', 'datum')
+
+
+def check_cover_3mf(mesh):
+    part = MAN['parts']['control-cover-block']
+    model = part['two_color_model']
+    path = ROOT / model['file']
+    rec('mesh', 'Two-color control cover 3MF archive hash', hashlib.sha256(path.read_bytes()).hexdigest() == model['sha256'],
+        True, 'true', '', 'mesh')
+    ns = {'m': 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'}
+    with ZipFile(path) as archive:
+        root = ET.fromstring(archive.read('3D/3dmodel.model'))
+        settings = ET.fromstring(archive.read('Metadata/model_settings.config'))
+    parts = root.findall('m:resources/m:object', ns)
+    volumes = []
+    for component in parts[:2]:
+        vertices = [[float(v.attrib[k]) for k in ('x', 'y', 'z')] for v in component.findall('.//m:vertex', ns)]
+        triangles = [[int(t.attrib[k]) for k in ('v1', 'v2', 'v3')] for t in component.findall('.//m:triangle', ns)]
+        volume = trimesh.Trimesh(vertices, triangles, process=False)
+        volumes.append(volume)
+        rec('mesh', f'{component.attrib["name"]} is watertight and starts on the bed',
+            bool(volume.is_volume and abs(volume.bounds[0, 2]) < 1e-6), True, 'true', '', 'mesh')
+
+    assembly = parts[2].findall('m:components/m:component', ns)
+    items = root.findall('m:build/m:item', ns)
+    slots = [entry.attrib.get('value') for entry in settings.findall('./object/part/metadata') if entry.attrib['key'] == 'extruder']
+    rec('mesh', 'Cover and flower share one print placement and use two filament slots',
+        len(items) == 1 and items[0].attrib['objectid'] == parts[2].attrib['id']
+        and [entry.attrib['objectid'] for entry in assembly] == [p.attrib['id'] for p in parts[:2]]
+        and all('transform' not in entry.attrib for entry in assembly) and slots == ['1', '2'],
+        True, 'true', '', 'mesh')
+    # Preserve the precision of the shared material boundary when loading the 3MF.
+    body, flower = [m.Manifold(m.Mesh64(v.vertices, v.faces.astype(np.uint64))) for v in volumes]
+    combined = body + flower
+    stl = to_manifold(mesh)
+    rec('mesh', 'Control cover material volumes do not overlap', overlap(body, flower), TOUCH, '<=', 'mm3', 'mesh')
+    rec('mesh', 'Union of the colored volumes reproduces the cover STL',
+        float((combined - stl).volume() + (stl - combined).volume()), TOUCH, '<=', 'mm3', 'mesh')
+    rec('datum', 'Flower color volume extends inward from the bed only',
+        float(volumes[1].bounds[1, 2]), b('cover', 'logo')['inlay_depth'], '==', 'mm', 'datum')
+    on_bed = np.max(np.abs(mesh.triangles[:, :, 2]), axis=1) < 1e-6
+    rec('print', 'Planar outside surface of the single-color cover on the bed',
+        float(sum(mesh.area_faces[on_bed])), 12000.0, '>=', 'mm2', 'print')
 
 
 # --------------------------------------------------------------------------
@@ -859,6 +904,7 @@ def main():
         meshes[name], P[name] = load(name)
     check_meshes(meshes)
     check_envelope(P)
+    check_cover_3mf(meshes['control-cover-block'])
     check_landmarks(P)
     check_apertures(P)
     check_fastening(P)

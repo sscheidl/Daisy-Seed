@@ -1,0 +1,118 @@
+{
+  "variant": "Daisy\u2019s Lab Desktop V5 rear-center",
+  "hardware": "NOT_MEASURED",
+  "base_commit": "6a1f6dbc25960a95554c5efb1f6683424a64efbe",
+  "source": "Local V5 working tree",
+  "source_sha256": {
+    "build_rear_center.py": "a0ee6e009a4d70b5c918fc346523bc510d70ec8294d4af5c601c0d214913644f",
+    "build_v5.py": "6e7cd68e1b6a57618f42bbcbc31989155d23ccc3f309e6c81e17df4252252cab",
+    "build_v4_coupons.py": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456",
+    "v5-parameters.json": "655c1c2cdd0c10e1b3e61b60591890c84c1b9c8d358f318e96ade7e4a8cafef7",
+    "v4-parameters.json": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af"
+  },
+  "original_and_companion_sha256": {
+    "tray.stl": "257f0018620c1a45bfa87383260caad69f16a1090d1bef160cde3baaae8dd47a",
+    "carrier.stl": "3211f96ec430e19b1df82468e32feca56e5c05a2288bf0f4604feaa013e0c1cc",
+    "daisys-lab-combined-cover.stl": "ecae17a39e6eeb1f9c04ef22f4312ca32e7d487f9d11c1474674460d6982c5fe",
+    "daisys-lab-combined-cover.3mf": "e5b6b4c4d33c2be22db88acb92394166941697590ce53fe9a9516b31622e9640",
+    "audio-rear-panel.stl": "ac14b86ea78579658dd813cd59131454562ee81f575925481d692acde528b647",
+    "seed-slide-cover.stl": "8599dc1a647b1ba9e3f023c382e171834910a9eb4c7a32fb419cb74be38a9352"
+  },
+  "datum": "PCB frame (X right, Y toward player, Z up, Z=0 PCB top), mm",
+  "geometry": {
+    "axis_xy": [
+      97.5,
+      -4.4
+    ],
+    "boss_width": 11.2,
+    "boss_front_y": -0.35,
+    "tray_landing_z": -0.2,
+    "head_seat_z": -1.8,
+    "access_diameter": 6.4,
+    "driver_diameter": 5.5,
+    "nut_boss_top_z": 9.0,
+    "tongue_relief_width": 13.6
+  },
+  "parts": {
+    "tray-rear-center": {
+      "file": "rear-center/tray-rear-center.stl",
+      "role": "print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        203.0,
+        128.6,
+        16.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -119.800003052
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 102523.52,
+      "triangles": 7522,
+      "sha256": "e0665776f11c1e8965172b4a4ffffb2d735271754e41e9dfa9c0c700cec3e726",
+      "note": "Daisy\u2019s Lab Desktop V5 rear-center shell pair"
+    },
+    "carrier-rear-center": {
+      "file": "rear-center/carrier-rear-center.stl",
+      "role": "print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        203.0,
+        128.6,
+        25.4
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -119.800003052
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 89044.01,
+      "triangles": 17108,
+      "sha256": "b4722f3fb2f28f6bb0bf6064d8fd6480cf65d387c21472a74f631653deec2d51",
+      "note": "Daisy\u2019s Lab Desktop V5 rear-center shell pair"
+    }
+  }
+}

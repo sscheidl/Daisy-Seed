@@ -136,10 +136,11 @@ def pocket_support(meta, model, support, regions, layer_heights):
     endpoints = np.asarray([s[4:8] for s in support]).reshape(-1, 2, 2)
     endpoints = (endpoints - offset) @ to_source[:2, :2].T + to_source[:2, 3]
 
-    # The carrier and upper coupon are exported as installed, with Z up.
+    # As-installed and roof-down poses both preserve the vertical axis.
+    z_scale, z_offset = to_source[2, 2:4]
     for (layer, print_z, _, width, *_), (start, end) in zip(support, endpoints):
-        top = print_z + to_source[2, 3]
-        bottom = top - layer_heights[layer]
+        bottom, top = sorted((z_offset + z_scale * print_z,
+                              z_offset + z_scale * (print_z - layer_heights[layer])))
         bead_radius = width / 2
         x, y = start
         dx, dy = end[0] - x, end[1] - y

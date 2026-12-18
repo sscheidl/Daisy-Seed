@@ -1,23 +1,24 @@
 {
-  "version": "5.0-proto4",
-  "generated_at_utc": "2026-12-14T19:05:43.200826+00:00",
+  "version": "5.0-proto5",
+  "generated_at_utc": "2026-12-17T18:36:18.950944+00:00",
   "hardware": "NOT_MEASURED",
   "status": "Design/fit prototype under review. PRINT RELEASE ON HOLD (see V5.md). Not a release, not a validated print job.",
   "units": "mm",
   "scale": 1.0,
-  "source_commit": "9afbe73ab883ec5f08aef45b83a9f79e53ba95c1",
+  "source_commit": "6a1f6dbc25960a95554c5efb1f6683424a64efbe",
   "source_branch": "hardware/desktop-case-v5",
   "frame": "Installed RH frame: +X right/MIDI, +Y rear/audio, +Z up, Z=0 top of the main PCB. installed = print_to_installed @ [x, y, z, 1] for every vertex of the print-pose STL. All transforms are proper rotations plus translation; never mirror.",
   "parameters": {
     "file": "v5-parameters.json",
-    "sha256": "34a4a168efb3e2424abe4e8278e7f60e7e023cbc90cf18c6b9f66d669653c028"
+    "sha256": "655c1c2cdd0c10e1b3e61b60591890c84c1b9c8d358f318e96ade7e4a8cafef7"
   },
   "inherited_parameters": {
     "file": "../v4/v4-parameters.json",
     "sha256": "e3c7746c803f5383862ca7859a0b5e4f7a6b15a68d35d8d2ffde39d107ed35af",
     "git_blob": "6ec32cc9c08afd48e371b7281f7101ef126f8127"
   },
-  "generator_sha256": "ccf688671f4daa05385bdbf99e8322d44fbba8dce6d4a47622f87238b574117a",
+  "generator_sha256": "6e7cd68e1b6a57618f42bbcbc31989155d23ccc3f309e6c81e17df4252252cab",
+  "cover_3mf_writer_sha256": "49a06819abb906c721f8685d2e89dea19fa06dba0268603ade5be1e92a799840",
   "geometry_helper": {
     "file": "../v4/build_v4_coupons.py",
     "sha256": "007abfc5519cb87cf608f6962d55a11f30fbed3940e6aff3c387cb4f8e2ed456"
@@ -216,11 +217,11 @@
     "control-cover-block": {
       "file": "print/control-cover-block.stl",
       "role": "print",
-      "print_pose": "as-installed",
+      "print_pose": "top-down",
       "print_size_mm": [
         203.0,
         81.8,
-        22.7
+        22.2
       ],
       "print_to_installed": [
         [
@@ -230,16 +231,16 @@
           -4.0
         ],
         [
+          -0.0,
+          -1.0,
           0.0,
-          1.0,
-          0.0,
-          -119.800003052
+          -38.0
         ],
         [
-          0.0,
-          0.0,
-          1.0,
-          9.199999809
+          -0.0,
+          -0.0,
+          -1.0,
+          31.399999619
         ],
         [
           0.0,
@@ -248,10 +249,14 @@
           1.0
         ]
       ],
-      "volume_mm3": 45237.94,
-      "triangles": 7770,
-      "sha256": "210aa960878815e3183fb8dc710a83139080af9c570b675edf2b487afd0a1906",
-      "note": "OPTIONAL, CONDITIONAL RAISED GEOMETRY: top is 6.0 mm above the 40 mm plane. Placeholder logo. Supports under rim and roof."
+      "volume_mm3": 44656.53,
+      "triangles": 5754,
+      "sha256": "81e0f380173ac4934721881189e169d121dffae5e2e96aa2d7ef5039121bddeb",
+      "note": "Optional raised control cover, flat outside face on the bed. The flower is a second flush color region in the 3MF.",
+      "two_color_model": {
+        "file": "print/control-cover-block-flush-flower.3mf",
+        "sha256": "ec4f3945dc8f127330d62525ded1f1ad3a4f5761a258a1480272a86bee2221b7"
+      }
     },
     "audio-rear-panel": {
       "file": "print/audio-rear-panel.stl",

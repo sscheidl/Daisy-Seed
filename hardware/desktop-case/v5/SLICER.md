@@ -1,6 +1,6 @@
 # Daisy Desktop V5 — slicer check
 
-Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-14T21:50:34Z by `slicer_check_v5.py`
+Bambu Studio 02.09.02.65 CLI · machine `Bambu Lab X2D 0.4 nozzle` · process `0.20mm Standard @BBL X2D` · filament profile `Bambu PLA Basic @BBL X2D 0.4 nozzle` · area reached by both nozzles X 20.5..256.0, Y 0.0..256.0 mm · generated 2026-12-17T18:43:04Z by `slicer_check_v5.py`
 
 **Digital result only.** Bambu Studio CLI slicing of the actual V5 STLs and G-code inspection. No part was printed; no G-code is stored or released as a print job. Slicing assumption for a dimensional trial only. Final polymer and profile are an owner decision.
 
@@ -13,14 +13,14 @@ Extra runs: tray arachne `no-support` with `enable_support=0`.
 | tray | as-installed | classic | default | 1.82 | 87.03 | 83 | 16.6 | 16.5 | 2246.4 | 57013.5 | 161.7 | 300.7 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | default | 1.88 | 86.49 | 83 | 16.6 | 16.5 | 2246.4 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
 | tray | as-installed | arachne | no-support | 1.86 | 86.27 | 83 | 16.6 | 16.5 | 0 | 56915.4 | 161.3 | 65.4 | 0.0894568 (Gap infill, Z 3.0) | - |
-| carrier | as-installed | classic | default | 6.76 | 134.23 | 127 | 25.4 | 16.5 | 496166.5 | 100443.3 | 5403.4 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
-| carrier | as-installed | arachne | default | 6.73 | 133.87 | 127 | 25.4 | 16.5 | 496115.4 | 100894.3 | 5354.0 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
+| carrier | as-installed | classic | default | 6.75 | 134.19 | 127 | 25.4 | 16.5 | 495726.6 | 100443.3 | 5403.4 | 1025.0 | 0.10141 (Gap infill, Z 10.0) | - |
+| carrier | as-installed | arachne | default | 6.72 | 133.84 | 127 | 25.4 | 16.5 | 495726.6 | 100818.5 | 5354.0 | 61.3 | 0.104023 (Gap infill, Z 1.6) | - |
 | seed-slide-cover | top-down | classic | default | 0.14 | 2.56 | 53 | 10.6 | 88.1 | 0 | 944.0 | 0 | 302.8 | 0.219501 (Gap infill, Z 0.2) | - |
 | seed-slide-cover | top-down | arachne | default | 0.14 | 2.55 | 53 | 10.6 | 88.1 | 0 | 995.4 | 0 | 1.9 | 0.349536 (Gap infill, Z 1.6) | - |
 | cv-cover-block | top-down | classic | default | 0.30 | 12.51 | 82 | 16.4 | 91.2 | 0 | 5577.3 | 0 | 180.5 | 0.15516 (Gap infill, Z 3.8) | - |
 | cv-cover-block | top-down | arachne | default | 0.32 | 12.5 | 82 | 16.4 | 91.2 | 0 | 5578.8 | 0 | 1.8 | 0.38292 (Floating vertical shell, Z 1.4) | - |
-| control-cover-block | as-installed | classic | default | 4.09 | 82.6 | 114 | 22.8 | 16.5 | 390797.9 | 66864.0 | 1257.5 | 21028.4 | 0.109401 (Gap infill, Z 22.8) | - |
-| control-cover-block | as-installed | arachne | default | 4.08 | 82.53 | 114 | 22.8 | 16.5 | 390797.9 | 66928.6 | 1255.0 | 75.7 | 0.0907628 (Gap infill, Z 22.2) | - |
+| control-cover-block | top-down | classic | default | 1.04 | 45.93 | 111 | 22.2 | 16.5 | 6760.1 | 30083.5 | 123.1 | 20945.6 | 0.129171 (Gap infill, Z 21.0) | - |
+| control-cover-block | top-down | arachne | default | 1.01 | 45.93 | 111 | 22.2 | 16.5 | 6760.1 | 30126.1 | 123.1 | 13.3 | 0.206334 (Gap infill, Z 6.0) | - |
 | audio-rear-panel | rear-face-down | classic | default | 0.19 | 6.05 | 10 | 2.0 | 28.8 | 0 | 4972.8 | 0 | 101.0 | 0.110007 (Gap infill, Z 2.0) | - |
 | audio-rear-panel | rear-face-down | arachne | default | 0.19 | 6.06 | 10 | 2.0 | 28.8 | 0 | 4978.0 | 0 | 14.0 | 0.154169 (Gap infill, Z 2.0) | - |
 | coupon-fastening-upper | as-installed | classic | default | 0.10 | 1.64 | 50 | 10.0 | 108.5 | 0 | 648.7 | 45.9 | 31.7 | 0.142131 (Gap infill, Z 1.6) | Unsupported overhangs were detected. Model "part.stl" has 1 overhang region(s) that could not get support. Try adjusting the support settings or re-orienting the object. |

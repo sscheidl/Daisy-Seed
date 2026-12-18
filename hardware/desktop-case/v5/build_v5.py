@@ -1,4 +1,4 @@
-"""Daisy Desktop V5 "Monolith", parametric prototype (5.0-proto4).
+"""Daisy Desktop V5 "Monolith", parametric prototype (5.0-proto5).
 
 Six printable parts from v5-parameters.json plus the unchanged PCB master data
 of ../v4/v4-parameters.json. Nothing here is a measured or accepted fit.
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent
 V4 = ROOT.parent / 'v4'
 sys.path.insert(0, str(V4))
 import build_v4_coupons as c  # noqa: E402  shared primitives only, no V4 geometry
+from cover_3mf import write_3mf  # noqa: E402
 
 P4 = {}
 P5 = {}
@@ -637,19 +638,17 @@ def control_cover():
     for lo, hi in COVER_RIB_X:
         cover += box(lo - 2.3, yr - gap - wall, dt + 0.2, hi - lo + 4.6, y0 + d - wall - (yr - gap - wall) + E, 3.0)
         cover -= box(lo - gap, yr - gap, dt, hi - lo + 2 * gap, 1.5 + 2 * gap, 1.9 + 0.2)
-    lg = b('cover', 'logo')
-    cx, cy = cover_logo_center(G)
-    cover += ext(daisy(cx, cy, lg['diameter'], lg['petals']), top - E, top + lg['relief'])
     return cover
 
 
-def cover_logo_center(G=None):
-    """Centre of the uninterrupted control field: pots and both key rows."""
-    pots = a('full_board', 'pots')
-    keys = a('full_board', 'keys')
-    xs = [p[0] for p in pots + keys]
-    ys = [p[1] for p in pots + keys]
-    return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+def cover_inlay(solid):
+    """Form the flower color volume within the flat cover roof."""
+    logo = b('cover', 'logo')
+    controls = np.asarray(a('full_board', 'pots') + a('full_board', 'keys'))
+    cx, cy = (controls.min(axis=0) + controls.max(axis=0)) / 2
+    top = levels()['cover_top']
+    flower = daisy(cx, cy, logo['diameter'], logo['petals'])
+    return solid ^ ext(flower, top - logo['inlay_depth'], top + E)
 
 
 # --------------------------------------------------------------------------
@@ -813,6 +812,24 @@ def export(name, solid, pose, folder='print', role='print', note=''):
     return mesh
 
 
+def export_cover_3mf(cover, meta):
+    inlay = cover_inlay(cover)
+    to_print = np.linalg.inv(meta['print_to_installed']) @ REFLECT
+    meshes = []
+    for solid in (cover - inlay, inlay):
+        # Preserve the shared material boundary without simplifying either side.
+        raw = solid.to_mesh64()
+        mesh = trimesh.Trimesh(raw.vert_properties[:, :3], raw.tri_verts, process=False)
+        assert mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0
+        mesh.apply_transform(to_print)
+        mesh.vertices[abs(mesh.vertices) < 1e-6] = 0.0
+        meshes.append(mesh)
+    placement = np.array([138.25, 128.0]) - np.asarray(meta['print_size_mm'][:2]) / 2
+    path = ROOT / 'print/control-cover-block-flush-flower.3mf'
+    write_3mf(path, meshes, placement)
+    meta['two_color_model'] = dict(file=path.relative_to(ROOT).as_posix(), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
 def git(*args):
     try:
         return subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True, check=True).stdout.strip()
@@ -853,8 +870,10 @@ def main():
     export('carrier', shell_solid, 'as-installed', note='Continuous monolithic upper shell, rim and four corner flanges on the bed; supports under deck and roofs, none inside the nut pockets.')
     export('seed-slide-cover', seed_lid(), 'top-down', note='Required ventilated Seed lid, top face on the bed, no supports.')
     export('cv-cover-block', cv_block(), 'top-down', note='Optional CV/Gate block, top face on the bed, no supports.')
-    export('control-cover-block', control_cover(), 'as-installed',
-           note='OPTIONAL, CONDITIONAL RAISED GEOMETRY: top is %.1f mm above the 40 mm plane. Placeholder logo. Supports under rim and roof.' % (lv['cover_top'] - lv['roof_top']))
+    cover = control_cover()
+    export('control-cover-block', cover, 'top-down',
+           note='Optional raised control cover, flat outside face on the bed. The flower is a second flush color region in the 3MF.')
+    export_cover_3mf(cover, PARTS['control-cover-block'])
     export('audio-rear-panel', rear_plate(), 'rear-face-down', note='Captured audio jack panel, exterior rear face on the bed, no supports.')
     for key, solid in coupons(tray_solid, shell_solid).items():
         export(f'coupon-fastening-{key}', solid, 'as-installed', folder='coupon', role='coupon',
@@ -873,6 +892,7 @@ def main():
         inherited_parameters=dict(file=P5['inherits']['file'], sha256=hashlib.sha256((ROOT / P5['inherits']['file']).read_bytes()).hexdigest(),
                                   git_blob=P5['inherits']['git_blob']),
         generator_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        cover_3mf_writer_sha256=hashlib.sha256((ROOT / 'cover_3mf.py').read_bytes()).hexdigest(),
         geometry_helper=dict(file='../v4/build_v4_coupons.py', sha256=hashlib.sha256(Path(c.__file__).read_bytes()).hexdigest()),
         levels_pcb_relative={k: round(v, 4) for k, v in lv.items()},
         levels_above_bottom={k: round(v - lv['bottom'], 4) for k, v in lv.items()},

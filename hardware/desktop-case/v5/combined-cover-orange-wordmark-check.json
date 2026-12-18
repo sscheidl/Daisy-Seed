@@ -1,0 +1,110 @@
+{
+  "status": "DIGITALLY_VERIFIED",
+  "hardware": "NOT_MEASURED",
+  "model_sha256": "d35b2d40a988b09a31f859f61233f316a8bd62ca690443587d52af271b434f2b",
+  "print_size_mm": [
+    203.0,
+    128.6,
+    22.4
+  ],
+  "wordmark_size_mm": [
+    58.3765,
+    10.0
+  ],
+  "wordmark_depth_mm": 1.0,
+  "continuous_black_backing_mm": 0.7,
+  "front_step_mm": 0.0,
+  "orange_wordmark_components": 11,
+  "wordmark_volume_mm3": 181.2977,
+  "shared_volume_mm3": 0.0,
+  "combined_shape_delta_mm3": 5.1e-05,
+  "fit": {
+    "status": "DIGITALLY_VERIFIED / PHYSICAL FIT NOT_MEASURED",
+    "mm3_contact_tolerance": 0.02,
+    "obstacles": {
+      "carrier": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 3.4e-05
+      },
+      "seed-slide-cover": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "audio-rear-panel": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "cv_jacks": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "pots": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "keys": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "toggles": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "knobs": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      },
+      "audio plug barrels": {
+        "seated_intersection_mm3": 0.0,
+        "straight_insertion_intersection_mm3": 0.0
+      }
+    },
+    "blocked_shifts_mm3": {
+      "right": 241.09826,
+      "left": 241.103859,
+      "front": 35.322339,
+      "rear": 35.928372,
+      "past_depth_stop": 261.053386
+    },
+    "cv_guide_region_volume_difference_mm3": 0.0,
+    "front_locator_region_volume_difference_mm3": 0.0,
+    "bed_contact_mm2": {
+      "total": 15590.772,
+      "flower": 1162.772
+    },
+    "wordmark_width_mm": 58.376,
+    "stl_size_mm": [
+      203.0,
+      128.6,
+      22.4
+    ]
+  },
+  "slice": {
+    "bambu_studio": "02.09.02.65",
+    "machine": "Bambu Lab X2D 0.4 nozzle",
+    "process": "0.20mm Standard @BBL X2D",
+    "filament": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
+    "layer_height_mm": 0.2,
+    "estimated_time_s": 6776,
+    "material_g": [
+      61.35,
+      2.66
+    ],
+    "prime_tower_height_mm": 19.2,
+    "orange_face_paths_per_component": [
+      128,
+      91,
+      12,
+      56,
+      70,
+      117,
+      26,
+      70,
+      76,
+      91,
+      126
+    ],
+    "support_extrusion_mm": 0,
+    "warning": ""
+  }
+}

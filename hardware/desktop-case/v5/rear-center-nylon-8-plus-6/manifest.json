@@ -1,0 +1,153 @@
+{
+  "hardware": "NOT_MEASURED",
+  "status": "DIGITALLY_VERIFIED",
+  "generator_sha256": "fb83b1d548e81a5b4e31c7a2f23a06809400c13610fdff7a53c1f594af8c8b65",
+  "parent_manifest_sha256": "98696c9042b2279814d30e6f98924cdcd5a8d0d0570890f547abb154f4a0f60a",
+  "parts": {
+    "tray-rear-center-nylon-8-plus-6": {
+      "file": "rear-center-nylon-8-plus-6/tray-rear-center-nylon-8-plus-6.stl",
+      "role": "print",
+      "print_pose": "as-installed",
+      "print_size_mm": [
+        203.0,
+        128.6,
+        16.6
+      ],
+      "print_to_installed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -4.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -119.800003052
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -14.600000381
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "volume_mm3": 102041.53,
+      "triangles": 7690,
+      "sha256": "da86e2a48ed656001bdfae64893af8127a4613fea87a50cc571ad56b4ddd025c",
+      "note": "Pairs with rear-center/carrier-rear-center.stl"
+    }
+  },
+  "paired_upper": {
+    "file": "rear-center/carrier-rear-center.stl",
+    "role": "print",
+    "print_pose": "as-installed",
+    "print_size_mm": [
+      203.0,
+      128.6,
+      25.4
+    ],
+    "print_to_installed": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        -4.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        -119.800003052
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "volume_mm3": 89044.01,
+    "triangles": 17108,
+    "sha256": "b4722f3fb2f28f6bb0bf6064d8fd6480cf65d387c21472a74f631653deec2d51",
+    "note": "Daisy\u2019s Lab Desktop V5 rear-center shell pair"
+  },
+  "supports": [
+    {
+      "xy_mm": [
+        87,
+        93
+      ],
+      "shoulder_above_base_mm": 4.8,
+      "nut_ceiling_above_base_mm": 3.0,
+      "configurations": [
+        {
+          "hardware": "stock",
+          "stud_mm": 6.0,
+          "tip_above_base_mm": -1.2,
+          "table_clearance_mm": 0.8,
+          "nut_engagement_mm": 2.4,
+          "beyond_nut_mm": 1.8,
+          "PCB_clearance_mm": 0.2,
+          "SMD_clearance_mm": 1.795
+        },
+        {
+          "hardware": "shortened",
+          "stud_mm": 4.4,
+          "tip_above_base_mm": 0.4,
+          "table_clearance_mm": 0.4,
+          "nut_engagement_mm": 2.4,
+          "beyond_nut_mm": 0.2,
+          "PCB_clearance_mm": 0.2,
+          "SMD_clearance_mm": 1.795
+        }
+      ]
+    },
+    {
+      "xy_mm": [
+        137,
+        93
+      ],
+      "shoulder_above_base_mm": 4.8,
+      "nut_ceiling_above_base_mm": 3.0,
+      "configurations": [
+        {
+          "hardware": "stock",
+          "stud_mm": 6.0,
+          "tip_above_base_mm": -1.2,
+          "table_clearance_mm": 0.8,
+          "nut_engagement_mm": 2.4,
+          "beyond_nut_mm": 1.8,
+          "PCB_clearance_mm": 0.2,
+          "SMD_clearance_mm": 1.795
+        },
+        {
+          "hardware": "shortened",
+          "stud_mm": 4.4,
+          "tip_above_base_mm": 0.4,
+          "table_clearance_mm": 0.4,
+          "nut_engagement_mm": 2.4,
+          "beyond_nut_mm": 0.2,
+          "PCB_clearance_mm": 0.2,
+          "SMD_clearance_mm": 1.795
+        }
+      ]
+    }
+  ],
+  "stock_minimum_compressed_foot_height_mm": 2.0,
+  "outside_support_regions_delta_mm3": 0.0,
+  "supports_tray_assembly_interference_mm3": 0.0
+}

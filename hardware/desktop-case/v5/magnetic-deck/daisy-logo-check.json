@@ -1,0 +1,81 @@
+{
+  "hardware": "NOT_MEASURED",
+  "project_sha256": "a86833897061e0949d119ec721e2426cd97b9d6b3327a7c7707acff3cca3e693",
+  "outline_sha256": "354dcdf8dbc3b78119acca9f7c76bc4ed97340fe3a9ecffc880685108ed2f28f",
+  "inlay_depth_mm": 0.6,
+  "logo_size_mm": [
+    128.0,
+    53.626
+  ],
+  "logo_clearance_to_grille_mm": 9.7,
+  "logo_and_grille_centreline_y_mm": 75.0,
+  "logo_components": 15,
+  "deck_shape_delta_mm3": 0.0096516,
+  "slice": {
+    "sha256": "a86833897061e0949d119ec721e2426cd97b9d6b3327a7c7707acff3cca3e693",
+    "estimated_time_s": 4958,
+    "material_g": [
+      55.13,
+      1.41
+    ],
+    "warning": "",
+    "nut_pocket_support": null,
+    "layers": 22,
+    "print_height_mm": 4.4,
+    "model_xy_on_bed_mm": [
+      37.0,
+      52.9,
+      239.5,
+      181.1
+    ],
+    "bed_margin_mm": 16.5,
+    "feature_length_mm": {
+      "Bottom surface": 50005.5,
+      "Bridge": 52848.2,
+      "Floating vertical shell": 918.7,
+      "Gap infill": 41.1,
+      "Inner wall": 15941.1,
+      "Internal solid infill": 315289.0,
+      "Outer wall": 16734.9,
+      "Sparse infill": 35848.6,
+      "Top surface": 64926.8
+    },
+    "support_extrusion_mm": 0,
+    "bridge_extrusion_mm": 52848.2,
+    "overhang_wall_mm": 0,
+    "narrowest_model_extrusion": {
+      "width_mm": 0.0995555,
+      "feature": "Gap infill",
+      "print_z_mm": 2.4
+    },
+    "model_extrusion_narrower_than_0_30_mm": 41.9,
+    "grille_rail_support": {
+      "open_channel_support_mm": 0.0,
+      "guide_support_mm": 0.0,
+      "open_channel_support_interface_mm": 0.0
+    },
+    "logo_components_on_first_layer": 15,
+    "insert_layers": {
+      "pocket_floor_z_mm": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "landing_z_mm": [
+        3.4,
+        3.4,
+        3.4,
+        3.4
+      ],
+      "perimeter_z_mm": [
+        2.4,
+        2.4,
+        2.4,
+        2.4
+      ],
+      "measured_toolpath_depth_mm": 2.2
+    },
+    "bambu_studio": "02.09.02.65"
+  }
+}

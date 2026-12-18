@@ -1,0 +1,68 @@
+{
+  "project_sha256": "3e563c4c816861dbee33ca3294dccfc4e39f92f00e1235e848a76014c1022886",
+  "hardware": "NOT_MEASURED",
+  "nominal_gap_mm": 0.4,
+  "assumed_magnet_bond_line_mm": 0.2,
+  "pocket_depth_mm": [
+    2.4,
+    2.2
+  ],
+  "pocket_diameter_mm": [
+    8.6,
+    10.6
+  ],
+  "pull_hole_diameter_mm": 3.2,
+  "slice": {
+    "sha256": "3e563c4c816861dbee33ca3294dccfc4e39f92f00e1235e848a76014c1022886",
+    "estimated_time_s": 644,
+    "material_g": [
+      2.12
+    ],
+    "warning": "",
+    "nut_pocket_support": null,
+    "layers": 20,
+    "print_height_mm": 4.0,
+    "model_xy_on_bed_mm": [
+      105.5,
+      108.2,
+      171.0,
+      125.8
+    ],
+    "bed_margin_mm": 85.0,
+    "feature_length_mm": {
+      "Bottom surface": 922.5,
+      "Bridge": 900.5,
+      "Floating vertical shell": 204.0,
+      "Gap infill": 34.8,
+      "Inner wall": 4613.6,
+      "Internal solid infill": 6289.4,
+      "Outer wall": 4655.4,
+      "Sparse infill": 1652.1,
+      "Top surface": 1445.7
+    },
+    "support_extrusion_mm": 0,
+    "bridge_extrusion_mm": 900.5,
+    "overhang_wall_mm": 0,
+    "narrowest_model_extrusion": {
+      "width_mm": 0.160488,
+      "feature": "Gap infill",
+      "print_z_mm": 1.6
+    },
+    "model_extrusion_narrower_than_0_30_mm": 33.6,
+    "bambu_studio": "02.09.02.65",
+    "layer_mm": 0.2,
+    "seat_layer_z_mm": [
+      1.6,
+      1.8
+    ],
+    "landing_layer_z_mm": [
+      4.0,
+      4.0
+    ],
+    "pocket_depth_from_toolpaths_mm": [
+      2.4,
+      2.2
+    ],
+    "matches_production_slices": true
+  }
+}

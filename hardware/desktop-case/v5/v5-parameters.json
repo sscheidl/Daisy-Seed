@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "5.0-proto4",
+  "version": "5.0-proto5",
   "date": "2026-12-13",
   "hardware": "NOT_MEASURED",
   "evidence_classes": [
@@ -773,13 +773,13 @@
     "logo": {
       "value": {
         "diameter": 46.0,
-        "relief": 0.5,
+        "inlay_depth": 0.6,
         "petals": 12,
         "placeholder": true
       },
       "unit": "mixed",
       "status": "DESIGN_TARGET",
-      "source": "PLACEHOLDER flower, not an official logo: no logo asset exists in the repository"
+      "source": "Placeholder flower. Owner chose a flush exterior. Inlay depth is a three-layer starting point at 0.20 mm."
     }
   },
   "tray": {
@@ -965,7 +965,7 @@
     {
       "item": "Control cover",
       "v4": "none",
-      "v5": "optional raised transport cover, top Z 31.4 (+6.0 over the 40 mm plane) plus 0.5 placeholder relief; CONDITIONAL, owner decision"
+      "v5": "optional raised transport cover, top Z 31.4 (+6.0 over the 40 mm plane) with a flush flower color region; conditional"
     },
     {
       "item": "Shell seating on the PCB",
@@ -992,6 +992,10 @@
     {
       "version": "5.0-proto4",
       "note": "Owner decision 2026-12-14 (D15): the J7 guide pads and their carrier block of proto3 are left out again. Reasons: with the 0.5 mm gap they do not load or protect the connector, their benefit in V4 was never measured, and the block needs support material right at the J7 window. The upper shell is the proto2 shell again; nothing else changed. Print release of the six parts still on hold."
+    },
+    {
+      "version": "5.0-proto5",
+      "note": "The optional control cover prints flat on its outside face. The placeholder flower is a flush second color volume in the 3MF. Its mating geometry and the other print parts are unchanged."
     }
   ]
 }

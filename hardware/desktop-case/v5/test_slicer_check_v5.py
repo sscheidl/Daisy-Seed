@@ -15,7 +15,7 @@ class PocketSupportTests(unittest.TestCase):
         cls.installed_to_print = np.linalg.inv(cls.carrier['print_to_installed'])
         cls.regions = pocket_regions()
 
-    def analyse_support(self, axis, start, end, z, width=0.42, layer_height=0.20):
+    def analyse_support(self, axis, start, end, z, width=0.42, layer_height=0.20, roof_down=False):
         bed_x, bed_y = 36.75, 63.7
         size_x, size_y = self.carrier['print_size_mm'][:2]
 
@@ -39,7 +39,12 @@ G1 X{bed_x + size_x} Y{bed_y + size_y} E1
 G0 {bed_position(start)}
 G1 {bed_position(end)} E1
 """
-        _, result = analyse(gcode, self.carrier, {axis: self.regions[axis]})
+        carrier = self.carrier
+        if roof_down:
+            transform = np.asarray(carrier['print_to_installed']).copy()
+            transform[2, 2:4] = [-1.0, 31.4]
+            carrier = dict(carrier, print_to_installed=transform)
+        _, result = analyse(gcode, carrier, {axis: self.regions[axis]})
         return result['nut_pocket_support'][axis]
 
     def test_h3_crossing_with_midpoint_outside_bore(self):
@@ -54,6 +59,13 @@ G1 {bed_position(end)} E1
 
     def test_h3_slot_crossing_with_midpoint_beyond_mouth(self):
         result = self.analyse_support('H3', (192, 8), (192, 13), z=5.20)
+        self.assertAlmostEqual(result['pocket_and_slot_mm'], 1.81, places=6)
+        self.assertEqual(result['screw_hole_mm'], 0)
+
+    def test_roof_down_slot_uses_the_same_source_height_interval(self):
+        source_z = 5.2
+        roof_down_z = 31.4 - (source_z - 0.2)
+        result = self.analyse_support('H3', (192, 8), (192, 13), z=roof_down_z, roof_down=True)
         self.assertAlmostEqual(result['pocket_and_slot_mm'], 1.81, places=6)
         self.assertEqual(result['screw_hole_mm'], 0)
 

@@ -1,0 +1,116 @@
+{
+  "hardware": "NOT_MEASURED",
+  "bambu_studio": "02.09.02.65",
+  "machine": "Bambu Lab X2D 0.4 nozzle",
+  "process": "0.20mm Standard @BBL X2D",
+  "filament": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
+  "manifest_sha256": "d8ee94b6747e04a4fdf245feb681cc95cf519cfe829f247a36bf6d7c2ff2f69f",
+  "runs": {
+    "tray-rear-center-nylon-8-plus-6": {
+      "stl_sha256": "da86e2a48ed656001bdfae64893af8127a4613fea87a50cc571ad56b4ddd025c",
+      "overrides": {
+        "curr_bed_type": "Textured PEI Plate",
+        "enable_support": "0",
+        "support_type": "tree(auto)",
+        "wall_generator": "arachne"
+      },
+      "process_chain": [
+        {
+          "name": "0.20mm Standard @BBL X2D",
+          "file": "process/0.20mm Standard @BBL X2D.json",
+          "sha256": "b35235db90b9d7e7c9fc0680f8d158ecb16949f3719224e78198af629908a4ff"
+        },
+        {
+          "name": "fdm_process_dual_0.20_nozzle_0.4",
+          "file": "process/fdm_process_dual_0.20_nozzle_0.4.json",
+          "sha256": "29a7af37f72c637073b5370e956235c366d4013623deeb6042464742a3fb9182"
+        },
+        {
+          "name": "fdm_process_dual_common",
+          "file": "process/fdm_process_dual_common.json",
+          "sha256": "cb90a2909c01b8e027bf58b88d149a0ffda69cb83cfc2ebcc6eed38ab9267274"
+        },
+        {
+          "name": "fdm_process_common",
+          "file": "process/fdm_process_common.json",
+          "sha256": "b2cada35ad8a1ccb623adbc312539f307ce5773f8d8ce3d3216724e29613fb9e"
+        }
+      ],
+      "estimated_time_s": 6776,
+      "filament_g": 86.3,
+      "warning": "",
+      "nut_pocket_support": null,
+      "layers": 83,
+      "print_height_mm": 16.6,
+      "model_xy_on_bed_mm": [
+        37.0,
+        63.9,
+        239.5,
+        192.1
+      ],
+      "bed_margin_mm": 16.5,
+      "feature_length_mm": {
+        "Bottom surface": 54671.6,
+        "Bridge": 57157.2,
+        "Floating vertical shell": 9343.4,
+        "Gap infill": 81.5,
+        "Inner wall": 106941.2,
+        "Internal solid infill": 335930.6,
+        "Outer wall": 110270.2,
+        "Overhang wall": 188.2,
+        "Sparse infill": 114774.3,
+        "Top surface": 67989.1
+      },
+      "support_extrusion_mm": 0,
+      "bridge_extrusion_mm": 57157.2,
+      "overhang_wall_mm": 188.2,
+      "narrowest_model_extrusion": {
+        "width_mm": 0.0894568,
+        "feature": "Gap infill",
+        "print_z_mm": 3.0
+      },
+      "model_extrusion_narrower_than_0_30_mm": 75.2
+    }
+  },
+  "profile_chain": {
+    "machine": [
+      {
+        "name": "Bambu Lab X2D 0.4 nozzle",
+        "file": "machine/Bambu Lab X2D 0.4 nozzle.json",
+        "sha256": "725e44be717fbf85866b250e47df3e8ce243af2929cedffdbbaf44a9fee3a22b"
+      },
+      {
+        "name": "fdm_bbl_3dp_002_common",
+        "file": "machine/fdm_bbl_3dp_002_common.json",
+        "sha256": "3ec2c79c134f3e56020f88cd961da5018b85e1017fac22df626ced3ba5647b6f"
+      },
+      {
+        "name": "fdm_machine_common",
+        "file": "machine/fdm_machine_common.json",
+        "sha256": "402718c005c067e4aafe1fd74cc5a27750996043e20fc908331e91ab2c1b2687"
+      }
+    ],
+    "filament": [
+      {
+        "name": "Bambu PLA Basic @BBL X2D 0.4 nozzle",
+        "file": "filament/Bambu PLA Basic @BBL X2D 0.4 nozzle.json",
+        "sha256": "f1f34dd051ee4fd02a250292b94820a0f79d592a0c8c7098769f5f16dcf975ca"
+      },
+      {
+        "name": "Bambu PLA Basic @base",
+        "file": "filament/Bambu PLA Basic @base.json",
+        "sha256": "3dba85da42a2489169c2fd6e0f827eb274fd218287c1b5ae9ef8781139da5b8f"
+      },
+      {
+        "name": "fdm_filament_pla",
+        "file": "filament/fdm_filament_pla.json",
+        "sha256": "bd730678488ac4beb470d30834d5ba945057bda5caf01cc3a761f41f96058774"
+      },
+      {
+        "name": "fdm_filament_common",
+        "file": "filament/fdm_filament_common.json",
+        "sha256": "68e54331d80ddff4a4e2a4bb5aacc7e87af17f8af8ca08d2717a267dcb14f943"
+      }
+    ]
+  }
+}
