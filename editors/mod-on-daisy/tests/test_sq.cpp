@@ -220,6 +220,85 @@ static void TestLossAndRestart() {
     CHECK(s.Ignored() == ignored + 1);
 }
 
+// Dragging: the device hears it meanwhile, gets few values, and always the last one.
+static void TestLiveEdits() {
+    Link link;
+    editor::SqSession s(link);
+    double now = 0;
+    s.Connect(now);
+    Pump(link, s, now, 400);
+    unsigned heard = 0;
+    int32_t last = link.sim.Value(1, 4);
+    for(int i = 1; i <= 400; ++i) {
+        s.SetParamLive(1, "cutoff", 1000 + i);
+        CHECK(s.LiveValue(1, "cutoff") == 1000.0 + i || i % 20 == 0 || s.LiveValue(1, "cutoff").has_value());
+        Pump(link, s, now, 1);
+        heard += link.sim.Value(1, 4) != last;
+        last = link.sim.Value(1, 4);
+    }
+    CHECK(heard >= 10 && link.sim.Writes() <= 21); // 400 ms at 20 ms
+    Pump(link, s, now, 50);
+    CHECK(link.sim.Value(1, 4) == 1400000 && s.Idle() && !s.LiveValue(1, "cutoff"));
+    CHECK(s.Components()[1].Find("cutoff")->Value() == 1400.0);
+    // A typed value replaces what the drag still had to send.
+    s.SetParamLive(1, "cutoff", 500);
+    s.SetParamLive(1, "cutoff", 600);
+    s.SetParam(1, "cutoff", 700);
+    Pump(link, s, now, 100);
+    CHECK(link.sim.Value(1, 4) == 700000);
+    // A lost reply does not lose the last value.
+    link.drop_to_editor = 1;
+    s.SetParamLive(1, "cutoff", 900);
+    s.SetParamLive(1, "cutoff", 950);
+    Pump(link, s, now, 600);
+    CHECK(link.sim.Value(1, 4) == 950000 && s.Idle());
+}
+
+// A kit that falls silent is reported; a restart is noticed although the port stays open.
+static void TestSilenceAndRestart() {
+    Link link;
+    editor::SqSession s(link);
+    double now = 0;
+    int warnings = 0;
+    s.log = [&](editor::LogKind k, const std::string&) { warnings += k == editor::LogKind::Error; };
+    s.Connect(now);
+    Pump(link, s, now, 10000);
+    CHECK(s.Ready() && s.Complete() && !s.Silent() && warnings == 0);
+    link.drop_to_device = INT_MAX;
+    Pump(link, s, now, 2500);
+    CHECK(!s.Silent());
+    Pump(link, s, now, 10000);
+    CHECK(s.Ready() && s.Silent() && warnings == 1);
+    s.SetParamLive(1, "cutoff", 3000); // does not arrive and is not kept for later
+    CHECK(!s.LiveValue(1, "cutoff"));
+    link.sim.TurnKnob(1, 4, 432000);
+    link.drop_to_device = 0;
+    Pump(link, s, now, 2000);
+    CHECK(!s.Silent() && s.Complete() && s.Components()[1].Find("cutoff")->Value() == 432.0);
+    // Restart without silence; the monitor does not report the new value.
+    link.sim.TurnKnob(1, 4, 800000);
+    link.drop_to_editor = INT_MAX;
+    Pump(link, s, now, 100);
+    link.drop_to_editor = 0;
+    link.sim.Restart();
+    Pump(link, s, now, 3000);
+    CHECK(s.Restarted() && s.Complete() && s.Components()[1].Find("cutoff")->Value() == 800.0);
+    // Reading again is not complete until every reply arrived, also when one is lost for good.
+    s.Pull();
+    CHECK(s.Ready() && !s.Complete());
+    Pump(link, s, now, 5);
+    const unsigned lost = s.Lost();
+    link.drop_to_editor = INT_MAX;
+    Pump(link, s, now, 850);
+    link.drop_to_editor = 0;
+    CHECK(s.Lost() == lost + 1 && !s.Complete());
+    Pump(link, s, now, 5000);
+    CHECK(s.Complete());
+    for(const auto& c : s.Components())
+        for(const auto& p : c.parameters)
+            CHECK(!p.key.empty());
+}
+
 static void TestPatch() {
     Link link;
     editor::SqSession s(link);
@@ -302,6 +381,8 @@ int main() {
     TestReadyAfterCompleteRead();
     TestCalText();
     TestLossAndRestart();
+    TestLiveEdits();
+    TestSilenceAndRestart();
     TestPatch();
     if(failures) {
         std::printf("FAIL: %d checks\n", failures);

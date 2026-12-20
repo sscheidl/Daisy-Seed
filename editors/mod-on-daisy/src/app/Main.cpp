@@ -51,6 +51,7 @@ class SelfTest {
         ProjectPatch();
         AcidSeq();
         Streichwurst();
+        SongSafety();
         SdNoInstrument();
         SdCycle("Simulator: MESSIER MOD", true, true, "dcp-nebulae-mod");
         SdCycle("Simulator: FERRUM MOD", true, false, "dcp-looper-mod");
@@ -120,9 +121,10 @@ class SelfTest {
     }
     juce::Point<float> Centre(int s, int t) { return e_.Grid().CellBounds(s * 8 + t).getCentre().toFloat(); }
     void Key(int code, juce::juce_wchar ch = 0) { e_.Grid().keyPressed(juce::KeyPress(code, {}, ch)); }
-    void Shot(const char* name) {
-        e_.RefreshNow();
-        const juce::Image image = e_.createComponentSnapshot(e_.getLocalBounds(), true, 1.0f);
+    void Shot(const char* name) { ShotOf(e_, name); }
+    void ShotOf(ui::EditorComponent& e, const char* name) {
+        e.RefreshNow();
+        const juce::Image image = e.createComponentSnapshot(e.getLocalBounds(), true, 1.0f);
         juce::File file = dir_.getChildFile(name);
         file.deleteFile();
         juce::FileOutputStream out(file);
@@ -370,6 +372,8 @@ class SelfTest {
         SELFTEST_CHECK(e_.GetSqPanel().ParamSlider("cutoff")->getValue() == 3000.0);
         Shot("acid-seq-voice.png");
         // Song state: the patch text is the BABBAGE patch; a project load asks first.
+        e_.ForgetSong();
+        e_.patch_changed = [](const std::string&) {};
         const std::string project = e_.PatchText();
         SELFTEST_CHECK(project.find("acid-seq-patch") != std::string::npos);
         s.SetParam(1, "cutoff", 500);
@@ -396,6 +400,7 @@ class SelfTest {
         e_.Step(100);
         SELFTEST_CHECK(asked == 2);
         e_.sq_upload_decision = nullptr;
+        e_.patch_changed = nullptr;
         e_.Disconnect();
         e_.RefreshNow();
         SELFTEST_CHECK(!e_.GetSqPanel().isVisible() && !e_.SqActive());
@@ -441,6 +446,8 @@ class SelfTest {
         Shot("streichwurst-matrix.png");
         e_.ShowMatrix(false);
         // Song state: the Streichwurst patch with matrix; loading asks before sending.
+        e_.ForgetSong();
+        e_.patch_changed = [](const std::string&) {};
         const std::string project = e_.PatchText();
         SELFTEST_CHECK(project.find("streichwurst-patch") != std::string::npos && project.find("\"matrix\"") != std::string::npos);
         s.SetParam(1, "reverb", 10);
@@ -458,10 +465,118 @@ class SelfTest {
         SELFTEST_CHECK(asked <= 1 && e_.GetStreichwurstSimulator()->Value(1, 7) == 60000);
         SELFTEST_CHECK(e_.GetStreichwurstSimulator()->Matrix().CurrentPatch().depth[0][0] == 50);
         e_.sq_upload_decision = nullptr;
+        e_.patch_changed = nullptr;
         e_.Disconnect();
         e_.RefreshNow();
         SELFTEST_CHECK(!e_.GetSqPanel().isVisible() && !e_.SqActive() && !e_.GetSession().Connected());
         Say("PASS Streichwurst: SQ pages by contract page, matrix alongside, edits, song patch with matrix");
+    }
+
+    // The patch in the song survives a kit that restarts, disappears or is another one
+    // (docs/dcp/CONSOLIDATION_ASSESSMENT.md). Every connection here meets a fresh simulated
+    // kit, i.e. one that was switched off and on. Runs in its own editor, like a plugin.
+    static bool Connect(ui::EditorComponent& e, const char* port) {
+        const int index = e.PortNames().indexOf(ui::U(port));
+        e.ConnectTo(index);
+        for(int i = 0; i < 4000; ++i) {
+            e.Step(1);
+            e.RefreshNow();
+        }
+        return index >= 0 && (e.GetSession().Connected() || e.GetSqSession().Ready());
+    }
+    void SongSafety() {
+        const char* const kKekule = "Simulator: KEKULÉ";
+        const char* const kBabbage = "BABBAGE (Sim)";
+        std::string song;
+        ui::EditorComponent e(true, false);
+        e.DisableHardwareSerial();
+        e.UseManualClock();
+        e.patch_changed = [&](const std::string& t) { song = t; };
+        SELFTEST_CHECK(Connect(e, kKekule));
+        e.GetSession().EditDepth(1, 40, true);
+        e.GetSession().EditName("MYSONG");
+        for(int i = 0; i < 500; ++i)
+            e.Step(1);
+        e.RefreshNow();
+        const std::string kekule = song;
+        SELFTEST_CHECK(kekule.find("MYSONG") != std::string::npos && e.SongStripText().isEmpty());
+        // Unplugged: nothing changes, and the text still names the instrument.
+        e.Disconnect();
+        e.RefreshNow();
+        SELFTEST_CHECK(song == kekule && e.GetModel().Name() == "MYSONG");
+        // Switched on again with an empty matrix: the song's patch is sent by itself.
+        SELFTEST_CHECK(Connect(e, kKekule) && song == kekule);
+        SELFTEST_CHECK(e.GetSimulator()->Device().CurrentPatch().depth[0][1] == 40 && e.SongStripText().isEmpty());
+        // Another instrument: the song keeps its patch, the kit is not written to.
+        SELFTEST_CHECK(Connect(e, kBabbage) && song == kekule && e.GetSqSimulator()->Writes() == 0);
+        SELFTEST_CHECK(e.SongHeld() == SongHold::OtherDevice && e.SongStripText().contains(ui::U("KEKULÉ")));
+        SELFTEST_CHECK(!e.SongSendButton().isVisible() && e.SongReplaceButton().isVisible());
+        ShotOf(e, "song-other-device.png");
+        // Offline the song's matrix is back on the page; an edit there goes into the song.
+        e.Disconnect();
+        e.RefreshNow();
+        SELFTEST_CHECK(e.GetModel().Depth(1) == 40 && song == kekule && e.SongStripText().isEmpty());
+        e.GetSession().EditDepth(1, 55);
+        e.RefreshNow();
+        SELFTEST_CHECK(song.find("55") != std::string::npos && song.find("physical-modeling") != std::string::npos);
+        SELFTEST_CHECK(Connect(e, kKekule) && e.GetSimulator()->Device().CurrentPatch().depth[0][1] == 55);
+        // The user takes the BABBAGE state over on purpose.
+        SELFTEST_CHECK(Connect(e, kBabbage));
+        e.SongReplaceButton().onClick();
+        SELFTEST_CHECK(song.find("acid-seq-patch") != std::string::npos && e.SongStripText().isEmpty());
+        e.GetSqSession().SetParam(1, "cutoff", 1234);
+        for(int i = 0; i < 50; ++i)
+            e.Step(1);
+        e.RefreshNow();
+        const std::string babbage = song;
+        SELFTEST_CHECK(babbage.find("\"cutoff\": 1234") != std::string::npos);
+        // "Read from device" passes through an incomplete state that never reaches the song.
+        int other = 0;
+        e.patch_changed = [&](const std::string& t) { song = t; other += t != babbage; };
+        e.GetSqSession().Pull();
+        for(int i = 0; i < 500; ++i) {
+            e.Step(1);
+            e.RefreshNow();
+        }
+        SELFTEST_CHECK(other == 0 && song == babbage);
+        // Switched off and on: asked; "no" keeps both, the strip sends it later.
+        int asked = 0;
+        e.sq_upload_decision = [&](const AcidCompat&) { ++asked; return 0; };
+        SELFTEST_CHECK(Connect(e, kBabbage) && asked == 1 && other == 0 && e.GetSqSimulator()->Value(1, 4) != 1234000);
+        SELFTEST_CHECK(e.SongHeld() == SongHold::Differs && e.SongSendButton().isVisible());
+        ShotOf(e, "song-differs.png");
+        e.SongSendButton().onClick();
+        for(int i = 0; i < 1000; ++i) {
+            e.Step(1);
+            e.RefreshNow();
+        }
+        SELFTEST_CHECK(e.GetSqSimulator()->Value(1, 4) == 1234000 && e.SongStripText().isEmpty() && other == 0);
+        // A BABBAGE song while a KEKULÉ is connected, loaded from the project.
+        SELFTEST_CHECK(Connect(e, kKekule));
+        e.LoadProjectPatch(babbage);
+        e.RefreshNow();
+        SELFTEST_CHECK(song == babbage && e.SongHeld() == SongHold::OtherDevice);
+        e.Disconnect();
+        e.RefreshNow();
+        SELFTEST_CHECK(song == babbage && other == 0);
+        // A project of a newer version stays as it is.
+        const std::string newer = "{\"format\": \"acid-seq-patch\", \"format_version\": 99}";
+        e.LoadProjectPatch(newer);
+        SELFTEST_CHECK(Connect(e, kBabbage) && song == newer && e.SongHeld() == SongHold::Unreadable);
+        // Dragging a sound parameter is heard before the mouse is released.
+        e.GetSqPanel().SelectTab(1);
+        juce::Slider* cutoff = e.GetSqPanel().ParamSlider("cutoff");
+        SELFTEST_CHECK(cutoff != nullptr);
+        for(int i = 0; i < 100; ++i) {
+            cutoff->setValue(2000 + i, juce::sendNotificationSync);
+            e.Step(1);
+        }
+        SELFTEST_CHECK(e.GetSqSimulator()->Value(1, 4) >= 2000000);
+        for(int i = 0; i < 60; ++i)
+            e.Step(1);
+        e.RefreshNow();
+        SELFTEST_CHECK(e.GetSqSimulator()->Value(1, 4) == 2099000 && std::abs(cutoff->getValue() - 2099.0) < 0.001);
+        Say("PASS song: the patch survives restart, unplugging, another instrument, reading again and a newer format; live dragging");
     }
 
     // ------------------------------------------------------------------ SD card page
