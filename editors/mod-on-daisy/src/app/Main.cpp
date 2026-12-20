@@ -52,6 +52,7 @@ class SelfTest {
         AcidSeq();
         Streichwurst();
         SongSafety();
+        KekuleSound();
         SdNoInstrument();
         SdCycle("Simulator: MESSIER MOD", true, true, "dcp-nebulae-mod");
         SdCycle("Simulator: FERRUM MOD", true, false, "dcp-looper-mod");
@@ -470,6 +471,54 @@ class SelfTest {
         e_.RefreshNow();
         SELFTEST_CHECK(!e_.GetSqPanel().isVisible() && !e_.SqActive() && !e_.GetSession().Connected());
         Say("PASS Streichwurst: SQ pages by contract page, matrix alongside, edits, song patch with matrix");
+    }
+
+    // KEKULÉ's sound parameters: the page shows what the kit reports, an edit reaches the
+    // firmware's parameters while dragging, a pot moved on the kit shows up.
+    void KekuleSound() {
+        namespace pm = physical_modeling;
+        e_.ConnectTo(PortIndex("Simulator: KEKULÉ"));
+        SELFTEST_CHECK(Settle());
+        e_.RefreshNow();
+        const std::string patch = e_.PatchText();
+        e_.ShowSound(true);
+        e_.Step(200);
+        e_.RefreshNow();
+        ui::KekulePanel& page = e_.GetKekulePanel();
+        SELFTEST_CHECK(e_.SoundShown() && page.ValueText(5) == "80 %" && page.ValueText(0) == "+0.0 st");
+        SELFTEST_CHECK(page.ValueText(11) == "?" && page.ModelBox().getNumItems() == 6 && page.ModelBox().getSelectedId() == 1);
+        KekuleSim* kit = e_.GetKekuleSimulator();
+        SELFTEST_CHECK(kit != nullptr);
+        for(int v = 0; v <= 100; ++v) {
+            page.Control(1).setValue(v, juce::sendNotificationSync);
+            e_.Step(1);
+            SELFTEST_CHECK(v < 50 || kit->parameters.Target(pm::Structure) > 0.2f);
+        }
+        page.Control(11).setValue(64, juce::sendNotificationSync);
+        page.ModelBox().setSelectedId(4, juce::sendNotificationSync);
+        e_.Step(600);
+        e_.RefreshNow();
+        SELFTEST_CHECK(std::abs(kit->parameters.Target(pm::Structure) - 100.0f / 127.0f) < 0.001f && page.ValueText(1) == "79 %");
+        SELFTEST_CHECK(std::abs(kit->parameters.Target(pm::Master) - 64.0f / 127.0f) < 0.001f && page.ValueText(11) == "50 %");
+        SELFTEST_CHECK(kit->parameters.DesiredModel() == 3 && page.ModelBox().getSelectedId() == 4);
+        e_.GetSimulator()->bases[2] = 1.0f; // VR3 turned on the kit
+        e_.Step(200);
+        SELFTEST_CHECK(page.ValueText(2) == "100 %" && page.Control(2).getValue() == 127.0);
+        SELFTEST_CHECK(e_.PatchText() == patch && InSync()); // the matrix patch is not touched
+        Shot("kekule-sound.png");
+        e_.ShowSdPage(true);
+        SELFTEST_CHECK(!e_.SoundShown());
+        e_.ShowSdPage(false);
+        e_.ShowSound(false);
+        SELFTEST_CHECK(!e_.SoundShown());
+        e_.ShowSound(true);
+        e_.ConnectTo(PortIndex("Simulator: Toy Piano"));
+        SELFTEST_CHECK(Settle());
+        e_.RefreshNow();
+        SELFTEST_CHECK(!e_.SoundShown()); // only KEKULÉ has the page
+        e_.ShowSound(false);
+        e_.Disconnect();
+        Say("PASS KEKULÉ sound parameters: reported values, live dragging, model, write-only values, patch untouched");
     }
 
     // The patch in the song survives a kit that restarts, disappears or is another one

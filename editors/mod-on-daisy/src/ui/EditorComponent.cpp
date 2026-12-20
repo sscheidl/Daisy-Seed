@@ -73,6 +73,9 @@ EditorComponent::EditorComponent(bool with_simulators, bool sd_page)
     session_.log = [this](LogKind k, const std::string& text) { Log(k, U(text)); };
     session_.monitor = [this](const MonitorValues& m) {
         grid_.SetMonitor(m);
+        kekule_.OnMonitor(m);
+        if(kekule_panel_.isVisible())
+            kekule_panel_.Refresh();
         if(m.mode != mode_index_ || m.mode_origin != mode_origin_) {
             mode_index_ = m.mode;
             mode_origin_ = m.mode_origin;
@@ -103,8 +106,13 @@ EditorComponent::EditorComponent(bool with_simulators, bool sd_page)
                          "with the Daisy Web Programmer or “make program-dfu”."));
     update_.onClick = [this] { ConfirmFirmwareUpdate(); };
     addChildComponent(view_);
-    view_.setTooltip(U("Streichwurst: sound parameters (SQ) and modulation matrix (Mod on Daisy) of the same device"));
-    view_.onClick = [this] { ShowMatrix(!show_matrix_); };
+    view_.setTooltip(U("Sound parameters or modulation matrix of the connected instrument"));
+    view_.onClick = [this] {
+        if(sq_session_.Ready())
+            ShowMatrix(!show_matrix_);
+        else
+            ShowSound(!show_sound_);
+    };
     sq_panel_.matrix_text = [this] { return session_.Connected() ? SavePatch(model_, &session_.Device()) : std::string(); };
     sq_panel_.upload_matrix = [this](const std::string& text) {
         const LoadedPatch loaded = LoadPatch(text, model_);
@@ -208,6 +216,7 @@ EditorComponent::EditorComponent(bool with_simulators, bool sd_page)
         }
         RefreshAll();
     };
+    addChildComponent(kekule_panel_); // over the matrix while KEKULÉ's sound parameters are shown
     addChildComponent(sq_panel_); // over the matrix pages while an BABBAGE device is connected
     addChildComponent(sd_panel_); // over everything while the SD card page is shown (added last: on top)
 
@@ -368,6 +377,8 @@ void EditorComponent::ConnectTo(int index) {
         simulator_->bases = kSimInstruments[p.simulator].bases;
         simulator_->mode = kSimInstruments[p.simulator].mode;
         simulator_->EnableExtensions(kSimInstruments[p.simulator].extensions);
+        if(juce::String(simulator_->Info().key) == "physical-modeling")
+            AttachKekuleSim();
         session_.Connect(*simulator_, now_);
     } else {
         juce::String error;
@@ -422,6 +433,28 @@ void EditorComponent::ShowMatrix(bool on) {
     show_matrix_ = on && sq_session_.Ready() && sq_session_.Identity().HasModMatrix();
     RefreshAll();
     resized();
+}
+
+void EditorComponent::ShowSound(bool on) {
+    show_sound_ = on;
+    show_sd_ = false;
+    RefreshAll();
+    resized();
+}
+
+// The simulated KEKULÉ answers control changes as the firmware does: pot/CC positions and
+// the model come back with the monitor.
+void EditorComponent::AttachKekuleSim() {
+    kekule_sim_ = std::make_unique<KekuleSim>();
+    simulator_->instrument_midi = [this](uint8_t status, uint8_t data0, uint8_t data1) {
+        kekule_sim_->Midi(status, data0, data1);
+        for(const KekuleControl& c : kKekuleControls)
+            if(c.column >= 0)
+                simulator_->bases[std::size_t(c.column)] = kekule_sim_->parameters.Target(unsigned(c.column));
+        simulator_->mode = int(kekule_sim_->parameters.DesiredModel());
+        if(data0 == kKekuleModelCc)
+            simulator_->mode_origin = 1; // mod::kModeFromMidi
+    };
 }
 
 void EditorComponent::Disconnect() {
@@ -722,6 +755,8 @@ void EditorComponent::Advance(uint32_t now_ms) {
         for(const std::vector<uint8_t>& m : boot_port_->Take())
             boot_.OnMessage(m.data(), m.size());
     session_.Tick(now_);
+    if(IsKekuleConnected() && (midi_ || simulator_))
+        kekule_.Tick(now_, [this](const uint8_t* b, std::size_t n) { return midi_ ? midi_->Send(b, n) : simulator_->Send(b, n); });
     // SD card page: the CDC session and the workflow (SD_SHARE_PORT.md § 4). They run before
     // the port-release rule below, so the workflow attaches to a port the user just opened.
     ddp_session_.Tick(now_);
@@ -1081,7 +1116,9 @@ void EditorComponent::FinishFirmwareUpdate(BootRequest::Result result) {
 
 void EditorComponent::ReleasePort() {
     grid_.ClearMonitor();
+    kekule_.Reset(); // another kit, or the same one restarted: nothing is known any more
     simulator_.reset();
+    kekule_sim_.reset();
     sd_sim_midi_.reset(); // the simulated kit itself (sd_sim_) stays plugged in
     sq_link_.send = {};
     md_link_.send = {};
@@ -1124,9 +1161,16 @@ void EditorComponent::RefreshAll() {
     const bool matrix_available = sq_ready && sq_session_.Identity().HasModMatrix();
     if(!matrix_available)
         show_matrix_ = false;
-    view_.setVisible(matrix_available);
+    const bool kekule = !sq_ready && IsKekuleConnected();
+    view_.setVisible(matrix_available || kekule);
     view_.setEnabled(session_.Connected() || show_matrix_);
-    view_.setButtonText(U(show_matrix_ ? "Sound parameters" : "Matrix"));
+    view_.setButtonText(U((kekule ? !show_sound_ : show_matrix_) ? "Sound parameters" : "Matrix"));
+    kekule_panel_.setVisible(kekule && show_sound_ && !show_sd_);
+    if(kekule_panel_.isVisible()) {
+        kekule_panel_.SetModels(session_.Device().modes);
+        kekule_panel_.setEnabled(session_.LinkHealth() != Health::NoReplies);
+        kekule_panel_.Refresh();
+    }
     RefreshPages();
     sq_panel_.setVisible(sq_ready && !show_matrix_ && !show_sd_);
     if(sq_ready && !show_matrix_) {
@@ -1292,6 +1336,7 @@ void EditorComponent::resized() {
         }
         song_text_.setBounds(strip);
     }
+    kekule_panel_.setBounds(r);
     sq_panel_.setBounds(r);
     sd_panel_.setBounds(r);
     {
