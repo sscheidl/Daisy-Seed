@@ -1,0 +1,79 @@
+# Claude Code work order — Daisy Control Panel: assessment and consolidation
+
+**Owner brief, 2026-12-20 | Gate A: assessment and decision proposal only.**
+The owner wants a more convincing, reliable Daisy development and control environment, not another sprawling development project. The end vision is useful for direction, but is not a requirement to build a complete framework now.
+
+## 1. Goal and boundaries
+
+Improve what already exists: Daisy Diagnostic Suite, Daisy Control Panel (DCP), the existing Daisy hardware editor plugin and the related native VST3 GUI experiments. Find and fix meaningful weaknesses, then consolidate overlapping host functionality where this brings practical benefit. Eventually a closed Daisy's Lab desktop enclosure should be usable for normal development and playing without routinely opening it to reach pots and buttons.
+
+**Long-term vision (explicitly non-binding):** one central Daisy Control Panel application with a coherent, professional, scalable GUI; integrated diagnosis and device management; reusable GUI/control building blocks for instrument and effect editors; Standalone and VST3 instrument/effect variants sharing a suitable core; reliable bidirectional control of the Seed3 hardware. A small set of synth/FX templates may ultimately emerge from repeated successful implementations. Firmware and desktop editor/plugin products may evolve independently and opt into framework updates. This is NOT a mandate to build a universal page builder, graphical template generator, dynamic plugin platform, generic synth framework, or a new DSP architecture. The platform is specific to the Seed3 Desktop Development Kit. At most, the generic TAUREON MIDI engine is a candidate dependency from the wider TAUREON ecosystem.
+
+**Challenge this direction.** Do not treat the owner's initial consolidation idea or this brief's suggested approach as a predetermined architecture. Propose a better, smaller route if the existing software or real-world workflow suggests one. An excellent outcome may be a modest set of repairs and a shared communication layer, without a new framework or complete merger.
+
+## 2. Starting point and repository evidence
+
+Read current AGENTS.md, README.md, HANDOVER.md, docs/MODULAR_DEVELOPMENT_POLICY.md and the relevant project documentation. Record actual examined commit SHAs; follow newer owner decisions and active work rather than silently reverting them. The preliminary inspection for this brief used these main snapshots on 2026-12-20 (refresh and reconcile relevant changes, not a requirement to reset a newer checkout):
+
+| Repository | Main snapshot | Role |
+| --- | --- | --- |
+| [sscheidl/Daisy-Seed](https://github.com/sscheidl/Daisy-Seed) | 95a43ff01dd31b5e3e59302d97a76929de26b762 | Primary repo and sole implementation target for this task |
+| [sscheidl/TAUREON-Synth-Tool-V4](https://github.com/sscheidl/TAUREON-Synth-Tool-V4) | d96d252cead0457d18d1b9df17f3cbf16d9b48a0 | Read-only MIDI engine reuse candidate |
+| [sscheidl/vst3_Plugins](https://github.com/sscheidl/vst3_Plugins) | 9171a13710d8e7b77815e3abe76adaf0a3cfa8af | Read-only reference for existing native plugin GUIs and reviewed implementation lessons |
+| [sscheidl/Daisy-Seed3-Desktop-Diagnostics](https://github.com/sscheidl/Daisy-Seed3-Desktop-Diagnostics) | 8a1be3e99612d0122f25b6e66eb2fa7e025d9cae | Historical repo only; diagnostics/docs/MIGRATION.md records its return to Daisy-Seed and end of standalone maintenance |
+
+### Daisy: inspect actual paths, not just historical plans
+
+- [Diagnostic Suite](../../diagnostics/README.md): Python/PySide6 host app (0.6.3 in its README), DDP v1 on USB CDC, separate dedicated diagnostic firmware, SD-card and CV/gate/audio evidence. Reuse [DDP specification](../../diagnostics/protocol/PROTOCOL.md), prior reviews, [test report](../../diagnostics/docs/TEST_REPORT.md), test fixtures and hardware reports as evidence. Do not equate LED command state with measured electrical/optical feedback. The integrated diagnostics/ tree is the source of truth, not the former standalone repo.
+- [Control Panel and Mod on Daisy editor](../../editors/mod-on-daisy/README.md): native JUCE, browser and VST3 variants. [CMake](../../editors/mod-on-daisy/CMakeLists.txt) specifies 0.5.6 at this snapshot and pinned JUCE 9.0.4. Inspect src/app, src/ui, src/core, src/plugin, and relevant web paths. Identify what the variants already share. The editor uses existing Mod/SQ sessions, parameter descriptions, patch schemas, simulation and analog/SD-management workflows; do not throw these away.
+- [Prior MIDI architecture decision](MIDI_ARCHITECTURE.md), especially section 8: the owner previously favored an instrument-plugin bridge with one port owner, no required Windows MIDI Services, common communication core and no new firmware protocols. A PortHub and an instrument plugin were proposed, not implemented in the cited decision. The present CMake target and src/plugin/Plugin.cpp still identify Mod on Daisy as a non-synth pass-through effect, with no host MIDI input/output. **Reconcile the plan with current code rather than restart the study.** The current src/ui/MidiPort.h already has a SendWorker and a bounded send queue/timeout, added after that plan; do not misdiagnose it as still using synchronous SysEx sends on the UI thread. Check actual ownership, lifecycle, remaining problems and the benefit/cost of a bridge.
+- [Automation-name probe](T4_PARAMETER_TITLES.md), [SD page work order](SD_PAGE_WORK_ORDER.md) and [SD page log](SD_PAGE_LOG.md) capture prior decisions and relevant test evidence. Check later findings too. Reuse working SD ownership/reconnect flows; the standalone-only restrictions are purposeful. Do not repeat the older T4 matrix unless the unresolved Studio One naming behavior actually determines the chosen solution.
+- Inspect [component registry](../../components/README.md), [Mod on Daisy protocol](../../modules/mod-on-daisy/docs/PROTOCOL.md), [SQ protocol](../../sequencers/step-seq/docs/PROTOCOL.md), common/bootloader and relevant instrument parameter registers. Preserve stable IDs, schemas, compatibility, echoes/response direction and accepted sound.
+
+### Existing native VST3 projects
+
+Read the separate vst3_Plugins README and instrument READMEs for Toy Piano Classic, Kekulé (instruments/torus-classic) and Mendelejew (instruments/elements), plus current GUI source, relevant reviews and DAW reports. These are native desktop instruments with CPU DSP, Steinberg SDK/VSTGUI, reusable interaction/layout lessons and established plugin identity/state practices. They are **not** presently the same thing as Daisy hardware-controller plugins. Identify transferable UI/interaction ideas and code only where it meaningfully helps DCP; compare the effort of implementing equivalent controls in the current JUCE UI. Do not port their DSP, collapse their repository into Daisy, or force a GUI-toolkit conversion. Keep accepted identities, patches and native instrument behavior intact.
+
+### TAUREON MIDI engine
+
+Read TAUREON-Synth-Tool-V4/AGENTS.md and [docs/engine/REUSE.md](https://github.com/sscheidl/TAUREON-Synth-Tool-V4/blob/main/docs/engine/REUSE.md), current CMake targets/public headers, relevant ADRs, latest review/verification and the ongoing comparison work (if available). The existing Qt-independent C++20 internal CMake package is versioned, with Core, optional WinMM and WMS components, a transport interface and MIDI/SysEx transfer facilities. Check actual available version/API at review HEAD; the cited reuse document names 0.5.0. Its Windows/MSVC/toolchain and deployment requirements differ from Daisy's current JUCE/C++17 implementation. TAUREON's software evidence is not proof of working real-device MIDI/SysEx in the intended Daisy/Studio One path. Do not change TAUREON or commit a dependency during this assessment.
+
+## 3. Gate A — the actual authorized work
+
+### A1. Focused inventory and quality review
+
+Map what already works, what is duplicated (e.g. serial/SD management, MIDI transport/queues, parameter models, widgets), what remains defective or awkward in practice, and which architectural decisions have already been made. Trace a few real end-to-end flows in source: discover/connect, pot/button control and instrument parameter read/write, status/patch sync, DAW/editor port use, disconnect/firmware change, and diagnostic/SD personality change. Prioritize user-visible problems; distinguish a proven defect, a plausible risk, and an unimplemented feature. Use existing issue/review/test reports, exact file/function references and relevant revisions. No need to inventory every instrument, function, or test case.
+
+### A2. Practical decision about unification and communication
+
+Assess whether Diagnostics, Instrument/FX and Device Management should become areas of one DCP desktop application, share a core while retaining separate applications, or be consolidated more incrementally. Diagnostic DDP/USB CDC may remain a dedicated adapter; music/control can remain MIDI/SysEx. Do not force DDP over MIDI. Maintain dedicated diagnostic firmware and its board-test independence.
+
+For MIDI, compare (a) continuing/improving existing Daisy/JUCE transport, (b) selective reuse of TAUREON (e.g. transport, parser or transfer primitives), (c) adopting its reusable CMake engine with only necessary components. Compare the actual benefits for Daisy, code and build integration/ABI/language/runtime, route ownership, latency, nonblocking/lifetime/reconnect, SysEx framing and pacing, and maintenance/licence costs. Use the already-planned TAUREON comparison with libremidi and Microsoft MIDI Services if results exist; otherwise mention relevant gaps without duplicating that study. Do not require WMS, a second USB-MIDI port, a driver or new middleware without a justified owner decision. No code prototype unless a small isolated local check is necessary to decide a concrete open question; such checks must be non-invasive and not change product source.
+
+**Bidirectional contract:** device-reported/applied state is distinct from an accepted command, cached value, physical sensor position, and requested host value. Preserve stable parameter IDs, firmware capability detection, reconnect read-before-write and echo/feedback-loop prevention. Non-motorized knobs don't move in response to remote edits: distinguish actual ADC/pot state from active parameter, apply existing pickup/soft-takeover where appropriate, and never imply physical movement. For development, assess which functions (including functional virtual button events) are remotely available today and what would be missing with a closed enclosure. Do not fake raw hardware measurements by remote commands. Hardware-specific/boot recovery controls remain dependent on actual firmware capabilities.
+
+Separate native sound-generating VSTi, hardware instrument-editor/bridge, and hardware FX editor roles. Audio still travels to/from Daisy via the external audio interface; a hardware control plugin need not generate desktop audio. Explain what happens to notes/CC/AT/clock, automation, preset/total recall, multiple instances and ownership when Studio One and standalone coexist. A plugin that changes its role must not silently replace an older saved pass-through effect (use a separately identified product if needed).
+
+### A3. Claude's independent proposal — mandatory before implementation
+
+Challenge our direction and present **your own recommendation**. Compare at least a minimal repair-only route with a staged consolidation route; include a more suitable alternative if you see one. Evaluate user benefit, effort, technical risk, dependencies and what can be deferred. Recommend the smallest worthwhile first increment (roughly two or three concrete changes), choose a sensible candidate reference instrument or FX only if it helps validate that increment, and explain why. If our framework vision or a merger is unnecessary, say so plainly. A modest shared core and a better GUI may be sufficient for the foreseeable future. Do not over-engineer a general template system. Tell the owner what you would deliberately NOT build.
+
+**Deliverable:** write docs/dcp/CONSOLIDATION_ASSESSMENT.md in English, with concise executive summary, examined SHAs, existing evidence/version and unresolved status, prioritized finding table (impact, evidence/path, effort, recommendation), options and recommended direction, and a proposed short implementation sequence with specific affected areas, expected practical benefit and only necessary validation. Include the TAUREON conclusion (adopt selectively, fully, or not at all, with reasons) and any decisions explicitly needing owner approval. Prefer a concise actionable report over hundreds of checklist entries.
+
+**STOP at Gate A.** Present your recommendation to the owner and wait for an explicit decision before implementation. This includes fixes, GUI migration, code extraction, new dependency/submodule, protocol/firmware changes, and consolidation. Do not assume approval from this work order. A separate Codex review can follow without concurrent changes in the same code. Do not modify the other repositories, invoke paid/heavy workflows or flash hardware. Work on a dedicated Claude branch based on up-to-date origin/main with this brief included, and use the repository's PR process; do not merge. No product code changes in this assessment PR.
+
+## 4. After the owner decides — staged direction, NOT authorization yet
+
+1. **Repair before merger.** Apply only agreed high-value fixes to existing components, preserving working functionality.
+2. **Consolidate the common services.** Extract/reuse only justified shared code in the chosen host core; retain separate transport adapters and GUI/standalone/plugin shells as appropriate. Independently version contracts/components. No blanket platform migration.
+3. **Prove one practical reference.** One high-quality scalable instrument/FX editor derived from existing UI/parameter work; target reliable use in the owner's Studio One + Daisy + AudioFuse setup and closed enclosure. Consider separate synth/FX GUI templates only when reuse is demonstrated. Later adoption of framework revisions by any firmware or VST(i) is deliberate, not mandatory.
+
+Stop and seek owner decision for new incompatibility, pinned dependency change, changed firmware sound/golden output, large scope increase or hardware/action approvals. Preserve the existing modular architecture policy.
+
+## 5. Validation discipline — critical owner constraint
+
+A great deal has already been tested. **Do not run a comprehensive revalidation, recreate elaborate test matrices, or enumerate every conceivable edge case.** Start by using existing results at their documented versions. Never label old evidence as measuring a changed build. Run existing focused checks for the particular code affected after the owner authorizes implementation; add only a necessary regression for a demonstrated defect or meaningful new path, with a specific practical reason. Do not run full all-projects/sanitizer/thread/browser/DAW matrices by default. No manual Actions dispatch or new expensive triggers. Report evidence class and limitations; respect AGENTS.md, especially nonblocking realtime work, SD ownership safety, no flash/write/release without approval, accepted sound and stable plugin/patch IDs.
+
+Final acceptance later should be a few ordinary workflows (connect/control two ways, realistic DAW use, recover a reconnect, reopen the relevant patch/project). Reuse known results rather than repeat them. Real hardware and Studio One observations remain the owner's decision and are MEASURED only when actually observed.
+
+**Success is fewer duplicated paths, fewer real frustrations and a credible route to a polished Daisy control environment — not the size of the new architecture or number of tests.**
