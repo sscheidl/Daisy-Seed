@@ -4,6 +4,8 @@
 // (SdSharePanel) beside it. Everything runs on the GUI thread; a 10 ms timer drives the
 // sessions (timeouts, coalesced edits), the SD share workflow and the simulators.
 #include "../core/Bootloader.h"
+#include "../core/KekuleControls.h"
+#include "../core/KekuleSim.h"
 #include "../core/PatchFile.h"
 #include "../core/SdShare.h"
 #include "../core/SdShareSim.h"
@@ -12,6 +14,7 @@
 #include "../core/SongState.h"
 #include "../core/SqSimulator.h"
 #include "../core/StreichwurstSim.h"
+#include "KekulePanel.h"
 #include "MatrixGrid.h"
 #include "MidiPort.h"
 #include "SdSharePanel.h"
@@ -57,6 +60,11 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     // Streichwurst: Mod on Daisy runs alongside SQ on the same port; this shows its pages.
     void ShowMatrix(bool on);
     bool MatrixShown() const { return show_matrix_; }
+    // KEKULÉ: its sound parameters (control changes) instead of the matrix page.
+    void ShowSound(bool on);
+    bool SoundShown() const { return kekule_panel_.isVisible(); }
+    KekulePanel& GetKekulePanel() { return kekule_panel_; }
+    KekuleSim* GetKekuleSimulator() { return kekule_sim_.get(); }
     bool SqActive() const {
         return sq_session_.GetPhase() == SqSession::Phase::Reading || sq_session_.GetPhase() == SqSession::Phase::Ready;
     }
@@ -220,6 +228,7 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     void AnswerSong(int choice);
     void CloseSongQuestion();
     void RefreshSongStrip();
+    void AttachKekuleSim();
     // SD card page
     std::vector<std::string> SdPortCandidates();
     std::unique_ptr<sd::MidiLink> OpenSdLink(const std::string& name, std::string& error);
@@ -255,6 +264,11 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     bool md_alongside_ = false; // SQ 1.1 device with CapModMatrix: MD session started on its port
     bool show_matrix_ = false;  // matrix pages instead of the SQ pages
     SqPanel sq_panel_{sq_session_};
+    bool IsKekuleConnected() const { return session_.Connected() && IsKekule(session_.Device()); }
+    KekuleControls kekule_;
+    KekulePanel kekule_panel_{kekule_};
+    std::unique_ptr<KekuleSim> kekule_sim_; // behind "Simulator: KEKULÉ"
+    bool show_sound_ = false;               // KEKULÉ: sound parameters instead of the matrix
     bool md_pending_ = false;        // real port: Mod on Daisy is tried once SQ did not answer
     bool sq_always_upload_ = false;  // VST3: "Always send" chosen for this plugin instance
     SongState song_;                 // VST3: the patch in the song and when it may change
@@ -308,7 +322,7 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     juce::ComboBox port_;
     juce::TextButton connect_{"Connect"};
     juce::TextButton update_;
-    juce::TextButton view_; // Streichwurst: "Matrix" / "Sound parameters"
+    juce::TextButton view_; // Streichwurst and KEKULÉ: "Matrix" / "Sound parameters"
     juce::TextButton page_matrix_{"Matrix"}, page_sd_{"SD card"};
     juce::Label status_;
     juce::Label mode_; // active instrument mode, e.g. "Model: Western Chords"

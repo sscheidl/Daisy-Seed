@@ -3,6 +3,15 @@
 Versions come from `CMakeLists.txt` (standalone and VST3) and `web/version.js` (browser).
 Hardware results are recorded in the test sheets, never here.
 
+## 0.5.8 / browser 0.4.5 (2026-12-20)
+
+* **KEKULÉ has a page "Sound parameters"** (button at the top right, app and VST3): model, Frequency, Structure,
+  Brightness, Damping, Position, Excitation, Dry/Wet, the four reverb values and master volume. It uses the
+  control changes the firmware already understands (CC 20–28 and 30–33); no firmware update is needed.
+  * Seven values and the model follow the kit, also when a pot is moved. The kit does not report reverb
+    decay, damping, diffusion, input and master volume: they show "?" until they are set here.
+  * These values are not part of the patch file or the song. Nothing is sent before the first edit.
+
 ## 0.5.7 / browser 0.4.5 (2026-12-20)
 
 * **VST3: the patch in the song is no longer lost** when the kit restarts, is unplugged, is still being

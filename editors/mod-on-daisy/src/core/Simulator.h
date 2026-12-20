@@ -6,6 +6,7 @@
 #include "mod_on_daisy/module.h"
 #include <array>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -20,6 +21,8 @@ class Simulator : public Transport {
     // Instrument mode the simulated instrument reports (Extensions::modes); -1 = none.
     int mode = -1;
     uint8_t mode_origin = 0; // mod::kModeFromDevice
+    // Messages Mod on Daisy leaves to the instrument (control changes of the sound parameters).
+    std::function<void(uint8_t status, uint8_t data0, uint8_t data1)> instrument_midi;
 
     explicit Simulator(const mod::InstrumentInfo& info, uint32_t seed = 1) : info_(info), rng_(seed | 1) {
         module_->Init(info_, kSampleRate, kBlock);
@@ -111,7 +114,8 @@ class Simulator : public Transport {
             msg.data0 = m.size() > 1 ? m[1] : 0;
             msg.data1 = m.size() > 2 ? m[2] : 0;
         }
-        module_->controller.HandleMidi(msg);
+        if(!module_->controller.HandleMidi(msg) && msg.status != 0xF0 && instrument_midi)
+            instrument_midi(msg.status, msg.data0, msg.data1);
     }
 
     uint32_t Random() {

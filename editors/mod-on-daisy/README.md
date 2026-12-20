@@ -378,6 +378,19 @@ and provides the `.exe`. It only starts manually: GitHub → Actions → **Edito
 * The VST3 interface (included in JUCE) has been under **MIT** (Steinberg) since 2025.
   The VST logo is not used; Steinberg's own rules would apply to it.
 
+## KEKULÉ: sound parameters
+
+With the Mod on Daisy build of KEKULÉ connected, the button "Sound parameters" at the top right
+opens a page with the model and twelve sound values; "Matrix" goes back.
+
+* The page sends the control changes of the firmware
+  ([MIDI.md](../../instruments/kekule/docs/MIDI.md)), so it works with the firmware you have.
+* Frequency, Structure, Brightness, Damping, Position, Excitation, Dry/Wet and the model follow the
+  kit. The kit does not report the reverb values and master volume; they show "?" until you set them.
+* The values belong to the kit: they are **not in the patch file or the song**, and a restart of the
+  kit resets them. A pot takes over as soon as it is moved. Frequency has no exact zero over MIDI
+  (steps of 0.38 semitones); only the pot reaches it.
+
 ## VST3 plugin for Studio One
 
 The same editor as the plugin "Mod on Daisy" (vendor "Daisy-Seed", category
