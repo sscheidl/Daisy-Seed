@@ -9,7 +9,7 @@ HEADERS = $(wildcard src/core/*.h) $(wildcard ../../sequencers/step-seq/include/
 # Streichwurst register, tables and Mod on Daisy columns (simulator and its tests).
 SQ_INCLUDES = -I../../sequencers/step-seq/include -I../../instruments/streichwurst/include -I../../instruments/streichwurst/src -I../../effects/streichwurst-fx/include -D_USE_MATH_DEFINES
 HEADERS += $(wildcard ../../instruments/streichwurst/src/*.h) $(wildcard ../../instruments/streichwurst/include/streichwurst/*.h)
-test: $(HEADERS) tests/test_core.cpp tests/test_sd_share.cpp tests/test_serial_transport.cpp tests/test_send_worker.cpp tests/test_sq.cpp tests/test_streichwurst.cpp
+test: $(HEADERS) tests/test_core.cpp tests/test_sd_share.cpp tests/test_serial_transport.cpp tests/test_send_worker.cpp tests/test_sq.cpp tests/test_song_state.cpp tests/test_streichwurst.cpp
 	mkdir -p build/host
 	$(HOST_CXX) $(HOST_FLAGS) $(INCLUDES) tests/test_core.cpp -o build/host/test_core
 	./build/host/test_core
@@ -22,6 +22,8 @@ test: $(HEADERS) tests/test_core.cpp tests/test_sd_share.cpp tests/test_serial_t
 	./build/host/test_send_worker
 	$(HOST_CXX) $(HOST_FLAGS) $(INCLUDES) $(SQ_INCLUDES) tests/test_sq.cpp -o build/host/test_sq
 	./build/host/test_sq
+	$(HOST_CXX) $(HOST_FLAGS) $(INCLUDES) $(SQ_INCLUDES) tests/test_song_state.cpp -o build/host/test_song_state
+	./build/host/test_song_state
 	$(HOST_CXX) $(HOST_FLAGS) $(INCLUDES) $(SQ_INCLUDES) tests/test_streichwurst.cpp -o build/host/test_streichwurst
 	./build/host/test_streichwurst
 	$(HOST_CXX) $(HOST_FLAGS) $(INCLUDES) $(SQ_INCLUDES) tests/test_ambient.cpp -o build/host/test_ambient

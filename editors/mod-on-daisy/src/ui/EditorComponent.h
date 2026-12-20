@@ -9,6 +9,7 @@
 #include "../core/SdShareSim.h"
 #include "../core/SimInstruments.h"
 #include "../core/Simulator.h"
+#include "../core/SongState.h"
 #include "../core/SqSimulator.h"
 #include "../core/StreichwurstSim.h"
 #include "MatrixGrid.h"
@@ -62,6 +63,14 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     // Answer to "send the project's BABBAGE patch?" (VST3 song state): 0 no, 1 yes, 2 always.
     // Set by the self-test; otherwise a dialog asks.
     std::function<int(const AcidCompat&)> sq_upload_decision;
+    // The same question for a matrix patch that differs from the kit's: 0 no, 1 yes.
+    std::function<int()> matrix_upload_decision;
+    // Self-test: the song strip and its choices; a new song.
+    SongHold SongHeld() const { return song_.Hold(); }
+    juce::String SongStripText() const { return song_text_.isVisible() ? song_text_.getText() : juce::String(); }
+    juce::TextButton& SongSendButton() { return song_send_; }
+    juce::TextButton& SongReplaceButton() { return song_replace_; }
+    void ForgetSong() { song_ = SongState{}; }
     Simulator* GetSimulator() { return simulator_.get(); }
     MatrixGrid& Grid() { return grid_; }
     SourcePanel& Source(int i) { return *sources_[std::size_t(i)]; }
@@ -120,13 +129,15 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     // Connects on its own to the first Daisy port whenever one appears while offline,
     // unless the user pressed "Disconnect" (GUI.md § 3).
     bool auto_connect = false;
-    // Called on the message thread whenever the patch text changes (plugin state).
+    // Called on the message thread whenever the song's patch changes (plugin state). Set: the
+    // song state is kept (core/SongState.h); the standalone app has none.
     std::function<void(const std::string&)> patch_changed;
     // The patch as a .modpatch text, as "Save file" writes it.
     std::string PatchText() const;
     // The patch stored in the project: shown at once, sent to the device when connected
-    // (now or at the next connection). Columns that mean something else on the device are
-    // left out without asking, as "Load without affected" does.
+    // (now or at the next connection); a product patch is asked for. Columns that mean
+    // something else on the device are left out, as "Load without affected" does; the song
+    // keeps the complete patch. Nothing is sent to another instrument.
     void LoadProjectPatch(const std::string& text);
 
   private:
@@ -201,7 +212,14 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     void SendProjectPatch(const LoadedPatch& loaded);
     void ConfirmFirmwareUpdate();
     void FinishFirmwareUpdate(BootRequest::Result result);
-    void AskProjectUpload();
+    SongLink CurrentSongLink() const;
+    void UpdateSong();     // the song's patch after anything changed; carries out what follows
+    void SendSong();
+    void ShowSongOffline();
+    void AskSong();
+    void AnswerSong(int choice);
+    void CloseSongQuestion();
+    void RefreshSongStrip();
     // SD card page
     std::vector<std::string> SdPortCandidates();
     std::unique_ptr<sd::MidiLink> OpenSdLink(const std::string& name, std::string& error);
@@ -238,9 +256,13 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     bool show_matrix_ = false;  // matrix pages instead of the SQ pages
     SqPanel sq_panel_{sq_session_};
     bool md_pending_ = false;        // real port: Mod on Daisy is tried once SQ did not answer
-    bool sq_was_ready_ = false;
     bool sq_always_upload_ = false;  // VST3: "Always send" chosen for this plugin instance
-    std::optional<AcidPatch> sq_project_; // BABBAGE song state waiting for a device and a decision
+    SongState song_;                 // VST3: the patch in the song and when it may change
+    bool updating_song_ = false;
+    juce::Component::SafePointer<juce::AlertWindow> song_question_;
+    unsigned song_question_id_ = 0;  // an answer counts only for the connection it was asked on
+    juce::Label song_text_;          // strip below the header while the song keeps its own patch
+    juce::TextButton song_send_, song_replace_;
     std::unique_ptr<MidiPort> midi_;
     BootRequest boot_;
     std::unique_ptr<MidiPort> boot_port_; // opened only for the request while offline
@@ -249,7 +271,6 @@ class EditorComponent : public juce::Component, private juce::Timer, private juc
     bool manual_clock_ = false;
     bool user_disconnected_ = false;              // "Disconnect" pressed: no automatic reconnection
     bool was_connected_ = false;                  // to notice the moment a connection is ready
-    std::optional<LoadedPatch> pending_project_;  // project patch waiting for a connection
     std::string last_patch_text_;
     juce::String auto_tried_;                     // port list of the last automatic attempt
     uint32_t now_ = 0, last_ports_ = 0;

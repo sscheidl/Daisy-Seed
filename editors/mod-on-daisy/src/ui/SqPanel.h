@@ -386,11 +386,8 @@ class SqPanel : public juce::Component {
                 row.slider->setEnabled(!p.Readonly());
                 if(p.type != 1) // wide ranges (Hz, ms) show one decimal, narrow ones two
                     row.slider->setNumDecimalPlacesToDisplay(p.max - p.min >= 100000 ? 1 : 2);
-                row.slider->onDragEnd = [this, comp, key, sl = row.slider.get()] { s_.SetParam(comp, key, sl->getValue()); };
-                row.slider->onValueChange = [this, comp, key, sl = row.slider.get()] {
-                    if(!sl->isMouseButtonDown())
-                        s_.SetParam(comp, key, sl->getValue()); // typed into the text box
-                };
+                // Dragging, wheel and text box: heard at once, at the pace the device confirms.
+                row.slider->onValueChange = [this, comp, key, sl = row.slider.get()] { s_.SetParamLive(comp, key, sl->getValue()); };
                 param_box_.addAndMakeVisible(*row.slider);
             }
             rows_.push_back(std::move(row));
@@ -407,7 +404,7 @@ class SqPanel : public juce::Component {
             if(!p)
                 continue;
             if(row.slider && !row.slider->isMouseButtonDown())
-                row.slider->setValue(p->Value(), juce::dontSendNotification);
+                row.slider->setValue(s_.LiveValue(std::size_t(ci), row.key).value_or(p->Value()), juce::dontSendNotification);
             if(row.combo)
                 row.combo->setSelectedId(int(p->Value() + 0.5) + 1, juce::dontSendNotification);
             if(row.toggle)
