@@ -28,6 +28,7 @@ Check the BIN against `SHA256SUMS` before using its linked flash guide. Record h
 | [`kekule-fx-ambient`](../instruments/kekule/) | `KekuleFxAmbient-v<version>.bin` |
 | [`kekule-fx-torus`](../instruments/kekule/) | `KekuleFxTorus-v<version>.bin` |
 | [`kekule-mod`](../instruments/kekule/) | `KekuleMod-v<version>.bin` |
+| [`mendelejew`](../instruments/mendelejew/) | `Mendelejew-v<version>.bin` |
 | [`messier`](../instruments/messier/) | `Messier-v<version>.bin` |
 | [`messier-mod`](../instruments/messier/) | `MessierMod-v<version>.bin` |
 | [`mod-bench`](../modules/mod-on-daisy/bench/) | `ModBench-v<version>.bin` |
