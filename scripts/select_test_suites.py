@@ -50,6 +50,12 @@ def select_suites(changed):
         'sequencers/step-seq/tests/fakes/', *('sequencers/step-seq/include/step_seq/' + name for name in
                                               ('device.h', 'diagnostics.h', 'spsc.h', 'sq_protocol.h',
                                                'param_table.h', 'pattern.h', 'cv.h'))))
+    # MENDELEJEW: the pinned voice, its product and firmware test; the product embeds the SQ
+    # device, queues and diagnostics of Step Seq and its test runs on the Step Seq fakes.
+    mendelejew = (shared or sq_contract or sq_generator or touched(
+        'instruments/mendelejew/', 'sequencers/step-seq/tests/fakes/',
+        *('sequencers/step-seq/include/step_seq/' + name for name in
+          ('device.h', 'diagnostics.h', 'spsc.h', 'sq_protocol.h', 'param_table.h', 'pattern.h', 'cv.h'))))
     stepseq = acid_common or touched('sequencers/step-seq/')
     acid303 = acid_common or fixtures or touched('instruments/acid-303/') # renders the 303 fixture
     drive = acid_common or dsp or fx_contract or fixtures or touched('effects/drive/')
@@ -86,6 +92,7 @@ def select_suites(changed):
         # Any change to one of its cores also tests the composed product.
         'babbage': stepseq or acid303 or drive or delay or touched('instruments/babbage/'),
         'streichwurst': streichwurst,
+        'mendelejew': mendelejew,
         # Cumulonimbus (Clouds granular FX) and its Toy Piano product: the component, the Torus reverb
         # and FX contract it composes, the Toy Piano sources and the Mod on Daisy API.
         'cumulonimbus': shared or fx or mod_api or touched('effects/cumulonimbus/', 'instruments/toy-piano/'),
@@ -95,7 +102,7 @@ def select_suites(changed):
         suites = {key: True for key in suites}
     suites['submodules'] = any(suites[k] for k in ('toy', 'kekule', 'messier', 'ferrum', 'fourier', 'tape',
                                                     'stepseq', 'acid303', 'drive', 'delay', 'babbage',
-                                                    'streichwurst', 'cumulonimbus'))
+                                                    'streichwurst', 'mendelejew', 'cumulonimbus'))
     return suites
 
 

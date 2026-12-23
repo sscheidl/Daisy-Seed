@@ -335,6 +335,16 @@
       },
       "provenance": "instruments/streichwurst/docs/PROVENANCE.md"
     },
+    "mendelejew-voice": {
+      "kind": "instrument",
+      "source": "instruments/mendelejew/voice",
+      "version": {
+        "type": "macro",
+        "path": "instruments/mendelejew/include/mendelejew/version.h",
+        "name": "MENDELEJEW_VOICE_VERSION"
+      },
+      "provenance": "instruments/mendelejew/UPSTREAM.md"
+    },
     "streichwurst-fx": {
       "kind": "effect",
       "source": "effects/streichwurst-fx/include/streichwurst_fx",
@@ -1059,6 +1069,22 @@
         "mod-editor-web",
         "mod-editor-juce",
         "mod-editor-vst3"
+      ]
+    },
+    "mendelejew": {
+      "version": {
+        "type": "macro",
+        "path": "instruments/mendelejew/src/version.h",
+        "name": "MENDELEJEW_VERSION"
+      },
+      "directory": "instruments/mendelejew/build",
+      "image": "Mendelejew",
+      "marker": "MENDELEJEW-FW-VERSION=",
+      "device_id": "mendelejew",
+      "components": [
+        "mendelejew-voice",
+        "step-seq",
+        "bootloader-entry"
       ]
     },
     "streichwurst-fx": {
