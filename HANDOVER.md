@@ -13,9 +13,8 @@ step, `gen_params.py`). Start with
 [VALIDATION.md](instruments/mendelejew/docs/VALIDATION.md). Local results: host suite and
 ASan/UBSan PASS, voice bit-identical to the pinned engine, image 463,616 B, image check PASS;
 ThreadSanitizer NOT RUN (Windows), hardware NOT MEASURED. Next, in this order:
-1. Candidate image: built from the branch's first commit into
-   `firmware/mendelejew/0.1.0+<commit7>/` of the main checkout (SHA-256 in its `SHA256SUMS`
-   and in VALIDATION.md). Merge of the pull request is the owner's.
+1. Candidate image: `firmware/mendelejew/0.1.0+4a15eb7/` of the main checkout, built from
+   commit `4a15eb7` (SHA-256 in its `SHA256SUMS` and in VALIDATION.md), status `candidate`. Merge of the pull request is the owner's.
 2. Owner: dry hardware gate ([HARDWARE_TEST.md](instruments/mendelejew/docs/HARDWARE_TEST.md),
    part A) and the choice between panel maps A and B
    ([PANEL_MAPS.md](instruments/mendelejew/docs/PANEL_MAPS.md), sections 7 and 8).

@@ -4,8 +4,9 @@ As of 2026-12-23. Every row is **NOT MEASURED** until the owner carries it out o
 reports the result. The agent does not flash; flashing only when the owner has put the kit into
 the bootloader and asked for it ([FLASHING.md](../../../docs/FLASHING.md)).
 
-Image: the candidate in `firmware/mendelejew/0.1.0+<commit7>/` of the main checkout (created
-from the commit; quote its SHA-256 with the results). Before flashing:
+Image: the candidate `firmware/mendelejew/0.1.0+4a15eb7/Mendelejew-v0.1.0.bin` of the main
+checkout, SHA-256 `211f7d59344136d60868b50262e17314516c1890c881b093fd76d797843f9a29`. Quote
+the SHA-256 with the results. Before flashing:
 `python scripts/check-firmware.py <bin>`.
 
 Reading the counters: `python sequencers/step-seq/tools/sq_probe.py stats` (and `reset-stats`),
@@ -35,7 +36,7 @@ Pass condition of the work order: callback peak at most **70 % of the callback p
 | D12 | Free stack after D9 | Clearly above 0; record | NOT MEASURED |
 | D13 | `dsp_recoveries` after D9 (`sq_probe.py params mendelejew`) | 0 | NOT MEASURED |
 | D14 | 10 minutes idle and 10 minutes of playing | No dropouts, no stuck notes, counters as before | NOT MEASURED |
-| D15 | Listening comparison with the plug-in at SPACE ≤ 60 %: default patch, a bowed, a blown and a struck patch | Same character and tuning; describe differences | NOT MEASURED |
+| D15 | Listening comparison with the installed plug-in `Mendelejew.vst3` 0.1.4 (the pinned version) at SPACE ≤ 60 %: default patch, a bowed, a blown and a struck patch | Same character and tuning; describe differences | NOT MEASURED |
 | D16 | Output level and noise with no key held | Record | NOT MEASURED |
 | D17 | S9 + S16 for 5 s | Bootloader waits (DFU device). The SysEx request is host-tested only; no tool sends it for this product yet | NOT MEASURED |
 

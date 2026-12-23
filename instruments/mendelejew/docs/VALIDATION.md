@@ -43,14 +43,15 @@ Host: Windows 11, llvm-mingw clang 23.1.3 (x86_64-w64-windows-gnu), `-std=c++17 
 Target: xPack GNU Arm Embedded GCC 13.2.1-1.1, `-O3`, `-std=gnu++17`, BOOT_SRAM.
 libDaisy `f715e48`, DaisySP `2c72eaf` (unchanged pins). Base: `origin/main` `95a43ff`.
 
-### Image built on 2026-12-23 (not a release candidate)
+### Candidate image (MEASURED 2026-12-23: built and checked; hardware NOT MEASURED)
 
 | | |
 | --- | --- |
-| File | `instruments/mendelejew/build/Mendelejew-v0.1.0.bin` |
+| Store | `firmware/mendelejew/0.1.0+4a15eb7/Mendelejew-v0.1.0.bin` of the main checkout, status `candidate` |
+| Built from | commit `4a15eb7`, clean tree, clean build |
 | Size | 463,616 bytes of 491,520 (BOOT_SRAM, 94.3 %) |
 | SHA-256 | `211f7d59344136d60868b50262e17314516c1890c881b093fd76d797843f9a29` |
-| Tree | built before the commit; the candidate for the kit is rebuilt from the commit and stored under `firmware/mendelejew/0.1.0+<commit7>/` of the main checkout |
+| Note | The build of the tree before the commit produced the same bytes |
 
 Section sizes and the largest symbols are in [CONTRACT.md](CONTRACT.md), section 5.
 
