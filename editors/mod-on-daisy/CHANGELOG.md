@@ -3,6 +3,24 @@
 Versions come from `CMakeLists.txt` (standalone and VST3) and `web/version.js` (browser).
 Hardware results are recorded in the test sheets, never here.
 
+## 0.5.7 / browser 0.4.5 (2026-12-20)
+
+* **VST3: the patch in the song is no longer lost** when the kit restarts, is unplugged, is still being
+  read or runs another instrument's firmware. Until now the song then took over the empty or foreign state,
+  and saving the song made the loss permanent. Now:
+  * A matrix kit that comes back with an empty matrix gets the song's patch again by itself. With another
+    matrix, and for BABBAGE and Streichwurst, the plugin asks.
+  * While the song keeps a patch of its own, a strip below the header says so and offers "Send song patch"
+    and "Use the state shown here".
+  * Nothing is sent to another instrument. Until now its matrix was overwritten with every connection off.
+  * If only part of the patch fits, the song keeps the complete patch. A patch this version cannot read stays
+    in the song unchanged.
+  * Edits made offline are sent on connecting; until now the older project patch was.
+* **BABBAGE and Streichwurst: sliders act while they are dragged**, at most 50 values per second and one at a
+  time; the last value always arrives. Until now a value was sent only when the mouse button was released.
+* **BABBAGE and Streichwurst: a silent kit is reported** after 3 s ("no answer", red). Until now the status
+  stayed green. When the kit answers again, or has restarted behind an open port, its state is read again.
+
 ## 0.5.6 / browser 0.4.5 (2026-11-26)
 
 * Daisy Control Panel and VST3 show **BABBAGE** (formerly Acid Seq) for the SQ product `acid-seq` in the

@@ -163,6 +163,7 @@ class Session {
     bool Idle() const { return !current_ && queue_.empty() && !HasPendingEdits() && changes_in_flight_ == 0; }
     uint32_t Retries() const { return retries_; }
     uint32_t DeviceReloads() const { return device_reloads_; } // reloads after a polled CRC differed
+    uint32_t DeviceReads() const { return device_reads_; }     // complete reads of the device state
 
     // ------------------------------------------------------------------ connection
     void Connect(Transport& transport, uint32_t now_ms) {
@@ -445,6 +446,7 @@ class Session {
             model_.columns = fetched->columns;
             model_.allowed = fetched->allowed;
             model_.origin = FileOrigin{}; // the device state replaces whatever a file said
+            ++device_reads_;
             Changed();
             if(done)
                 done();
@@ -792,7 +794,7 @@ class Session {
     Health health_ = Health::Ok;
     bool unconfirmed_ = false; // a change timed out: reload when the device is heard again
     bool crc_poll_open_ = false;
-    uint32_t last_crc_poll_ = 0, device_reloads_ = 0;
+    uint32_t last_crc_poll_ = 0, device_reloads_ = 0, device_reads_ = 0;
     std::string last_log_;
     uint64_t generation_ = 0;
     std::unique_ptr<Request> current_;

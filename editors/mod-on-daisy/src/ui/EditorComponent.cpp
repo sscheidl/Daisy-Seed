@@ -7,6 +7,7 @@
 namespace editor::ui {
 namespace {
 constexpr int kHeader = 56, kCellCard = 300, kSourcesHeight = 250, kFooter = 56, kPad = 14;
+constexpr int kSongStrip = 44;
 constexpr int kSqSimulator = -2; // Port::simulator of "BABBAGE (Sim)"
 constexpr int kSwSimulator = -3; // Port::simulator of "Streichwurst (Sim)"
 // Instruments that share their SD card, simulated with both USB personalities
@@ -186,6 +187,27 @@ EditorComponent::EditorComponent(bool with_simulators, bool sd_page)
     };
     addAndMakeVisible(log_);
     log_.setFont(juce::FontOptions(13.0f));
+    addChildComponent(song_text_);
+    song_text_.setColour(juce::Label::textColourId, colour::warn);
+    song_text_.setFont(juce::FontOptions(13.0f, juce::Font::bold));
+    addChildComponent(song_send_);
+    song_send_.setButtonText(U("Send song patch"));
+    song_send_.setTooltip(U("Sends the patch stored in the song to the device; the device's state is replaced."));
+    song_send_.onClick = [this] {
+        if(CurrentSongLink() == SongLink::Ready && song_.Hold() == SongHold::Differs)
+            SendSong();
+        RefreshAll();
+    };
+    addChildComponent(song_replace_);
+    song_replace_.setButtonText(U("Use the state shown here"));
+    song_replace_.setTooltip(U("Stores the state shown here in the song. The patch the song holds now is replaced."));
+    song_replace_.onClick = [this] {
+        if(CurrentSongLink() != SongLink::Busy) {
+            CloseSongQuestion();
+            song_.Replace(PatchText());
+        }
+        RefreshAll();
+    };
     addChildComponent(sq_panel_); // over the matrix pages while an BABBAGE device is connected
     addChildComponent(sd_panel_); // over everything while the SD card page is shown (added last: on top)
 
@@ -199,6 +221,8 @@ EditorComponent::EditorComponent(bool with_simulators, bool sd_page)
 
 EditorComponent::~EditorComponent() {
     stopTimer();
+    patch_changed = nullptr;
+    CloseSongQuestion();
     session_.Disconnect("");
     sd_.ReleaseMidi();
     ddp_session_.Disconnect("Application closed"); // BYE only: closing never returns the card
@@ -401,6 +425,14 @@ void EditorComponent::ShowMatrix(bool on) {
 }
 
 void EditorComponent::Disconnect() {
+    UpdateSong(); // an edit made just before still belongs to the song
+    CloseSongQuestion();
+    if(patch_changed && session_.Connected()) { // edited offline, the patch still names its instrument
+        model_.origin = {true, session_.Device().key, Hex32(session_.Device().schema), {}};
+        for(std::size_t t = 0; t < model_.columns.size(); ++t)
+            if(model_.columns[t].present)
+                model_.origin.columns[t] = model_.columns[t].name;
+    }
     sd_reconnected_ = false;
     md_pending_ = false;
     md_alongside_ = false;
@@ -475,29 +507,163 @@ std::string EditorComponent::PatchText() const {
 }
 
 void EditorComponent::LoadProjectPatch(const std::string& text) {
-    if(text.find("\"acid-seq-patch\"") != std::string::npos || text.find("\"streichwurst-patch\"") != std::string::npos) {
-        std::string error;
-        sq_project_ = ParseAcidPatch(text, error);
-        if(!sq_project_)
-            return Log(LogKind::Error, U("Product patch in the project is not readable: ") + U(error));
-        if(sq_session_.Ready())
-            AskProjectUpload();
-        else
-            Log(LogKind::Info, U("Product patch loaded from the project; on connecting you will be asked whether to send it."));
-        return;
+    CloseSongQuestion();
+    if(!song_.Load(text)) {
+        Log(LogKind::Error, U("The patch in the project is not readable. It stays in the project unchanged."));
+        return RefreshAll();
     }
-    const LoadedPatch loaded = LoadPatch(text, model_);
-    if(!loaded.ok) {
-        Log(LogKind::Error, U("Patch in the project is not readable: ") + U(loaded.error));
-        return;
+    const SongLink link = CurrentSongLink();
+    if(link != SongLink::Ready) {
+        if(link == SongLink::Offline && song_.Patch().matrix)
+            ShowSongOffline();
+        Log(LogKind::Info, song_.Patch().product
+                               ? U("Product patch loaded from the project; on connecting you will be asked whether to send it.")
+                               : U("Patch loaded from the project; it goes to the device on connecting."));
     }
-    if(session_.Connected()) {
-        SendProjectPatch(loaded);
-        return;
+    RefreshAll();
+}
+
+// ------------------------------------------------------------------ the song's patch (VST3)
+SongLink EditorComponent::CurrentSongLink() const {
+    if(md_pending_ || session_.State() == LinkState::Connecting || sq_session_.GetPhase() == SqSession::Phase::Reading)
+        return SongLink::Busy;
+    if(sq_session_.Ready()) {
+        const bool matrix_expected = sq_session_.Identity().HasModMatrix() && !md_alongside_ && !session_.Connected();
+        return sq_session_.Complete() && !matrix_expected ? SongLink::Ready : SongLink::Busy;
     }
-    ApplyLoaded(loaded, loaded.patch); // shown offline at once
-    pending_project_ = loaded;
-    Log(LogKind::Info, U("Patch loaded from the project; it goes to the device on connecting."));
+    return session_.Connected() ? SongLink::Ready : SongLink::Offline;
+}
+
+void EditorComponent::UpdateSong() {
+    if(!patch_changed || updating_song_)
+        return;
+    const juce::ScopedValueSetter<bool> guard(updating_song_, true);
+    const bool idle = session_.Idle() && (!sq_session_.Ready() || sq_session_.Idle());
+    switch(song_.Observe(CurrentSongLink(), PatchText(), session_.DeviceReads(), idle)) {
+        case SongAction::Send: SendSong(); break;
+        case SongAction::Ask: AskSong(); break;
+        case SongAction::ShowOffline: ShowSongOffline(); break;
+        case SongAction::None: break;
+    }
+    if(song_.Text() != last_patch_text_) {
+        last_patch_text_ = song_.Text();
+        patch_changed(last_patch_text_);
+    }
+}
+
+// Offline the editor shows the song's matrix, whatever the last device held.
+void EditorComponent::ShowSongOffline() {
+    LoadedPatch loaded = LoadPatch(song_.Text(), model_);
+    if(!loaded.ok || mod::PatchCrc(loaded.patch) != mod::PatchCrc(song_.Patch().matrix->patch)) {
+        model_.Reset(); // the columns of another instrument would switch connections off
+        loaded = LoadPatch(song_.Text(), model_);
+    }
+    if(loaded.ok)
+        ApplyLoaded(loaded, loaded.patch);
+    song_.Baseline(PatchText());
+}
+
+void EditorComponent::SendSong() {
+    if(song_.Patch().product) {
+        const AcidPatch patch = *song_.Patch().product;
+        sq_panel_.SetPendingPatch(patch);
+        song_.Sending(CheckAcidPatch(patch, sq_session_).Clean());
+        const int n = sq_panel_.Upload();
+        return Log(LogKind::Ok, U("Patch from the project sent (") + juce::String(n) + U(" values)."));
+    }
+    const LoadedPatch loaded = LoadPatch(song_.Text(), model_);
+    if(!loaded.ok)
+        return Log(LogKind::Error, U("Patch in the project not sent: ") + U(loaded.error));
+    song_.Sending(!CheckCompatibility(loaded, model_, session_.Device()).NeedsDecision());
+    SendProjectPatch(loaded);
+}
+
+// The device has priority (D13): a song's product patch is sent only after confirmation, or
+// always once "Always send" was chosen for this plugin instance. A matrix patch is asked for
+// when the kit came back with another matrix.
+void EditorComponent::AskSong() {
+    const bool product = song_.Patch().product.has_value();
+    AcidCompat compat;
+    if(product) {
+        sq_panel_.SetPendingPatch(*song_.Patch().product);
+        compat = CheckAcidPatch(*song_.Patch().product, sq_session_);
+        if(sq_always_upload_)
+            return SendSong();
+        if(sq_upload_decision)
+            return AnswerSong(sq_upload_decision(compat));
+    } else if(matrix_upload_decision) {
+        return AnswerSong(matrix_upload_decision());
+    }
+    CloseSongQuestion();
+    juce::String text = U("The device holds something else than the patch stored in the project. Without confirmation the device "
+                          "keeps its state and the project keeps its patch.");
+    if(!compat.Clean())
+        text << U("\nParts that do not fit are skipped.");
+    auto* w = new juce::AlertWindow(U("Send the patch from the project?"), text, juce::MessageBoxIconType::QuestionIcon, this);
+    w->setLookAndFeel(&look_);
+    w->addButton(U("Send"), 1);
+    if(product)
+        w->addButton(U("Always send"), 2);
+    w->addButton(U("Don't send"), 0, juce::KeyPress(juce::KeyPress::escapeKey));
+    song_question_ = w;
+    w->enterModalState(true,
+                       juce::ModalCallbackFunction::create(
+                           [safe = juce::Component::SafePointer<EditorComponent>(this), id = song_question_id_](int result) {
+                               if(safe != nullptr && safe->song_question_id_ == id) {
+                                   safe->AnswerSong(result);
+                                   safe->RefreshAll();
+                               }
+                           }),
+                       true);
+}
+
+void EditorComponent::AnswerSong(int choice) {
+    if(song_.Hold() != SongHold::Differs || CurrentSongLink() != SongLink::Ready)
+        return;
+    if(choice == 2)
+        sq_always_upload_ = true;
+    if(choice >= 1)
+        SendSong();
+    else
+        Log(LogKind::Info, U("Patch from the project not sent; the device keeps its state, the project keeps its patch."));
+}
+
+void EditorComponent::CloseSongQuestion() {
+    ++song_question_id_; // an answer still on its way no longer counts
+    song_question_.deleteAndZero();
+}
+
+// Says that the song keeps its own patch, and why; hidden in normal operation.
+void EditorComponent::RefreshSongStrip() {
+    const SongHold hold = patch_changed && !song_.IsSending() ? song_.Hold() : SongHold::None;
+    juce::String text;
+    switch(hold) {
+        case SongHold::None: break;
+        case SongHold::Differs:
+            text = U("The song keeps its own patch; the device holds another state. Changes here are not stored in the song until you choose.");
+            break;
+        case SongHold::OtherDevice: {
+            const SongPatch& p = song_.Patch();
+            const std::string name = p.product ? SqProductDisplayName(p.device) : InstrumentDisplayName(p.device);
+            text = U("The song holds a patch for ") + (name.empty() ? U("another instrument") : U(name))
+                   + U(". It stays in the song; changes here are not stored.");
+            break;
+        }
+        case SongHold::Partial:
+            text = U("Only part of the song's patch fits this device. The song keeps the complete patch; changes here are not stored.");
+            break;
+        case SongHold::Unreadable:
+            text = U("This version cannot read the patch in the song. It stays there unchanged; changes here are not stored.");
+            break;
+    }
+    const bool show = text.isNotEmpty(), was = song_text_.isVisible();
+    song_text_.setText(text, juce::dontSendNotification);
+    song_text_.setTooltip(text);
+    song_text_.setVisible(show);
+    song_replace_.setVisible(show);
+    song_send_.setVisible(hold == SongHold::Differs);
+    if(show != was)
+        resized();
 }
 
 // The project wins over what the device holds; mismatching columns stay off (F1, "safe").
@@ -535,6 +701,8 @@ void EditorComponent::Advance(uint32_t now_ms) {
                     sd_link_->Push(m.data(), m.size());
     }
     sq_session_.Tick(now_);
+    if(song_.IsSending() && session_.Idle() && sq_session_.Idle())
+        triggerAsyncUpdate(); // all of it is confirmed: RefreshAll() compares
     // SQ 1.1 with CapModMatrix (Streichwurst): Mod on Daisy alongside on the same port,
     // started once the SQ state has been read; it reads the matrix first as well.
     if(!md_alongside_ && sq_session_.Ready() && sq_session_.Identity().HasModMatrix() &&
@@ -949,44 +1117,10 @@ void EditorComponent::RefreshMode() {
     mode_.setTooltip(tip);
 }
 
-// The device has priority (D13): a song's patch is sent only after confirmation, or
-// always once "Always send" was chosen for this plugin instance.
-void EditorComponent::AskProjectUpload() {
-    if(!sq_project_ || !sq_session_.Ready())
-        return;
-    const AcidPatch patch = std::move(*sq_project_);
-    sq_project_.reset();
-    sq_panel_.SetPendingPatch(patch);
-    const AcidCompat compat = CheckAcidPatch(patch, sq_session_);
-    const auto apply = [this](int choice) {
-        if(choice == 2)
-            sq_always_upload_ = true;
-        if(choice >= 1) {
-            const int n = sq_panel_.Upload();
-            Log(LogKind::Ok, U("Patch from the project sent (") + juce::String(n) + U(" values)."));
-        } else {
-            Log(LogKind::Info, U("Patch from the project not sent; the device keeps its state."));
-        }
-    };
-    if(sq_always_upload_)
-        return apply(1);
-    if(sq_upload_decision)
-        return apply(sq_upload_decision(compat));
-    juce::String text = U("The project contains a product patch. The device has priority: without confirmation it keeps its state.");
-    if(!compat.Clean())
-        text << U("\nParts that do not fit are skipped.");
-    auto* w = new juce::AlertWindow(U("Send the patch from the project?"), text, juce::MessageBoxIconType::QuestionIcon, this);
-    w->addButton(U("Send"), 1);
-    w->addButton(U("Always send"), 2);
-    w->addButton(U("Don't send"), 0);
-    w->enterModalState(true, juce::ModalCallbackFunction::create(apply), true);
-}
-
 void EditorComponent::RefreshAll() {
     const bool sq_ready = sq_session_.Ready();
-    if(sq_ready && !sq_was_ready_)
-        AskProjectUpload(); // the device state has just been read
-    sq_was_ready_ = sq_ready;
+    UpdateSong();
+    RefreshSongStrip();
     const bool matrix_available = sq_ready && sq_session_.Identity().HasModMatrix();
     if(!matrix_available)
         show_matrix_ = false;
@@ -998,36 +1132,19 @@ void EditorComponent::RefreshAll() {
     if(sq_ready && !show_matrix_) {
         sq_panel_.Refresh();
         status_.setText(U(SqProductDisplayName(sq_session_.Identity().product) + " " + sq_session_.Identity().version + " · SQ" +
-                          (matrix_available ? (session_.Connected() ? " + Matrix" : " · Matrix connecting …") : "")),
+                          (matrix_available ? (session_.Connected() ? " + Matrix" : " · Matrix connecting …") : "") +
+                          (sq_session_.Silent() ? " · no answer" : "")),
                         juce::dontSendNotification);
-        status_.setColour(juce::Label::textColourId, colour::ok);
+        status_.setColour(juce::Label::textColourId, sq_session_.Silent() ? colour::err : colour::ok);
+        status_.setColour(juce::Label::outlineColourId, status_.findColour(juce::Label::textColourId));
         connect_.setButtonText("Disconnect");
         port_.setEnabled(false);
-        if(patch_changed) {
-            std::string text = PatchText();
-            if(text != last_patch_text_) {
-                last_patch_text_ = std::move(text);
-                patch_changed(last_patch_text_);
-            }
-        }
         return;
     }
     const bool connected = session_.Connected();
-    if(connected && !was_connected_ && pending_project_) { // the device state has just been read
-        const LoadedPatch project = std::move(*pending_project_);
-        pending_project_.reset();
-        SendProjectPatch(project);
-    }
     if(connected && !was_connected_)
         RestoreAfterShare(); // D5: the patch saved before a share, after the kit is back
     was_connected_ = connected;
-    if(patch_changed) {
-        std::string text = PatchText();
-        if(text != last_patch_text_) {
-            last_patch_text_ = std::move(text);
-            patch_changed(last_patch_text_);
-        }
-    }
     const LinkState s = session_.State();
     status_.setText(U(session_.StatusText()), juce::dontSendNotification);
     const Health health = session_.LinkHealth();
@@ -1164,9 +1281,19 @@ void EditorComponent::paint(juce::Graphics& g) {
 
 void EditorComponent::resized() {
     juce::Rectangle<int> r = getLocalBounds();
-    sq_panel_.setBounds(r.withTrimmedTop(kHeader));
-    sd_panel_.setBounds(r.withTrimmedTop(kHeader));
     header_area_ = r.removeFromTop(kHeader);
+    if(song_text_.isVisible()) {
+        juce::Rectangle<int> strip = r.removeFromTop(kSongStrip).reduced(kPad, 4);
+        song_replace_.setBounds(strip.removeFromRight(190));
+        strip.removeFromRight(8);
+        if(song_send_.isVisible()) {
+            song_send_.setBounds(strip.removeFromRight(150));
+            strip.removeFromRight(8);
+        }
+        song_text_.setBounds(strip);
+    }
+    sq_panel_.setBounds(r);
+    sd_panel_.setBounds(r);
     {
         juce::Rectangle<int> h = header_area_.reduced(kPad, 12).withTrimmedLeft(sd_page_available_ ? 200 : 170);
         port_.setBounds(h.removeFromLeft(260));

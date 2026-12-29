@@ -36,7 +36,7 @@ Studio One <── audio interface <── analog outputs
 | Port class | `MidiPort`: JUCE `MidiInput`/`MidiOutput` (WinMM API), opens both or neither, **drops every non-SysEx input**, `sendMessageNow` | `src/ui/MidiPort.h` |
 | Threading | all protocol work on the host's **message thread**: 10 ms timer polls `Take()`, sends from there | `src/ui/EditorComponent.cpp:150, 296, 391` |
 | Transport abstraction | `Transport::Send()` interface, the session does not know JUCE | `src/core/Session.h` |
-| Project state | `.modpatch` text in `get/setStateInformation`, sent to the device on load | `Plugin.cpp` |
+| Project state | Patch text in `get/setStateInformation`, sent to the device on load; kept when the kit restarts or is another instrument | `Plugin.cpp`, `SongState.h` |
 | Device → editor | SQ monitor event 5 "parameter (pot or CC change on the device)", ≤ 50 frames/s, coalesced; MD monitor | `sequencers/step-seq/docs/PROTOCOL.md` § 3.6 |
 | Echo protection | SQ/MD responses carry the response bit and are never answered | PROTOCOL § 2; MD `0.1.0-mod4` |
 | History | E10: WinMM single client. E7b `MEASURED` 2026-10-24 by the owner: sharing via Windows MIDI Services works (Studio One first, then editor); Studio One input monitoring echoed device frames, causing a NAK loop, fixed in `0.1.0-mod4` | `modules/mod-on-daisy/docs/DECISIONS.md`, `VALIDATION.md` |

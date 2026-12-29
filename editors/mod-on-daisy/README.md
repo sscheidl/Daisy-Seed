@@ -88,8 +88,11 @@ Since Acid Seq phase 5, all three versions also operate the BABBAGE firmware (fo
   Calibration belongs to the kit and is not in the patch. `.modpatch` stays
   readable unchanged.
 * **VST3:** With a BABBAGE device, the song state is the `.acidpatch`. When a
-  song is loaded, the plugin asks whether the patch should be sent: "Send", "Always
-  send" (for this plugin instance) or "Don't send".
+  song is loaded, or the kit comes back after a restart with other values, the plugin asks
+  whether the patch should be sent: "Send", "Always send" (for this plugin instance) or
+  "Don't send". The song keeps its patch in every case (see "Patch in the project" below).
+* **Dragging a slider** is heard at once. If the kit does not answer for 3 s, the status
+  shows "no answer" in red; when it is back, its state is read again.
 * **Simulator:** With `--simulators` there is the port "BABBAGE (Sim)", the
   firmware's SQ device side running on the PC.
 * **Fixes after the Codex bug hunt** (2026-10-27,
@@ -389,7 +392,16 @@ on any track, e.g. the Daisy track.
 * **Patch in the project**: Studio One saves the patch with the song. When the song is loaded
   the plugin shows it immediately and **sends it to the device** as soon as it is connected. The
   patch in the device is replaced. Columns that mean something different on the device
-  stay switched off (like "Load without affected").
+  stay switched off (like "Load without affected"). A BABBAGE or Streichwurst patch is sent
+  only after a question.
+* **The song keeps its patch** when the kit restarts, is unplugged or runs another
+  instrument. Only an edit, or "Use the state shown here", replaces it:
+  * The matrix of the restarted kit is empty: the song's patch is sent again by itself.
+  * The kit holds something else: the plugin asks. After "Don't send" the kit keeps its
+    state and the song its patch.
+  * Another instrument is connected: nothing is sent to it.
+  * In the last two cases a strip below the header says that changes are **not stored in the
+    song**. "Send song patch" or "Use the state shown here" ends this.
 * The plugin shares the port with Studio One (Windows MIDI Services, see above).
   Two plugin instances in the same song would both send; use only one.
 * No simulators in the plugin.

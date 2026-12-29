@@ -19,7 +19,9 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace editor {
@@ -149,6 +151,10 @@ class SqSession {
     static constexpr double kTimeoutMs = 200.0;
     static constexpr int kRetries = 3;
     static constexpr double kMonitorRenewMs = 1000.0;
+    static constexpr double kSilentMs = 3000.0;    // nothing heard although the monitor is renewed every second
+    static constexpr double kBootCheckMs = 2000.0; // a restart may leave the MIDI port open: the boot ID tells
+    static constexpr double kLiveGapMs = 20.0;     // dragging: at most 50 values per second, one open at a time
+    static constexpr int kLiveRetries = 10;        // "busy" answers to the last value of a drag
     enum class Phase { Offline, Reading, Ready, Failed };
     using Done = std::function<void(bool ok, uint8_t error)>;
 
@@ -184,6 +190,7 @@ class SqSession {
         // Into the descriptor's range before the cast (Codex F07): no overflow for any input.
         const double lo = p->min / 1000.0, hi = p->max / 1000.0;
         value = value < lo ? lo : (value > hi ? hi : value);
+        live_.erase({component, key}); // an older value of a drag must not follow this one
         const int32_t milli = int32_t(value * 1000.0 + (value < 0 ? -0.5 : 0.5));
         std::vector<uint8_t> w;
         U7(w, uint8_t(component));
@@ -195,13 +202,31 @@ class SqSession {
                 r.U14();
                 const int32_t v = r.I32();
                 state_.accepted = r.U14();
-                for(auto& q : components_[component].parameters)
-                    if(q.id == id)
-                        q.value = v;
+                if(component < components_.size())
+                    for(auto& q : components_[component].parameters)
+                        if(q.id == id)
+                            q.value = v;
             }
             Finish(done, ok, err);
         });
         return true;
+    }
+    // While a control is dragged: the device gets the latest value, not every one in between.
+    // The last value is always sent.
+    void SetParamLive(std::size_t component, const std::string& key, double value) {
+        if(silent_)
+            return Changed(); // it would not arrive: the control shows the device's last value again
+        live_[{component, key}] = {value, 0};
+        FlushLive();
+    }
+    // The value the user set and the device has not confirmed yet.
+    std::optional<double> LiveValue(std::size_t component, const std::string& key) const {
+        const auto it = live_.find({component, key});
+        if(it != live_.end())
+            return it->second.value;
+        if(live_open_ && live_key_ == LiveKey{component, key})
+            return live_sent_.value;
+        return std::nullopt;
     }
     void SetStep(int index, const step_seq::Step& s, Done done = {}) {
         std::vector<uint8_t> w;
@@ -292,6 +317,14 @@ class SqSession {
             ++ignored_;
             return;
         }
+        last_heard_ = now_ms;
+        if(silent_) {
+            silent_ = false;
+            if(log)
+                log(LogKind::Warn, "The device answers again – reading its state.");
+            Pull(); // it may have restarted, and edits were lost meanwhile
+            Changed();
+        }
         sq::Reader r(m + 8, n - sq::kOverhead);
         if(m[5] == sq::kMonitorEvent) {
             ++monitor_frames_;
@@ -326,6 +359,8 @@ class SqSession {
                 Request req = std::move(queue_.front());
                 queue_.pop_front();
                 ++lost_;
+                if(reading_ && req.read)
+                    read_failed_ = true; // lost; a refused read is the device's answer
                 sq::Reader none(nullptr, 0);
                 req.handle(false, 0, none);
                 if(phase_ == Phase::Reading) {
@@ -335,6 +370,7 @@ class SqSession {
                         log(LogKind::Error, "SQ device does not answer");
                     Changed();
                 }
+                FinishReading();
                 SendNext();
             } else {
                 Transmit(queue_.front());
@@ -344,11 +380,33 @@ class SqSession {
             monitor_renewed_ = now_ms;
             Enqueue(sq::Monitor, {1}, [](bool, uint8_t, sq::Reader&) {});
         }
+        if(phase_ != Phase::Ready)
+            return;
+        if(!silent_ && now_ms - last_heard_ >= kSilentMs) {
+            silent_ = true;
+            live_.clear();
+            if(log)
+                log(LogKind::Error, "No answer from the device for 3 s – is it still running and plugged in? "
+                                    "Changes do not arrive.");
+            Changed();
+        }
+        if(!silent_ && queue_.empty() && now_ms - boot_checked_ >= kBootCheckMs) {
+            boot_checked_ = now_ms;
+            if(Complete())
+                CheckBoot();
+            else
+                Pull(); // part of the last read was lost
+        }
+        FlushLive();
     }
 
     Phase GetPhase() const { return phase_; }
     bool Ready() const { return phase_ == Phase::Ready; }
-    bool Idle() const { return queue_.empty(); }
+    bool Idle() const { return queue_.empty() && live_.empty(); }
+    // Every descriptor and value of the last read arrived; false while reading again.
+    bool Complete() const { return Ready() && !reading_ && !read_failed_; }
+    // Connected, but the device has not been heard for kSilentMs.
+    bool Silent() const { return Ready() && silent_; }
     const SqIdentity& Identity() const { return identity_; }
     const std::vector<SqComponent>& Components() const { return components_; }
     std::vector<SqComponent>& MutableComponents() { return components_; }
@@ -371,11 +429,16 @@ class SqSession {
     bool Restarted() const { return restarted_; }
 
   private:
+    using LiveKey = std::pair<std::size_t, std::string>;
+    struct Live {
+        double value = 0;
+        int retries = 0;
+    };
     struct Request {
         uint8_t type = 0, rid = 0;
         std::vector<uint8_t> frame;
         std::function<void(bool, uint8_t, sq::Reader&)> handle;
-        bool sent = false;
+        bool sent = false, read = false; // read: part of ReadAll()
         int tries = 0, retries = kRetries;
         double sent_at = 0;
     };
@@ -421,6 +484,44 @@ class SqSession {
         stats_.clear();
         restarted_ = false;
         monitor_started_ = false;
+        live_.clear();
+        live_open_ = reading_ = read_failed_ = silent_ = false;
+        last_heard_ = boot_checked_ = now_;
+    }
+    // Sends the next dragged value once the previous one is confirmed.
+    void FlushLive() {
+        if(live_open_ || live_.empty() || !Complete() || silent_ || now_ - live_at_ < kLiveGapMs)
+            return;
+        const auto it = live_.begin();
+        live_key_ = it->first;
+        live_sent_ = it->second;
+        live_.erase(it);
+        live_open_ = true;
+        live_at_ = now_;
+        const bool queued = SetParam(live_key_.first, live_key_.second, live_sent_.value, [this](bool ok, uint8_t error) {
+            live_open_ = false;
+            if(!ok && error == 5 && live_sent_.retries < kLiveRetries && !live_.count(live_key_))
+                live_[live_key_] = {live_sent_.value, live_sent_.retries + 1}; // busy: the last value must arrive
+        });
+        if(!queued)
+            live_open_ = false;
+    }
+    void CheckBoot() {
+        Enqueue(sq::Identify, {}, [this](bool ok, uint8_t, sq::Reader& r) {
+            if(!ok)
+                return;
+            r.U7();
+            r.U7();
+            Text(r);
+            Text(r);
+            const uint32_t boot = r.U32();
+            if(!r.Ok() || boot == identity_.boot_id)
+                return;
+            if(log)
+                log(LogKind::Warn, "The device restarted – reading its state.");
+            Pull();
+            Changed();
+        });
     }
     void Changed() {
         if(changed)
@@ -445,6 +546,7 @@ class SqSession {
             w.U7(b);
         req.frame.assign(buffer, buffer + w.End());
         req.handle = std::move(h);
+        req.read = reading_ && type != sq::SetParam && type != sq::SetStep && type != sq::SetPattern;
         queue_.push_back(std::move(req));
         if(queue_.size() == 1)
             SendNext();
@@ -463,6 +565,8 @@ class SqSession {
     // The read sequence of Connect()/Pull(); each step queues the next.
     void ReadAll() {
         const uint32_t old_boot = identity_.boot_id;
+        reading_ = true;
+        read_failed_ = monitor_started_ = false;
         Enqueue(sq::Identify, {}, [this, old_boot](bool ok, uint8_t, sq::Reader& r) {
             if(!ok)
                 return Fail("IDENTIFY");
@@ -499,8 +603,14 @@ class SqSession {
     // Ready only after the last read (Codex F05): descriptor, value and label requests are
     // queued behind the monitor request by the component replies.
     void FinishReading() {
-        if(phase_ != Phase::Reading || !monitor_started_ || !queue_.empty())
+        if(!reading_ || !monitor_started_ || !queue_.empty())
             return;
+        reading_ = false;
+        boot_checked_ = now_;
+        if(phase_ != Phase::Reading) { // read again while connected
+            Changed();
+            return;
+        }
         phase_ = Phase::Ready;
         if(log)
             log(LogKind::Ok, "Connected: " + identity_.product + " " + identity_.version + " (SQ)");
@@ -686,6 +796,13 @@ class SqSession {
     std::vector<uint32_t> stats_;
     unsigned lost_ = 0, ignored_ = 0, monitor_frames_ = 0;
     bool restarted_ = false;
+    bool reading_ = false, read_failed_ = false, silent_ = false;
+    double last_heard_ = 0, boot_checked_ = 0;
+    std::map<LiveKey, Live> live_; // dragged values waiting to be sent, the latest per parameter
+    LiveKey live_key_;             // the one that is open
+    Live live_sent_;
+    bool live_open_ = false;
+    double live_at_ = 0;
 };
 
 } // namespace editor
