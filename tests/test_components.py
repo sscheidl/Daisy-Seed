@@ -207,12 +207,13 @@ class ComponentTests(unittest.TestCase):
         cases = {
             # Shared Step Seq base: every standalone firmware built on it (Codex F14).
             'sequencers/step-seq/include/step_seq/engine.h': ACID_SEQ_SUITES,
-            'sequencers/step-seq/include/step_seq/spsc.h': ACID_SEQ_SUITES + ('streichwurst',),
+            'sequencers/step-seq/include/step_seq/spsc.h': ACID_SEQ_SUITES + ('streichwurst', 'mendelejew'),
             'sequencers/step-seq/include/step_seq/controls.h': ACID_SEQ_SUITES,
-            'sequencers/step-seq/include/step_seq/diagnostics.h': ACID_SEQ_SUITES + ('streichwurst',),
-            'sequencers/step-seq/tests/fakes/desktop_devkit.h': ACID_SEQ_SUITES + ('streichwurst',),
-            'sequencers/step-seq/include/step_seq/device.h': ACID_SEQ_SUITES + ('editor', 'streichwurst'),
-            'sequencers/step-seq/include/step_seq/sq_protocol.h': ACID_SEQ_SUITES + ('editor', 'streichwurst'),
+            'sequencers/step-seq/include/step_seq/diagnostics.h': ACID_SEQ_SUITES + ('streichwurst', 'mendelejew'),
+            'sequencers/step-seq/tests/fakes/desktop_devkit.h': ACID_SEQ_SUITES + ('streichwurst', 'mendelejew'),
+            'sequencers/step-seq/include/step_seq/device.h': ACID_SEQ_SUITES + ('editor', 'streichwurst', 'mendelejew'),
+            'sequencers/step-seq/include/step_seq/sq_protocol.h': ACID_SEQ_SUITES + ('editor', 'streichwurst',
+                                                                                      'mendelejew'),
             # Step Seq's own parts.
             'sequencers/step-seq/include/step_seq/midi_out.h': ('stepseq', 'babbage'),
             'sequencers/step-seq/include/step_seq/params.h': ('stepseq', 'babbage'),
@@ -232,8 +233,8 @@ class ComponentTests(unittest.TestCase):
             # Cumulonimbus: its own suite; the Toy Piano product also runs the Toy Piano suite.
             'effects/cumulonimbus/src/clouds/grain.h': ('cumulonimbus',),
             'instruments/toy-piano/src/cumulonimbus_host.h': ('toy', 'cumulonimbus'),
-            'sequencers/step-seq/contracts/parameters.json': ACID_SEQ_SUITES + ('editor', 'streichwurst'),
-            'sequencers/step-seq/docs/PROTOCOL.md': ACID_SEQ_SUITES + ('editor', 'streichwurst'),
+            'sequencers/step-seq/contracts/parameters.json': ACID_SEQ_SUITES + ('editor', 'streichwurst', 'mendelejew'),
+            'sequencers/step-seq/docs/PROTOCOL.md': ACID_SEQ_SUITES + ('editor', 'streichwurst', 'mendelejew'),
             'tests/fixtures/acid-seq/manifest.json': ('acid303', 'drive', 'delay', 'babbage'),
             'sequencers/README.md': (),
             'sequencers/step-seq/README.md': ('stepseq', 'babbage'),
@@ -242,7 +243,12 @@ class ComponentTests(unittest.TestCase):
             'effects/streichwurst-fx/include/streichwurst_fx/ensemble.h': ('streichwurst',),
             'instruments/streichwurst/contracts/parameters.json': ('streichwurst', 'editor'),
             'instruments/streichwurst/src/register.h': ('streichwurst', 'editor'),
-            'sequencers/step-seq/tools/gen_params.py': ('stepseq', 'babbage', 'streichwurst', 'editor'),
+            'sequencers/step-seq/tools/gen_params.py': ('stepseq', 'babbage', 'streichwurst', 'mendelejew', 'editor'),
+            # MENDELEJEW: its own suite. Its contract is firmware-only until the editors have pages.
+            'instruments/mendelejew/voice/instrument.cc': ('mendelejew',),
+            'instruments/mendelejew/pinned/core/elements/dsp/voice.cc': ('mendelejew',),
+            'instruments/mendelejew/contracts/parameters.json': ('mendelejew',),
+            'instruments/mendelejew/src/main.cpp': ('mendelejew',),
         }
         for path, selected in cases.items():
             suites = selection.select_suites([path])
@@ -259,7 +265,7 @@ class ComponentTests(unittest.TestCase):
         for path in ('instruments/toy-piano/src/toy_piano.cpp', 'effects/tape-fx/src/tape_fx.h',
                      'editors/mod-on-daisy/web/mod_protocol.js', 'common/sd/ro_sd.c'):
             suites = selection.select_suites([path])
-            for key in ACID_SEQ_SUITES + ('streichwurst',):
+            for key in ACID_SEQ_SUITES + ('streichwurst', 'mendelejew'):
                 self.assertFalse(suites[key], f'{path}: {key}')
         # Streichwurst sources leave the other instruments alone.
         suites = selection.select_suites(['instruments/streichwurst/src/main.cpp'])

@@ -144,3 +144,8 @@ jobs:
           python3 sequencers/step-seq/tools/gen_params.py --check
           make -C effects/streichwurst-fx test
           make -C instruments/streichwurst test
+      - name: MENDELEJEW host tests (pinned source, voice parity, product, firmware on fakes)
+        if: steps.changes.outputs.mendelejew == 'true'
+        run: |
+          python3 sequencers/step-seq/tools/gen_params.py --check
+          make -C instruments/mendelejew test

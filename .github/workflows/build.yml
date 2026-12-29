@@ -27,6 +27,7 @@ on:
           - kekule-fx-ambient
           - kekule-fx-torus
           - kekule-mod
+          - mendelejew
           - messier
           - messier-mod
           - mod-bench

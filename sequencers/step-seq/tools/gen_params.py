@@ -4,6 +4,7 @@
 Sources: contracts/parameters.json (BABBAGE components) and the further SQ products in
 EXTRA_SOURCES (Streichwurst). Each source gets its own C++ table header; the browser
 contract (sq_contract.js) and the JUCE labels (SqLabels.h) contain all components.
+FIRMWARE_ONLY_SOURCES (MENDELEJEW) get the C++ table header only.
 
     python sequencers/step-seq/tools/gen_params.py          # write the files
     python sequencers/step-seq/tools/gen_params.py --check  # fail if one is out of date
@@ -23,6 +24,13 @@ EXTRA_SOURCES = [
      ROOT / 'effects' / 'fourier' / 'src' / 'param_table.h', 'Ambient Reverb'),
     (ROOT / 'instruments' / 'streichwurst' / 'contracts' / 'parameters.json',
      ROOT / 'instruments' / 'streichwurst' / 'include' / 'streichwurst' / 'param_table.h', 'Streichwurst'),
+]
+# SQ products whose firmware exists but which the editors do not show yet: their SQ panels
+# select pages by product, and a component they do not know would be listed under BABBAGE.
+# Only the C++ table is generated; move an entry to EXTRA_SOURCES together with its pages.
+FIRMWARE_ONLY_SOURCES = [
+    (ROOT / 'instruments' / 'mendelejew' / 'contracts' / 'parameters.json',
+     ROOT / 'instruments' / 'mendelejew' / 'src' / 'param_table.h', 'MENDELEJEW'),
 ]
 
 
@@ -235,7 +243,8 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     outputs = [(TARGET, generate()), (WEB_TARGET, generate_web()), (LABELS_TARGET, generate_labels())]
-    outputs += [(target, generate_extra(source, product)) for source, target, product in EXTRA_SOURCES]
+    outputs += [(target, generate_extra(source, product))
+                for source, target, product in EXTRA_SOURCES + FIRMWARE_ONLY_SOURCES]
     if args.check:
         for path, text in outputs:
             if path.read_text(encoding='utf-8') != text:

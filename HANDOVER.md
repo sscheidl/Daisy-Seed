@@ -5,6 +5,24 @@ on `main`. Open the draft from the run summary and use its BIN for hardware
 testing. Record acceptance against the BIN's SHA-256 and publish the same draft.
 See the [firmware overview](docs/FIRMWARE.md).
 
+**State 2026-12-23 (Claude): MENDELEJEW 0.1.0 dry prototype, software done, pull request
+open.** Worktree `.work/mendelejew`, branch `claude/mendelejew` from `origin/main`
+`95a43ff` (new `instruments/mendelejew/`, registry, catalogue, suite selection, `quick.yml`
+step, `gen_params.py`). Start with
+[instruments/mendelejew/README.md](instruments/mendelejew/README.md) and
+[VALIDATION.md](instruments/mendelejew/docs/VALIDATION.md). Local results: host suite and
+ASan/UBSan PASS, voice bit-identical to the pinned engine, image 463,616 B, image check PASS;
+ThreadSanitizer NOT RUN (Windows), hardware NOT MEASURED. Next, in this order:
+1. Candidate image: `firmware/mendelejew/0.1.0+4a15eb7/` of the main checkout, built from
+   commit `4a15eb7` (SHA-256 in its `SHA256SUMS` and in VALIDATION.md), status `candidate`. Merge of the pull request is the owner's.
+2. Owner: dry hardware gate ([HARDWARE_TEST.md](instruments/mendelejew/docs/HARDWARE_TEST.md),
+   part A) and the choice between panel maps A and B
+   ([PANEL_MAPS.md](instruments/mendelejew/docs/PANEL_MAPS.md), sections 7 and 8).
+3. After a passed dry gate: the pinned reverb as `effects/mendelejew-reverb/` with a
+   standalone image; composition only after its own hardware PASS.
+4. Separate task: MENDELEJEW pages in the shared control apps (until then
+   `sequencers/step-seq/tools/sq_probe.py`).
+
 **State 2026-11-17 (Claude): decision taken, C is the product default.** The owner dropped
 the listening test and chose the compensated stagger (C) for `granular` and `granular-mod`;
 the default is changed, host suites rerun, final images stored (OVERLOAD_DIAGNOSIS.md

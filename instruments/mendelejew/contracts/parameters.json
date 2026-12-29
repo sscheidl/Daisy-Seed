@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "note": "Stable parameter IDs, ranges and CC plan of the MENDELEJEW components (docs/CONTRACT.md). IDs never change meaning; new parameters get new IDs. Values travel as i32 milli-units (value * 1000) over SQ. Types, units and flags are the shared SQ lists of sequencers/step-seq/contracts/parameters.json. The voice parameters are the controls of MENDELEJEW 0.1.4 in their order; Damping has the plug-in's sense (higher = shorter) and is mirrored exactly once, in src/register.h.",
+  "units": ["none", "percent", "hz", "ms", "db", "semitones", "cents", "bpm", "channel", "velocity"],
+  "types": ["float", "int", "enum", "bool"],
+  "flags": {"readonly": 1, "log": 2},
+  "cc_channel": "midi_channel",
+  "components": {
+    "mendelejew-voice": {
+      "schema": 1,
+      "parameters": [
+        {"id": 1, "key": "contour", "label": "Contour", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 100, "cc": null, "control": "VR7 Edit", "page": "exciter"},
+        {"id": 2, "key": "bow_level", "label": "Bow level", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 0, "cc": null, "control": "VR1 Play", "page": "exciter"},
+        {"id": 3, "key": "bow_timbre", "label": "Bow timbre", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "control": "VR1 Edit", "page": "exciter"},
+        {"id": 4, "key": "blow_level", "label": "Blow level", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 0, "cc": null, "control": "VR2 Play", "page": "exciter"},
+        {"id": 5, "key": "blow_flow", "label": "Blow flow", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "control": "VR2 Edit", "page": "exciter"},
+        {"id": 6, "key": "blow_timbre", "label": "Blow timbre", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "control": "VR5 Edit", "page": "exciter"},
+        {"id": 7, "key": "strike_level", "label": "Strike level", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 80, "cc": null, "control": "VR3 Play", "page": "exciter"},
+        {"id": 8, "key": "strike_mallet", "label": "Mallet", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "control": "VR3 Edit", "page": "exciter"},
+        {"id": 9, "key": "strike_timbre", "label": "Strike timbre", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "control": "VR6 Edit", "page": "exciter"},
+        {"id": 10, "key": "coarse", "label": "Coarse", "type": "int", "unit": "semitones", "min": -30, "max": 30, "default": 0, "cc": null, "page": "resonator"},
+        {"id": 11, "key": "fine", "label": "Fine", "type": "float", "unit": "cents", "min": -200, "max": 200, "default": 0, "cc": null, "page": "resonator"},
+        {"id": 12, "key": "geometry", "label": "Geometry", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 20, "cc": 21, "control": "VR4 Play", "page": "resonator"},
+        {"id": 13, "key": "brightness", "label": "Brightness", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": 22, "control": "VR5 Play", "page": "resonator"},
+        {"id": 14, "key": "damping", "label": "Damping", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 75, "cc": 23, "control": "VR6 Play", "page": "resonator"},
+        {"id": 15, "key": "position", "label": "Position", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 30, "cc": 24, "control": "VR4 Edit", "page": "resonator"},
+        {"id": 16, "key": "space", "label": "Space", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": 91, "control": "VR7 Play", "page": "space"},
+        {"id": 17, "key": "freeze", "label": "Freeze", "type": "bool", "unit": "none", "min": 0, "max": 1, "default": 0, "cc": null, "control": "S12", "page": "space"},
+        {"id": 18, "key": "velocity", "label": "Velocity amount", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "page": "playing"},
+        {"id": 19, "key": "volume", "label": "Volume", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 100, "cc": 33, "control": "VR8", "page": "playing"}
+      ]
+    },
+    "mendelejew": {
+      "schema": 1,
+      "parameters": [
+        {"id": 1, "key": "midi_channel", "label": "MIDI channel (0 = omni)", "type": "int", "unit": "channel", "min": 0, "max": 16, "default": 0, "cc": null, "page": "global"},
+        {"id": 2, "key": "panel_map", "label": "Panel map", "type": "enum", "unit": "none", "min": 0, "max": 1, "default": 1, "cc": null, "page": "global",
+         "enum": ["a", "b"], "enum_labels": ["A: one page", "B: Play / Edit (SW17)"]},
+        {"id": 3, "key": "pot_page", "label": "Pot page on the kit", "type": "enum", "unit": "none", "min": 0, "max": 1, "default": 0, "cc": null, "control": "SW17", "page": "global", "flags": ["readonly"],
+         "enum": ["play", "edit"], "enum_labels": ["Play", "Edit"]},
+        {"id": 4, "key": "input_mode", "label": "Note sources", "type": "enum", "unit": "none", "min": 0, "max": 2, "default": 0, "cc": null, "control": "SW18", "page": "global", "flags": ["readonly"],
+         "enum": ["midi_kit", "midi_cv_kit", "cv_kit"], "enum_labels": ["MIDI + kit", "MIDI + CV + kit", "CV + kit"]},
+        {"id": 5, "key": "octave", "label": "Kit key octave", "type": "int", "unit": "none", "min": -2, "max": 2, "default": 0, "cc": null, "control": "S10 / S11", "page": "global", "flags": ["readonly"]},
+        {"id": 6, "key": "cv_pitch_trim", "label": "CV IN 1 pitch trim", "type": "float", "unit": "cents", "min": -100, "max": 100, "default": 0, "cc": null, "page": "cv"},
+        {"id": 7, "key": "cv_scale_trim", "label": "CV IN 1 scale trim (cents per octave)", "type": "float", "unit": "cents", "min": -100, "max": 100, "default": 0, "cc": null, "page": "cv"},
+        {"id": 8, "key": "cv_bright_depth", "label": "CV IN 2 Brightness depth", "type": "float", "unit": "percent", "min": 0, "max": 100, "default": 50, "cc": null, "page": "cv"},
+        {"id": 9, "key": "dsp_recoveries", "label": "DSP recoveries since start", "type": "int", "unit": "none", "min": 0, "max": 9999, "default": 0, "cc": null, "page": "global", "flags": ["readonly"]}
+      ]
+    }
+  }
+}
