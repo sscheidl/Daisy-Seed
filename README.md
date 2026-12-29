@@ -144,9 +144,9 @@ the product/component versions, Git revision and checksum in `COMPONENTS.json`.
 
 ## Documentation and next steps
 
-* [Desktop case and Paper on Daisy](hardware/desktop-case/): closed V2 construction
-  study with metal standoffs, Knurlies, two acrylic layers and key guides;
-  physical fit untested. The first open tray/frame prototype remains available.
+* [Daisy’s Lab desktop enclosure](hardware/desktop-case/): V6.2 magnetic case
+  for the Seed3 Desktop Development Kit, with X2D print projects and Blender meshes.
+  Printed fit is **NOT MEASURED**.
 * [Future effect programs](docs/FUTURE_EFFECT_PROGRAMS.md): stereo delay and the
   existing original ambient reverb; integration and combined performance unmeasured.
 

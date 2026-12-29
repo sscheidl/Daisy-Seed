@@ -1,0 +1,657 @@
+{
+  "audio_relief": {
+    "nominal_gap_per_jack_mm": [
+      0.500000002980233,
+      0.500000002980233,
+      0.500000002980233,
+      0.500000002980233
+    ],
+    "offset_sweep": [
+      {
+        "lid_offset_source_xy_mm": [
+          0.0,
+          0.0
+        ],
+        "jack_body_gap_mm": 0.5,
+        "jack_path_gap_mm": 0.5,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0.25,
+          0
+        ],
+        "jack_body_gap_mm": 0.35,
+        "jack_path_gap_mm": 0.35,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          -0.25,
+          0
+        ],
+        "jack_body_gap_mm": 0.35,
+        "jack_path_gap_mm": 0.35,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          0.25
+        ],
+        "jack_body_gap_mm": 0.25,
+        "jack_path_gap_mm": 0.25,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          -0.25
+        ],
+        "jack_body_gap_mm": 0.650001,
+        "jack_path_gap_mm": 0.650001,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0.35,
+          0
+        ],
+        "jack_body_gap_mm": 0.25,
+        "jack_path_gap_mm": 0.25,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          -0.35,
+          0
+        ],
+        "jack_body_gap_mm": 0.25,
+        "jack_path_gap_mm": 0.25,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          0.35
+        ],
+        "jack_body_gap_mm": 0.15,
+        "jack_path_gap_mm": 0.15,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          -0.35
+        ],
+        "jack_body_gap_mm": 0.694623,
+        "jack_path_gap_mm": 0.694623,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0.45,
+          0
+        ],
+        "jack_body_gap_mm": 0.15,
+        "jack_path_gap_mm": 0.15,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          -0.45,
+          0
+        ],
+        "jack_body_gap_mm": 0.15,
+        "jack_path_gap_mm": 0.15,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          0.45
+        ],
+        "jack_body_gap_mm": 0.05,
+        "jack_path_gap_mm": 0.05,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          -0.45
+        ],
+        "jack_body_gap_mm": 0.750002,
+        "jack_path_gap_mm": 0.749421,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0.49,
+          0
+        ],
+        "jack_body_gap_mm": 0.11,
+        "jack_path_gap_mm": 0.11,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          -0.49,
+          0
+        ],
+        "jack_body_gap_mm": 0.11,
+        "jack_path_gap_mm": 0.11,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          0.49
+        ],
+        "jack_body_gap_mm": 0.01,
+        "jack_path_gap_mm": 0.01,
+        "vertical_path_interference_mm3": 0.0
+      },
+      {
+        "lid_offset_source_xy_mm": [
+          0,
+          -0.49
+        ],
+        "jack_body_gap_mm": 0.774663,
+        "jack_path_gap_mm": 0.749421,
+        "vertical_path_interference_mm3": 0.0
+      }
+    ],
+    "unrelieved_negative_control_at_source_y_plus_0_05_mm3": 27.921156677039264,
+    "actual_removed_volume_mm3": 345.6500904143847,
+    "difference_from_delivered_lid_minus_cutter_mm3": 0.007657097119034164,
+    "external_reference_comparison": "NOT AVAILABLE",
+    "reference_3mf_expected_sha256": "9bf6cedf67967862e42686a469b9d66e747c9f0932fb3fee0b8f5315a46828c1",
+    "reference_stl_expected_sha256": "81c8158d37f70d27eb9a7f059da3104d2c242241ac274adf56b5791c3ddbc759"
+  },
+  "nominal_hardware_clearance": {
+    "base": {
+      "seated_gap_mm": 0.0,
+      "seated_interference_mm3": 1.7515039894067116e-05,
+      "vertical_path_interference_mm3": 0.00019558354809076373,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "pcb": {
+      "seated_gap_mm": 0.20000070000000036,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "smd": {
+      "seated_gap_mm": 2.4074298471503144,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "seed": {
+      "seated_gap_mm": 2.471641959883402,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "knobs": {
+      "seated_gap_mm": 0.8000001999999995,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "pots": {
+      "seated_gap_mm": 3.8000001999999995,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "keys": {
+      "seated_gap_mm": 5.0,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": true
+    },
+    "toggles": {
+      "seated_gap_mm": 5.0,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": true
+    },
+    "cv_jacks": {
+      "seated_gap_mm": 5.0,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": true
+    },
+    "audio_jacks": {
+      "seated_gap_mm": 0.500000002980233,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "midi": {
+      "seated_gap_mm": 1.3000001700000006,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    },
+    "wheel_headphone": {
+      "seated_gap_mm": 3.7843339181874653,
+      "seated_interference_mm3": 0.0,
+      "vertical_path_interference_mm3": 0.0,
+      "gap_search_limit_mm": 5.0,
+      "seated_gap_is_lower_bound": false
+    }
+  },
+  "coordinates": {
+    "source": "X right, Y toward player, Z up, PCB top Z=0, millimeters",
+    "blender_stl": "X unchanged, Y=-source Y, Z=source Z+14.6 mm"
+  },
+  "pocket_supports": {
+    "magnet": [
+      {
+        "axis_xy_mm": [
+          17.0,
+          -6.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          182.0,
+          -6.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          18.0,
+          117.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          147.0,
+          117.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      }
+    ],
+    "steel_target": [
+      {
+        "axis_xy_mm": [
+          17.0,
+          -6.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          182.0,
+          -6.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          18.0,
+          117.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      },
+      {
+        "axis_xy_mm": [
+          147.0,
+          117.9
+        ],
+        "validated_wall_mm": 1.2,
+        "validated_floor_mm": 2.0,
+        "absent_wall_mm3": 0.0,
+        "absent_floor_mm3": 0.0
+      }
+    ]
+  },
+  "removed_case_screw_stations": {
+    "97.5,-4.4": {
+      "base_floor_missing_mm3": 0.0,
+      "upper_boss_remaining_mm3": 0.0
+    },
+    "35.0,115.4": {
+      "base_floor_missing_mm3": 0.0,
+      "upper_boss_remaining_mm3": 0.0
+    },
+    "160.0,115.4": {
+      "base_floor_missing_mm3": 0.0,
+      "upper_boss_remaining_mm3": 0.0
+    }
+  },
+  "pcb_mount_geometry_change_mm3": {
+    "5.0,5.0": 3e-07,
+    "5.0,106.0": 3e-07,
+    "192.0,5.0": 3e-07,
+    "192.0,106.0": 3e-07,
+    "87,93": 3e-07,
+    "137,93": 3e-07
+  },
+  "assembled_inserts": {
+    "seated_metal_to_metal_gap_mm": 0.4,
+    "inserts_to_plastic_interference_mm3": 0.0,
+    "installed_insert_upper_travel_interference_mm3": 0.00019558354809035656,
+    "audio_17mm_tool_envelope_interference_mm3": 0.0012121794392202082
+  },
+  "hardware": "NOT_MEASURED",
+  "source_sha256": {
+    "daisys-lab-magnetic-base-8-plus-6.stl": "f967f18365a71fed0763822ba81537f77fba270a13592a3dd21f74ab7d400c2a",
+    "Daisys-Lab-V6.2-Desktop-Monoblock-X2D.3mf": "169c58d76e20a577cb583a4bb6f26087abf3e272816fe57379656757bce8258a"
+  },
+  "export_sha256": {
+    "Daisys-Lab-V6.2-Magnetic-Base-X2D.3mf": "a29a56b1b3c676a82462313f1dbf52cc8efc7b786bb6104cbf4c5b60bda8d2ac",
+    "Daisys-Lab-V6.2-AudioRelief-Monoblock-X2D.3mf": "defc7264de5947fbcf40300d70a2c5efbd175ff1358110962d4bc25495bfa709"
+  },
+  "export_size_mm": {
+    "base": [
+      212.3,
+      137.9,
+      24.4
+    ],
+    "upper": [
+      212.3,
+      137.9,
+      32.2
+    ]
+  },
+  "engagement_mm": 10.0,
+  "side_play_mm": 0.25,
+  "axial_clearance_mm": 0.45,
+  "magnet_sites_mm": [
+    [
+      17.0,
+      -6.9
+    ],
+    [
+      182.0,
+      -6.9
+    ],
+    [
+      18.0,
+      117.9
+    ],
+    [
+      147.0,
+      117.9
+    ]
+  ],
+  "magnet_sites_xy_blender_stl_mm": [
+    [
+      17.0,
+      6.9
+    ],
+    [
+      182.0,
+      6.9
+    ],
+    [
+      18.0,
+      -117.9
+    ],
+    [
+      147.0,
+      -117.9
+    ]
+  ],
+  "pocket_diameter_and_depth_mm": {
+    "magnets": [
+      8.6,
+      2.4
+    ],
+    "steel_targets": [
+      10.6,
+      2.2
+    ]
+  },
+  "seated_interference_mm3": {
+    "base": 1.7515039894067116e-05,
+    "pcb": 0.0,
+    "smd": 0.0,
+    "seed": 0.0,
+    "knobs": 0.0,
+    "pots": 0.0,
+    "keys": 0.0,
+    "toggles": 0.0,
+    "cv_jacks": 0.0,
+    "audio_jacks": 0.0,
+    "midi": 0.0,
+    "wheel_headphone": 0.0
+  },
+  "upper_vertical_travel_interference_mm3": {
+    "base": 0.00019558354809076373,
+    "pcb": 0.0,
+    "smd": 0.0,
+    "seed": 0.0,
+    "knobs": 0.0,
+    "pots": 0.0,
+    "keys": 0.0,
+    "toggles": 0.0,
+    "cv_jacks": 0.0,
+    "audio_jacks": 0.0,
+    "midi": 0.0,
+    "wheel_headphone": 0.0
+  },
+  "lower_added_interference_mm3": {
+    "pcb": 0.0,
+    "smd": 0.0,
+    "seed": 0.0,
+    "knobs": 0.0,
+    "pots": 0.0,
+    "keys": 0.0,
+    "toggles": 0.0,
+    "cv_jacks": 0.0,
+    "audio_jacks": 0.0,
+    "midi": 0.0,
+    "wheel_headphone": 0.0
+  },
+  "plugs": {
+    "audio": {
+      "overlap_mm3": 0.0,
+      "gap_mm": 0.7993825775581211,
+      "original_overlap_mm3": 0.0
+    },
+    "cv": {
+      "overlap_mm3": 1359.5391258008963,
+      "gap_mm": 0.0,
+      "original_overlap_mm3": 1359.5391258008963
+    },
+    "usb_j7": {
+      "overlap_mm3": 0.0,
+      "gap_mm": 0.8699991999999988,
+      "original_overlap_mm3": 0.0
+    },
+    "usb_seed": {
+      "overlap_mm3": 0.0,
+      "gap_mm": 0.46749963999999977,
+      "original_overlap_mm3": 0.0
+    },
+    "headphone": {
+      "overlap_mm3": 0.0,
+      "gap_mm": 0.2999992200000001,
+      "original_overlap_mm3": 0.0
+    },
+    "midi": {
+      "overlap_mm3": 0.0,
+      "gap_mm": 0.8000001700000006,
+      "original_overlap_mm3": 0.0
+    }
+  },
+  "pockets_interference_mm3": [
+    7.961469740250879e-08,
+    7.961403572551761e-08,
+    7.896687683272378e-08,
+    7.896684576200987e-08,
+    6.130890417840911e-08,
+    6.210082631033434e-08,
+    6.040406003319725e-08,
+    6.064161560006053e-08
+  ],
+  "inlay_depth_mm": 1.4,
+  "inlay_backing_mm": 1.2,
+  "missing_inlay_backing_mm3": [
+    0.0,
+    0.0
+  ],
+  "material_interference_mm3": 9.96985372555774e-09,
+  "bambu_studio_slice": {
+    "monoblock": {
+      "sha256": "defc7264de5947fbcf40300d70a2c5efbd175ff1358110962d4bc25495bfa709",
+      "settings": "Bambu Lab X2D 0.4 nozzle, 0.2 mm",
+      "time_s": 15102,
+      "filament_g": 142.79,
+      "used_extruders": [
+        1,
+        2
+      ],
+      "warnings": "",
+      "blockers": [
+        "Steel target pocket 1",
+        "Steel target pocket 2",
+        "Steel target pocket 3",
+        "Steel target pocket 4"
+      ],
+      "pockets": [
+        {
+          "floor_z_mm": 30.0,
+          "pocket_depth_mm": 2.2,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 30.0,
+          "pocket_depth_mm": 2.2,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 30.0,
+          "pocket_depth_mm": 2.2,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 30.0,
+          "pocket_depth_mm": 2.2,
+          "support_in_pocket_mm": 0.0
+        }
+      ]
+    },
+    "base": {
+      "sha256": "a29a56b1b3c676a82462313f1dbf52cc8efc7b786bb6104cbf4c5b60bda8d2ac",
+      "settings": "Bambu Lab X2D 0.4 nozzle, 0.2 mm",
+      "time_s": 10153,
+      "filament_g": 110.21,
+      "used_extruders": [
+        1
+      ],
+      "warnings": "",
+      "blockers": [
+        "Magnet pocket 1",
+        "Magnet pocket 2",
+        "Magnet pocket 3",
+        "Magnet pocket 4"
+      ],
+      "pockets": [
+        {
+          "floor_z_mm": 12.0,
+          "pocket_depth_mm": 2.4,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 12.0,
+          "pocket_depth_mm": 2.4,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 12.0,
+          "pocket_depth_mm": 2.4,
+          "support_in_pocket_mm": 0.0
+        },
+        {
+          "floor_z_mm": 12.0,
+          "pocket_depth_mm": 2.4,
+          "support_in_pocket_mm": 0.0
+        }
+      ]
+    }
+  },
+  "blender_stl": {
+    "coordinates": "Shared assembled right-handed frame, mm, bottom Z=0",
+    "parts": {
+      "Base": {
+        "sha256": "ad16df40d6ebc36ae9afd54c1813a4fe54710354913e79df861d28f9616686d2",
+        "closed_mesh": true,
+        "export_simplification_mm": 1e-06,
+        "bounds_mm": [
+          [
+            -8.649999618530273,
+            -124.44999694824219,
+            0.0
+          ],
+          [
+            203.64999389648438,
+            13.449999809265137,
+            24.399999618530273
+          ]
+        ],
+        "all_pockets_closed_after_reimport": true
+      },
+      "Monoblock": {
+        "sha256": "33e91a1fe7217245214e32856c22e4803e607c12e7aa7334fef74a78c8a53a28",
+        "closed_mesh": true,
+        "export_simplification_mm": 1e-06,
+        "bounds_mm": [
+          [
+            -8.649999618530273,
+            -124.44999694824219,
+            14.399999618530273
+          ],
+          [
+            203.6500244140625,
+            13.449999809265137,
+            46.60004425048828
+          ]
+        ],
+        "connected_surfaces": 1,
+        "filename": "Daisys-Lab-V6.2-AudioRelief-Monoblock-Assembled.stl",
+        "all_pockets_closed_after_reimport": true
+      }
+    }
+  }
+}
